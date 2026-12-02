@@ -9,6 +9,7 @@ COPY . .
 # Public address for canonical links and sitemap.xml, e.g. --build-arg SITE_URL=https://tools.example.com/
 ARG SITE_URL=
 RUN npm test && npm run build \
+    && node scripts/compress.mjs \
     && npm exec -- vite build --ssr server/server.ts --outDir dist-server \
     && mkdir -p dist/downloads \
     && cp LICENSE NOTICE dist/
