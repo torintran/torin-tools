@@ -548,5 +548,3 @@ dd { margin: 0; font-family: var(--mantine-font-family-monospace); }
   }
   .editors .mantine-Textarea-input { min-height: 120px; }
 }
-.csr-info { display: grid; gap: 12px; margin-top: 16px; }
-.csr-info h2 { margin: 8px 0 0; }

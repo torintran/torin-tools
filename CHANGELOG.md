@@ -9,7 +9,6 @@
 - Recently used and pinned tools are remembered by tool ID only. Non-sensitive tool settings can be shared through the URL.
 - English tool names now lead with common search terms, such as "JSON Formatter" and "UUID Generator".
 - Added automated accessibility (axe) and UX browser tests.
-- Added CSR Decoder: paste or drop a PEM/DER certificate signing request to see its subject, SANs, public key, requested extensions and signature status, all on device.
 
 ## 0.6.0
 
