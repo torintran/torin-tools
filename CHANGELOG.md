@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Added **HTML Entity Encoder / Decoder** (minimal or non-ASCII encoding as named, decimal or hex references; WHATWG decoding with a double-encoding check), **Case Converter & Slug Generator** (12 naming styles line by line, slugs that drop Vietnamese accents), **Number Base Converter** (BigInt, bases 2–36, two's complement), **Color Converter** (any CSS color to HEX, RGB, HSL, HWB, OKLCH and CMYK, picker, WCAG contrast) and **QR Code Generator** (L/M/Q/H, size, quiet zone, colors with scan warnings, PNG and SVG download).
 - Added **SQL Formatter** for Standard SQL, MySQL, MariaDB, PostgreSQL, SQL Server, SQLite, Oracle PL/SQL and BigQuery, with indentation and keyword case options. Comments and ?, :name, @name and $1 placeholders are kept.
 - Added **JSON ↔ YAML ↔ CSV Converter** with its own pages for each direction (`/json-to-yaml/`, `/csv-to-json/` and four more). Nested objects become dotted CSV columns and back, the CSV delimiter is detected, leading zeros and long IDs stay text, and warnings cover YAML 1.1 booleans, lost comments, large numbers and spreadsheet formulas.
 - Added **Regex Tester**: JavaScript regular expressions with highlighted matches, numbered and named groups, all flags and a Replace mode. Matching runs in a worker and stops after 1 second, so a runaway pattern cannot freeze the page.

@@ -1,6 +1,6 @@
 # Torin Tools
 
-Local-first developer utilities for the web and Windows, with an English and Vietnamese interface. Twenty tools process data on your device. Postman Backup connects to the Postman API.
+Local-first developer utilities for the web and Windows, with an English and Vietnamese interface. Twenty-five tools process data on your device. Postman Backup connects to the Postman API.
 
 [Downloads](https://github.com/torintran/torin-tools/releases) · [Roadmap](docs/roadmap.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
@@ -26,6 +26,11 @@ Local-first developer utilities for the web and Windows, with an English and Vie
 | [Cron Expression Parser](docs/tools/cron-expression-parser/spec.md) | Explain a cron expression and list its next runs in any time zone. |
 | [JSON ↔ YAML ↔ CSV Converter](docs/tools/json-yaml-csv-converter/spec.md) | Convert JSON, YAML and CSV in any direction, with nested keys and delimiter detection. |
 | [SQL Formatter](docs/tools/sql-formatter/spec.md) | Format SQL for MySQL, PostgreSQL, SQL Server, SQLite, Oracle, BigQuery and more. |
+| [Number Base Converter](docs/tools/number-base-converter/spec.md) | Binary, octal, decimal, hex and bases 2–36 at any size, with two's complement. |
+| [Color Converter](docs/tools/color-converter/spec.md) | HEX, RGB, HSL, HWB, OKLCH and CMYK, with a picker and WCAG contrast. |
+| [HTML Entity Encoder / Decoder](docs/tools/html-entities/spec.md) | Escape text for HTML or decode named and numeric entities. |
+| [Case Converter & Slug Generator](docs/tools/case-converter/spec.md) | camelCase, snake_case, kebab-case and more, plus URL slugs without accents. |
+| [QR Code Generator](docs/tools/qr-code-generator/spec.md) | QR codes from text or links as PNG or SVG. |
 | [Temperature converter](docs/tools/temperature-converter/spec.md) | Convert Celsius, Fahrenheit, and kelvin. |
 | [Text diff](docs/tools/text-diff/spec.md) | Compare texts and highlight added and removed lines. |
 | [Postman Backup](docs/tools/postman/spec.md) | Export workspace metadata, collections, environments, and globals to a ZIP. |

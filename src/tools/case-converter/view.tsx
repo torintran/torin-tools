@@ -1,0 +1,81 @@
+import { Button, Checkbox, Paper, Select, Textarea, TextInput } from '@mantine/core';
+import { useEffect, useRef, useState } from 'react';
+import type { ToolViewProps } from '../../app/tool.ts';
+import { useToolOptions } from '../../app/url-options.ts';
+import { useT } from '../../i18n/context.tsx';
+import type { MessageKey } from '../../i18n/messages/en.ts';
+import { ToolActions } from '../../shared/tool-actions.tsx';
+import { ToolError, useFieldError } from '../../shared/tool-feedback.tsx';
+import { ToolNote } from '../../shared/tool-note.tsx';
+import { useClipboard } from '../../shared/use-clipboard.ts';
+import { ValueRows } from '../../shared/value-rows.tsx';
+import { cases, convertCase, maxInputLength, slugify, type CaseName } from './case.ts';
+
+const maxSlugLength = 200;
+const lengthValid = (value: string) => /^\d{1,3}$/.test(value) && Number(value) <= maxSlugLength;
+
+export default function CaseConverter({ recordActivity }: ToolViewProps) {
+  const t = useT();
+  const [options, setOption] = useToolOptions({
+    mode: ['case', 'slug'], case: cases, separator: ['-', '_'], max: lengthValid, lower: ['0', '1'],
+  }, { mode: 'case', case: 'camel', separator: '-', max: '0', lower: '1' });
+  const [input, setInput] = useState('');
+  const [max, setMax] = useState(options.max);
+  const recorded = useRef(false);
+  const clipboard = useClipboard();
+  const isSlug = options.mode === 'slug';
+  const multiline = /\n/.test(input);
+  const maxField = useFieldError(!lengthValid(max));
+  const slug = isSlug && input ? slugify(input, { separator: options.separator as '-' | '_', maxLength: lengthValid(max) ? Number(max) : 0, lowercase: options.lower === '1' }) : '';
+  const selected = !isSlug && multiline && input ? convertCase(input, options.case as CaseName) : '';
+  const rows = !isSlug && !multiline ? cases.map((name) => ({
+    id: name, label: t(('case.case.' + name) as MessageKey), value: input ? convertCase(input, name) : '',
+  })) : [];
+  const output = isSlug ? slug : selected;
+
+  useEffect(() => {
+    if (input && !recorded.current) { recorded.current = true; recordActivity(options.mode); }
+  }, [input, options.mode, recordActivity]);
+
+  return <Paper component="form" className="panel" autoComplete="off" onSubmit={(event) => event.preventDefault()}>
+    <ToolNote>{t('case.note')}</ToolNote>
+    <div className="segmented tool-mode" role="group" aria-label={t('case.modeLabel')}>
+      {(['case', 'slug'] as const).map((next) => <Button key={next} type="button"
+        variant={next === options.mode ? 'filled' : 'subtle'} aria-pressed={next === options.mode}
+        onClick={() => { setOption('mode', next); clipboard.reset(); }}>
+        {t(('case.mode.' + next) as MessageKey)}
+      </Button>)}
+    </div>
+    {isSlug && <>
+      <div className="tool-options">
+        <Select label={t('case.separator')} value={options.separator}
+          data={[{ value: '-', label: t('case.separator.hyphen') }, { value: '_', label: t('case.separator.underscore') }]}
+          onChange={(value) => { if (value) setOption('separator', value); }} />
+        <TextInput className="quantity-input" label={t('case.maxLength')} description={t('case.maxLengthHint')} type="number"
+          min={0} max={maxSlugLength} value={max} {...maxField.inputProps}
+          onChange={(event) => { setMax(event.currentTarget.value); setOption('max', event.currentTarget.value); }} />
+      </div>
+      <div className="checkbox-group">
+        <Checkbox label={t('case.lowercase')} checked={options.lower === '1'}
+          onChange={(event) => setOption('lower', event.currentTarget.checked ? '1' : '0')} />
+      </div>
+      {!lengthValid(max) && <ToolError id={maxField.errorId} live message={t('case.error.maxLength', { max: maxSlugLength })} />}
+    </>}
+    <Textarea label={t('common.input')} description={t('case.inputHint')} value={input} maxLength={maxInputLength}
+      spellCheck={false} autoCapitalize="off" autoCorrect="off" autosize minRows={2} maxRows={12}
+      classNames={{ input: 'mono-input' }} placeholder={t(isSlug ? 'case.placeholder.slug' : 'case.placeholder.case')}
+      onChange={(event) => { setInput(event.currentTarget.value); clipboard.reset(); }} />
+    {!isSlug && !multiline && <ValueRows rows={rows} label={t('case.results')} clipboard={clipboard} />}
+    {!isSlug && multiline && <Select label={t('case.case')} value={options.case}
+      data={cases.map((value) => ({ value, label: t(('case.case.' + value) as MessageKey) }))}
+      onChange={(value) => { if (value) setOption('case', value); }} />}
+    {(isSlug || multiline) && <>
+      <Textarea label={t('common.output')} readOnly value={output} spellCheck={false} autosize minRows={2} maxRows={12}
+        classNames={{ input: 'mono-input' }} />
+      <ToolActions copyValue={output} clipboard={clipboard}
+        onClear={() => { setInput(''); clipboard.reset(); }} clearDisabled={!input} />
+    </>}
+    {!isSlug && !multiline && <ToolActions clipboard={clipboard}
+      onClear={() => { setInput(''); clipboard.reset(); }} clearDisabled={!input} />}
+  </Paper>;
+}
