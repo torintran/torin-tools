@@ -14,6 +14,8 @@ await copyFile(new URL('../node_modules/@mantine/core/LICENSE', import.meta.url)
 await copyFile(new URL('../node_modules/lucide-react/LICENSE', import.meta.url), new URL('LUCIDE-LICENSE.txt', root));
 await copyFile(new URL('../node_modules/@fontsource/be-vietnam-pro/LICENSE', import.meta.url), new URL('BE-VIETNAM-PRO-LICENSE.txt', root));
 await copyFile(new URL('../node_modules/@noble/hashes/LICENSE', import.meta.url), new URL('NOBLE-HASHES-LICENSE.txt', root));
+await copyFile(new URL('../node_modules/croner/LICENSE', import.meta.url), new URL('CRONER-LICENSE.txt', root));
+await copyFile(new URL('../node_modules/cronstrue/LICENSE', import.meta.url), new URL('CRONSTRUE-LICENSE.txt', root));
 const assets = (await readdir(new URL('assets/', root))).filter((file) => /\.(js|css|woff2?)$/.test(file)).sort();
 const lookupAssets = assets.filter((file) => /^oui-data-.*\.js$/.test(file)).map((file) => 'assets/' + file);
 const files = [

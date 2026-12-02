@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite --host localhost",
     "build": "tsc --noEmit && vite build && tsx scripts/prerender.ts && node scripts/pwa.mjs",
-    "test": "node --import tsx --test tests/local.test.ts tests/backup.test.ts tests/privacy.test.ts tests/i18n-support.test.ts tests/ux.test.ts tests/csr.test.ts tests/seo.test.ts tests/hash.test.ts tests/certificate.test.ts tests/password.test.ts",
+    "test": "node --import tsx --test tests/local.test.ts tests/backup.test.ts tests/privacy.test.ts tests/i18n-support.test.ts tests/ux.test.ts tests/csr.test.ts tests/seo.test.ts tests/hash.test.ts tests/certificate.test.ts tests/password.test.ts tests/regex.test.ts tests/cron.test.ts",
     "test:browser": "node scripts/test-browser.mjs",
     "serve": "tsx server/server.ts",
     "tauri": "tauri"
@@ -18,6 +18,8 @@
     "@noble/hashes": "2.4.0",
     "@peculiar/x509": "3.1.0",
     "@tauri-apps/api": "^2.0.0",
+    "croner": "11.0.1",
+    "cronstrue": "3.54.0",
     "diff": "9.0.0",
     "fflate": "^0.8.2",
     "jose": "6.2.18",

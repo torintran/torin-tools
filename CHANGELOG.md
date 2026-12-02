@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added **Regex Tester**: JavaScript regular expressions with highlighted matches, numbered and named groups, all flags and a Replace mode. Matching runs in a worker and stops after 1 second, so a runaway pattern cannot freeze the page.
+- Added **Cron Expression Parser**: 5- or 6-field cron and @macros explained in English or Vietnamese, a field table, and the next 5 or 10 runs in this device's zone, UTC or any IANA zone.
 - Added **X.509 Certificate Decoder**: paste a PEM certificate or chain, or open a .crt/.der file, to see subject, SANs, expiry, key, extensions and SHA-256/SHA-1 fingerprints, with a signature check between each certificate and the next.
 - Added **Hash Generator**: MD5, SHA-1, SHA-224/256/384/512, SHA3-256/512 and HMAC for text, hex, Base64 or files of any size, with checksum comparison.
 - Added **Password Generator**: random passwords with character-set rules and entropy, plus hex, Base64url and alphanumeric secrets.
