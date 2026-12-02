@@ -1,7 +1,7 @@
-import { Suspense, useEffect, useMemo, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { Alert, Button, Drawer, NavLink } from '@mantine/core';
 import { useMediaQuery } from '@mantine/hooks';
-import { BookOpen, Coffee, Download, Info, LayoutGrid, Menu, Send, type LucideIcon } from 'lucide-react';
+import { BookOpen, ChevronDown, ShieldCheck, Coffee, Download, Info, LayoutGrid, Menu, Pin, PinOff, Search, Send, type LucideIcon } from 'lucide-react';
 import { cheatSheetForRoute, cheatSheets, cheatSheetsRoute } from '../cheat-sheets/index.ts';
 import { CheatSheets } from '../cheat-sheets/view.tsx';
 import { useLocale, useT, type Locale } from '../i18n/context.tsx';
@@ -9,9 +9,11 @@ import type { MessageKey } from '../i18n/messages/en.ts';
 import { About } from './about.tsx';
 import { AppChrome } from './app-chrome.tsx';
 import { BrandIcon } from './brand-icons.tsx';
-import { Catalog, toolGroups, toolsById } from './catalog.tsx';
+import { Catalog, isToolId, toolGroups, toolsById } from './catalog.tsx';
 import { Downloads } from './downloads.tsx';
 import { QuickSearch } from './quick-search.tsx';
+import { useToolLists } from './recent-tools.ts';
+import { splitRoute } from './url-options.ts';
 import { donate, hasDonate, socialLinks } from './support-config.ts';
 
 type InstallEvent = Event & { prompt: () => Promise<void> };
@@ -24,7 +26,7 @@ const appPageMeta = {
 } as const satisfies Record<string, { nameKey: MessageKey; icon: LucideIcon; descriptionKey: MessageKey }>;
 
 function currentPage(): string {
-  const id = location.hash.slice(1);
+  const id = splitRoute(location.hash).route;
   if (id === 'history') return 'tools';
   return toolsById.has(id) || Object.hasOwn(appPageMeta, id) || cheatSheetForRoute(id) ? id : 'tools';
 }
@@ -42,8 +44,9 @@ export function App() {
   const { locale, setLocale } = useLocale();
   const [selected, setSelected] = useState(currentPage);
   const [install, setInstall] = useState<InstallEvent>();
-  const [openedGroups, setOpenedGroups] = useState<Record<string, boolean>>({});
   const [menuOpen, setMenuOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const lists = useToolLists(isToolId);
   const isMobile = useMediaQuery('(max-width: 760px)') === true;
   const isCatalog = selected === 'tools';
 
@@ -51,6 +54,7 @@ export function App() {
     const change = () => {
       setSelected(currentPage());
       setMenuOpen(false);
+      setSearchOpen(false);
     };
     const available = (event: Event) => { event.preventDefault(); setInstall(event as InstallEvent); };
     const blockFileNavigation = (event: DragEvent) => {
@@ -79,18 +83,16 @@ export function App() {
   const social = socialLinks();
   const coffee = hasDonate() ? coffeeHref() : undefined;
 
-  const groupOpen = useMemo(() => {
-    const next: Record<string, boolean> = {};
-    for (const group of toolGroups) {
-      next[group.key] = openedGroups[group.key] ?? (activeGroupKey === group.key);
-    }
-    return next;
-  }, [activeGroupKey, openedGroups]);
+  // Accordion: one group open at a time, following the current tool.
+  const [openGroup, setOpenGroup] = useState<string | undefined>(activeGroupKey);
+  useEffect(() => { if (activeGroupKey) setOpenGroup(activeGroupKey); }, [activeGroupKey]);
+
+  const { visit } = lists;
+  useEffect(() => { if (tool) visit(tool.id); }, [tool?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
-    if (!activeGroupKey) return;
-    setOpenedGroups((prev) => (prev[activeGroupKey] ? prev : { ...prev, [activeGroupKey]: true }));
-  }, [activeGroupKey]);
+    document.title = isCatalog ? t('app.title') : pageName + ' · Torin Tools';
+  }, [isCatalog, pageName, t]);
 
   useEffect(() => {
     if (!isMobile) setMenuOpen(false);
@@ -104,20 +106,23 @@ export function App() {
       onClick={() => setMenuOpen(false)} />;
   }
 
-  function toolNav() {
+  function toolNav(prefix: string) {
     return <>
       <div className="nav-group">{navLink('tools', t('app.nav.tools'), appPageMeta.tools.icon)}</div>
-      {toolGroups.map((group) => <div className="nav-group" key={group.key}>
-        <NavLink
-          className="nav-group-toggle"
-          label={t(group.key)}
-          childrenOffset={12}
-          opened={groupOpen[group.key]}
-          onChange={(opened) => setOpenedGroups((prev) => ({ ...prev, [group.key]: opened }))}
-        >
-          {group.tools.map((item) => navLink(item.id, t(item.nameKey), item.icon))}
-        </NavLink>
-      </div>)}
+      {toolGroups.map((group) => {
+        const open = openGroup === group.key;
+        const id = prefix + '-' + group.key.replace(/\W/g, '-');
+        return <div className="nav-group" key={group.key}>
+          <button type="button" className="nav-group-toggle" aria-expanded={open} aria-controls={id}
+            onClick={() => setOpenGroup(open ? undefined : group.key)}>
+            <span>{t(group.key)}</span>
+            <ChevronDown className="nav-group-chevron" size={16} aria-hidden="true" />
+          </button>
+          <div id={id} className="nav-group-items" hidden={!open}>
+            {group.tools.map((item) => navLink(item.id, t(item.nameKey), item.icon))}
+          </div>
+        </div>;
+      })}
       <div className="nav-group support-links">
         {navLink(cheatSheetsRoute, t('app.nav.cheatSheets'), appPageMeta[cheatSheetsRoute].icon)}
         {navLink('downloads', t('app.nav.downloads'), appPageMeta.downloads.icon)}
@@ -136,7 +141,7 @@ export function App() {
           <img src="./Torin_Logo_Ngang_Nen_Toi.svg" alt="" width="154" height="40" />
           <span>Tools</span>
         </a>
-        <nav aria-label={t('app.nav.aria')}>{toolNav()}</nav>
+        <nav aria-label={t('app.nav.aria')}>{toolNav('desktop')}</nav>
       </aside>
       <main id="main" tabIndex={-1}>
         <div className="mobile-bar">
@@ -148,6 +153,11 @@ export function App() {
           <a className="mobile-brand" href="#tools" aria-label={t('app.brandHome')}>
             <img src="./Torin_Logo_Ngang.svg" alt="" width="120" height="32" />
           </a>
+          <Button type="button" variant="subtle" className="chrome-icon menu-button"
+            aria-label={t('app.search.open')} aria-expanded={searchOpen} aria-controls="mobile-search"
+            onClick={() => setSearchOpen(true)}>
+            <Search size={20} aria-hidden="true" />
+          </Button>
           <div className="lang-switch" role="group" aria-label={t('app.lang')}>
             {(['en', 'vi'] as const).map((code: Locale) => <Button key={code} type="button" size="compact-sm"
               variant={locale === code ? 'filled' : 'subtle'} aria-pressed={locale === code}
@@ -159,10 +169,18 @@ export function App() {
         <div className="desktop-chrome"><AppChrome showQuickSearch={!isCatalog && !isMobile} /></div>
         <header>
           {tool && <p className="breadcrumb"><a href="#tools">{t('app.breadcrumb.tools')}</a><span aria-hidden="true"> / </span>{t(tool.groupKey)}</p>}
-          <h1>{pageName}</h1>
-          <p>{pageDescription}</p>
+          <div className="page-title">
+            <h1>{pageName}</h1>
+            {tool && <Button type="button" variant="subtle" size="compact-sm" className="pin-button"
+              aria-pressed={lists.pinned.includes(tool.id)}
+              leftSection={lists.pinned.includes(tool.id) ? <PinOff size={16} aria-hidden="true" /> : <Pin size={16} aria-hidden="true" />}
+              onClick={() => lists.togglePin(tool.id)}>
+              {lists.pinned.includes(tool.id) ? t('app.unpin') : t('app.pin')}
+            </Button>}
+          </div>
+          <p className={tool ? 'page-description tool-description' : 'page-description'}>{pageDescription}</p>
         </header>
-        {isCatalog && <Catalog shortcutEnabled={!menuOpen} />}
+        {isCatalog && <Catalog shortcutEnabled={!menuOpen && !searchOpen} lists={lists} />}
         {cheatSheet && <CheatSheets key={cheatSheet.id} sheet={cheatSheet} />}
         {selected === 'downloads' && <Downloads install={Boolean(install)} installApp={() => {
           void install?.prompt();
@@ -170,8 +188,11 @@ export function App() {
         }} />}
         {selected === 'about' && <About />}
         {tool && <>
-          <Alert className="privacy-note" variant="light" role="note" icon={<Info size={18} aria-hidden="true" />}>
-            {tool.dataFlow === 'local' ? t('app.privacy.local') : t('app.privacy.postman')}
+          <Alert className="privacy-note" variant="light" role="note" icon={<ShieldCheck size={18} aria-hidden="true" />}>
+            {tool.dataFlow === 'local'
+              ? <><span className="privacy-full">{t('app.privacy.local')}</span>
+                <span className="privacy-short">{t('app.privacy.localShort')}</span></>
+              : t('app.privacy.postman')}
           </Alert>
           <Suspense fallback={<p role="status">{t('app.loadingTool')}</p>}>
             <tool.View key={tool.id} recordActivity={() => {}} />
@@ -182,8 +203,7 @@ export function App() {
     <Drawer id="mobile-nav" className="mobile-drawer" opened={menuOpen} onClose={() => setMenuOpen(false)}
       position="left" size={320} title={t('app.nav.menu')} padding="md"
       zIndex={400}>
-      {!isCatalog && <div className="drawer-search"><QuickSearch /></div>}
-      <nav className="drawer-nav" aria-label={t('app.nav.aria')}>{toolNav()}</nav>
+      <nav className="drawer-nav" aria-label={t('app.nav.aria')}>{toolNav('drawer')}</nav>
       <div className="drawer-actions">
         {social.map(({ id, url }) => {
           const label = t(id === 'github' ? 'about.github' : id === 'x' ? 'about.x' : 'about.telegram');
@@ -210,6 +230,10 @@ export function App() {
           {t('about.buyMeACoffee')}
         </Button>}
       </div>
+    </Drawer>
+    <Drawer id="mobile-search" className="mobile-search" opened={searchOpen} onClose={() => setSearchOpen(false)}
+      position="top" size="100%" title={t('app.search.aria')} padding="md" zIndex={410}>
+      {searchOpen && <QuickSearch autoFocus onNavigate={() => setSearchOpen(false)} />}
     </Drawer>
   </>;
 }

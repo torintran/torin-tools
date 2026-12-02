@@ -1,4 +1,4 @@
-import { Braces } from 'lucide-react';
+import { KeyRound } from 'lucide-react';
 import type { ToolDefinition } from '../../app/tool.ts';
 
 export default {
@@ -6,8 +6,8 @@ export default {
   nameKey: 'jwt.name',
   groupKey: 'groups.tokens',
   descriptionKey: 'jwt.description',
-  keywords: ['JSON Web Token', 'decode', 'payload', 'header', 'debug', 'sign', 'verify', 'JWK', 'PEM', 'giải mã', 'ký'],
-  icon: Braces,
+  keywords: ['JSON Web Token', 'decode', 'payload', 'header', 'debug', 'sign', 'verify', 'JWK', 'PEM', 'giải mã', 'ký', 'bearer', 'token', 'oauth', 'jws'],
+  icon: KeyRound,
   dataFlow: 'local',
   actions: {
     decode: 'jwt.action.decode',

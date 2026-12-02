@@ -21,7 +21,6 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     document.documentElement.lang = locale;
-    document.title = catalogs[locale]['app.title'];
   }, [locale]);
 
   useEffect(() => {

@@ -8,7 +8,7 @@ export default {
   descriptionKey: 'whitespaceRemover.description',
   keywords: [
     'whitespace', 'space', 'tab', 'newline', 'strip', 'remove', 'trim', 'blank',
-    'khoảng trắng', 'xóa khoảng trắng',
+    'khoảng trắng', 'xóa khoảng trắng', 'xóa',
   ],
   icon: Eraser,
   dataFlow: 'local',

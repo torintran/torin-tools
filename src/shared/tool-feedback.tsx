@@ -20,7 +20,7 @@ export function ToolError({ id, message, hint, fix, live }: {
     icon={<CircleAlert size={18} aria-hidden="true" />}>
     <span className="tool-feedback-message">{message}</span>
     {hint && <span className="tool-feedback-hint">{hint}</span>}
-    {fix && <Button type="button" size="compact-sm" variant="white" color="red" className="tool-feedback-fix"
+    {fix && <Button type="button" size="compact-sm" variant="default" className="tool-feedback-fix"
       onClick={fix.onClick}>{fix.label}</Button>}
   </Alert>;
 }

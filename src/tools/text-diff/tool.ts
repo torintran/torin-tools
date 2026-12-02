@@ -6,7 +6,7 @@ export default {
   nameKey: 'textDiff.name',
   groupKey: 'groups.text',
   descriptionKey: 'textDiff.description',
-  keywords: ['diff', 'compare', 'text', 'lines', 'so sánh'],
+  keywords: ['diff', 'compare', 'text', 'lines', 'so sánh', 'khác biệt', 'compare text'],
   icon: FileDiff,
   dataFlow: 'local',
   actions: {},
