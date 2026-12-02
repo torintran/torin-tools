@@ -160,6 +160,7 @@ export const vi: MessageCatalog = {
   'jwt.unverified': 'Mới chỉ giải mã. Chữ ký chưa được xác minh: hãy xác minh bên dưới trước khi tin các claim.',
   'jwt.token': 'JWT đã ký',
   'jwt.tokenPlaceholder': 'Dán token đã ký…',
+  'jwt.bearerStripped': 'Đã bỏ qua tiền tố Authorization/Bearer khi giải mã.',
   'jwt.decode': 'Giải mã JWT',
   'jwt.example': 'Tạo ví dụ',
   'jwt.copyToken': 'Sao chép token',

@@ -28,8 +28,17 @@ function jwtObject(segment: string): Record<string, unknown> {
   throw new JwtError('json', 'JWT header and payload must contain valid JSON objects.');
 }
 
-export function decodeJwt(token: string) {
-  const segments = token.trim().split('.');
+const authorizationPrefix = /^(?:authorization\s*:\s*)?(?:bearer\s+)?/i;
+
+/** Strips a pasted `Authorization:` header name and `Bearer` scheme so the raw token remains. */
+export function jwtFromInput(input: string) {
+  const trimmed = input.trim();
+  const token = trimmed.replace(authorizationPrefix, '').trim();
+  return { token, stripped: token !== trimmed };
+}
+
+export function decodeJwt(input: string) {
+  const segments = jwtFromInput(input).token.split('.');
   if (segments.length === 5) throw new JwtError('jwe', 'Encrypted JWT (JWE) is not supported.', 5);
   if (segments.length !== 3) {
     throw new JwtError('parts', 'Enter a signed JWT with three Base64URL segments.', segments.length);

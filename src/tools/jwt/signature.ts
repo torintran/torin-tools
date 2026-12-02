@@ -1,6 +1,6 @@
 import { CompactSign, compactVerify, errors, importJWK, importPKCS8, importSPKI, type JWK } from 'jose';
 import { bytesFromBase64, encodeBytes } from '../../shared/base64-bytes.ts';
-import { decodeJwt } from './codec.ts';
+import { decodeJwt, jwtFromInput } from './codec.ts';
 
 export const jwtAlgorithms = [
   'HS256', 'HS384', 'HS512',
@@ -113,7 +113,7 @@ export async function verifyJwtSignature(token: string, algorithm: JwtAlgorithm,
   checkHeader(header);
   const { key, weakKey } = await importKey(input, algorithm, 'verify');
   try {
-    await compactVerify(token.trim(), key, { algorithms: [algorithm] });
+    await compactVerify(jwtFromInput(token).token, key, { algorithms: [algorithm] });
     return { weakKey };
   } catch (error) {
     if (error instanceof errors.JWSSignatureVerificationFailed) {

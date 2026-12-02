@@ -3,7 +3,7 @@ import { createHmac, generateKeyPairSync } from 'node:crypto';
 import { test } from 'node:test';
 import { decodeBase64, encodeBase64 } from '../src/tools/base64/codec.ts';
 import { convertText, convertFile } from '../src/tools/base64/convert.ts';
-import { decodeJwt, inspectFields } from '../src/tools/jwt/codec.ts';
+import { decodeJwt, inspectFields, jwtFromInput } from '../src/tools/jwt/codec.ts';
 import { signJwt, verifyJwtSignature } from '../src/tools/jwt/signature.ts';
 import {
   generateMax, generateNil, generateUuids, generateV1, generateV3, generateV4, generateV5,
@@ -91,6 +91,21 @@ test('JWT reads signed objects and reports malformed and encrypted tokens', () =
   assert.throws(() => decodeJwt('a.b.c.d.e'), /Encrypted/);
   assert.throws(() => decodeJwt(header + '.' + payload + '.'), /signed JWT/);
   assert.throws(() => decodeJwt(header + '.bad.YQ'), /JSON/);
+});
+
+test('JWT input ignores a pasted Bearer scheme and Authorization header name', async () => {
+  const part = (data: object) => Buffer.from(JSON.stringify(data)).toString('base64url');
+  const token = part({ alg: 'HS256' }) + '.' + part({ sub: 'demo' }) + '.YQ';
+  for (const input of ['Bearer ' + token, 'bearer  ' + token, '  BEARER\t' + token + '\n',
+    'Authorization: Bearer ' + token, 'authorization:bearer ' + token, 'Authorization: ' + token]) {
+    assert.deepEqual(jwtFromInput(input), { token, stripped: true });
+    assert.equal(decodeJwt(input).payload.sub, 'demo');
+  }
+  assert.deepEqual(jwtFromInput('  ' + token + ' '), { token, stripped: false });
+  assert.equal(jwtFromInput('Bearer' + token).stripped, false);
+  const key = 'k'.repeat(32);
+  const signed = await signJwt('{}', '{"sub":"demo"}', 'HS256', { key, format: 'text' });
+  await verifyJwtSignature('Bearer ' + signed, 'HS256', { key, format: 'text' });
 });
 
 test('JWT shows registered field meanings, array audiences and UTC dates', () => {
