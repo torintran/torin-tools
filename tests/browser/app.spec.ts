@@ -21,6 +21,23 @@ async function openMobileMenu(page: Page) {
   if (await menu.isVisible()) await menu.click();
 }
 
+async function openQuickSearch(page: Page) {
+  const button = page.getByRole('button', { name: 'Search tools', exact: true });
+  if (await button.isVisible()) await button.click();
+  return page.getByRole('combobox', { name: 'Quick search' });
+}
+
+/** Only tool IDs may be stored: the recent/pinned list, never inputs or results. */
+async function expectOnlyToolIdsStored(page: Page, secrets: string[] = []) {
+  const storage = await page.evaluate(() => ({ local: { ...localStorage }, session: { ...sessionStorage } }));
+  expect(storage.session).toEqual({});
+  expect(Object.keys(storage.local).filter((key) => key !== 'torin.tools.v1' && key !== 'torin.locale.v1')).toEqual([]);
+  const lists = JSON.parse(storage.local['torin.tools.v1'] ?? '{"recent":[],"pinned":[]}');
+  expect(Object.keys(lists).sort()).toEqual(['pinned', 'recent']);
+  for (const id of [...lists.recent, ...lists.pinned]) expect(id).toMatch(/^[a-z][a-z0-9-]*$/);
+  for (const secret of secrets) expect(JSON.stringify(storage)).not.toContain(secret);
+}
+
 async function openToolFromNavigation(page: Page, group: string, tool: string) {
   await openMobileMenu(page);
   const nav = page.getByRole('navigation');
@@ -41,7 +58,7 @@ test('local tools work offline, with balanced viewport and no stored token', asy
   await search.fill('UTF-8');
   await expect(catalog.getByRole('link', { name: /Base64/ })).toBeVisible();
   await expect(catalog.getByRole('link', { name: /JWT Decoder/ })).toHaveCount(0);
-  await catalog.getByRole('link', { name: /Base64/ }).click();
+  await catalog.getByRole('link', { name: /Base64/ }).first().click();
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready;
     if (!navigator.serviceWorker.controller) {
@@ -50,20 +67,24 @@ test('local tools work offline, with balanced viewport and no stored token', asy
   });
   await context.setOffline(true);
   await page.reload();
+  // Auto-convert is on by default, so results appear without pressing the primary button.
+  await expect(page.getByText('Converting automatically as you type')).toBeVisible();
   await page.getByRole('textbox', { name: 'Input', exact: true }).fill('Tiếng Việt 🐉');
-  await page.getByRole('button', { name: 'Encode text' }).click();
-  const encoded = await page.getByLabel('Output').inputValue();
-  expect(encoded).toBe(Buffer.from('Tiếng Việt 🐉').toString('base64'));
+  const encoded = Buffer.from('Tiếng Việt 🐉').toString('base64');
+  await expect(page.getByLabel('Output')).toHaveValue(encoded);
   await page.getByRole('button', { name: 'Decode', exact: true }).click();
   await page.getByRole('textbox', { name: 'Input', exact: true }).fill(encoded);
-  await page.getByRole('button', { name: 'Decode Base64' }).click();
   await expect(page.getByLabel('Output')).toHaveValue('Tiếng Việt 🐉');
   await page.getByRole('button', { name: 'Encode', exact: true }).click();
   await page.getByRole('combobox', { name: 'Alphabet' }).click();
   await page.getByRole('option', { name: 'URL-safe Base64' }).click();
   await page.getByRole('textbox', { name: 'Input', exact: true }).fill('🦄');
-  await page.getByRole('button', { name: 'Encode text' }).click();
   await expect(page.getByLabel('Output')).toHaveValue('8J-mhA');
+  // Manual mode keeps an explicit primary button.
+  await page.getByRole('checkbox', { name: 'Auto-convert' }).uncheck();
+  await page.getByRole('textbox', { name: 'Input', exact: true }).fill('🦄🦄');
+  await page.getByRole('button', { name: 'Encode text' }).click();
+  await expect(page.getByLabel('Output')).toHaveValue('8J-mhPCfpoQ');
   await openToolFromNavigation(page, 'Tokens', 'JWT Decoder');
   await page.getByLabel('Signed JWT').fill(jwt);
   await page.getByRole('button', { name: 'Decode JWT' }).click();
@@ -71,15 +92,14 @@ test('local tools work offline, with balanced viewport and no stored token', asy
   await page.getByRole('button', { name: 'Fields' }).click();
   await expect(page.getByText('Subject', { exact: true })).toBeVisible();
   await expect(page.getByText('HMAC with SHA-256')).toBeVisible();
-  await openToolFromNavigation(page, 'Encoding', 'Base64');
+  await openToolFromNavigation(page, 'Encoding', 'Base64 Encode / Decode');
   await openToolFromNavigation(page, 'Tokens', 'JWT Decoder');
   await expect(page.getByLabel('Signed JWT')).toHaveValue('');
   const state = await page.evaluate(() => ({
-    storage: [localStorage.length, sessionStorage.length],
     viewport: document.documentElement.clientWidth,
     content: document.documentElement.scrollWidth,
   }));
-  expect(state.storage).toEqual([0, 0]);
+  await expectOnlyToolIdsStored(page, [jwt, 'Tiếng Việt']);
   expect(state.content).toBe(state.viewport);
 });
 
@@ -95,7 +115,7 @@ test('Base64 live text and binary file conversion work offline', async ({ page, 
   await context.setOffline(true);
   await page.getByRole('combobox', { name: 'Line handling' }).click();
   await page.getByRole('option', { name: 'Each line separately' }).click();
-  await page.getByRole('checkbox', { name: 'Live mode' }).check();
+  await expect(page.getByRole('checkbox', { name: 'Auto-convert' })).toBeChecked();
   await page.getByRole('textbox', { name: 'Input', exact: true }).fill('Tiếng Việt\nhello');
   await expect(page.getByLabel('Output')).toHaveValue(Buffer.from('Tiếng Việt').toString('base64') + '\naGVsbG8=');
 
@@ -200,10 +220,10 @@ test('JWT signs and verifies locally while distinguishing signature state from c
   await page.getByRole('button', { name: 'Verify signature' }).click();
   await expect(page.getByText('Signature verified. Claims are unvalidated.')).toBeVisible();
   await page.getByLabel('Shared secret').fill('different-key');
-  await expect(page.getByText('Decoded only — signature not verified')).toBeVisible();
+  await expect(page.getByText('Decoded only. The signature is not verified yet', { exact: false })).toBeVisible();
   await page.getByRole('button', { name: 'Verify signature' }).click();
   await expect(page.getByRole('alert')).toHaveText('The signature does not match this token and key.');
-  expect(await page.evaluate(() => [localStorage.length, sessionStorage.length])).toEqual([0, 0]);
+  await expectOnlyToolIdsStored(page, [token, secret]);
 });
 
 test('backup download contains workspace and leaves secrets outside the cache', async ({ page, context }) => {
@@ -256,7 +276,7 @@ test('backup download contains workspace and leaves secrets outside the cache', 
   expect(hostRequests.join('\n')).not.toContain(key);
   expect(hostRequests.join('\n')).not.toContain(id);
   expect(hostRequests.join('\n')).not.toContain('mock-secret');
-  expect(await page.evaluate(() => [localStorage.length, sessionStorage.length])).toEqual([0, 0]);
+  await expectOnlyToolIdsStored(page, [key, id, 'mock-secret']);
 });
 
 test('backup announces API failure and exposes a retry with no ZIP', async ({ page, context }) => {
@@ -280,7 +300,7 @@ test('tool input stays out of storage and network after encode and decode', asyn
   context.on('request', (request) => requests.push(request.url() + (request.postData() ?? '')));
   await page.goto('/#base64');
   await page.getByRole('textbox', { name: 'Input', exact: true }).fill(sensitive);
-  await page.getByRole('button', { name: 'Encode text' }).click();
+  await expect(page.getByLabel('Output')).not.toHaveValue('');
   const output = await page.getByLabel('Output').inputValue();
   await page.goto('/#jwt');
   await page.getByLabel('Signed JWT').fill(jwt);
@@ -288,6 +308,7 @@ test('tool input stays out of storage and network after encode and decode', asyn
   const storage = await page.evaluate(() => ({ local: { ...localStorage }, session: { ...sessionStorage } }));
   expect(storage.session).toEqual({});
   expect(storage.local['torin.activity.v1']).toBeUndefined();
+  await expectOnlyToolIdsStored(page, [sensitive, output, jwt]);
   for (const value of [sensitive, output, jwt]) {
     expect(JSON.stringify(storage)).not.toContain(value);
     expect(requests.join('\n')).not.toContain(value);
@@ -354,7 +375,7 @@ test('the optional gateway requires an explicit connection choice', async ({ pag
   await page.getByRole('button', { name: 'Create backup' }).click();
   await expect(page.getByRole('alert')).toHaveText('Postman rejected the API key.');
   expect(relayCalls).toBe(1);
-  expect(await page.evaluate(() => localStorage.length)).toBe(0);
+  await expectOnlyToolIdsStored(page, [key, id]);
 });
 
 test('language switch persists only after an explicit choice and About hides empty support links', async ({ page }) => {
@@ -379,10 +400,9 @@ test('language switch persists only after an explicit choice and About hides emp
   await expect(page.getByRole('heading', { name: 'Support the project' })).toHaveCount(0);
 });
 
-test('quick search jumps to a tool from the header or mobile menu', async ({ page }) => {
+test('quick search jumps to a tool from the header or the mobile search button', async ({ page }) => {
   await page.goto('/#downloads');
-  await openMobileMenu(page);
-  const search = page.getByRole('combobox', { name: 'Quick search' });
+  const search = await openQuickSearch(page);
   await search.fill('jwt');
   await expect(page.getByRole('option', { name: /JWT Decoder/ })).toBeVisible();
   await page.getByRole('option', { name: /JWT Decoder/ }).click();
@@ -415,8 +435,7 @@ test('cheat sheets support offline navigation, quick search, references and copy
   await expect(page).toHaveURL(/#cheat-sheets\/git-github$/);
   await expect(page.getByText('gh pr checks 123', { exact: true })).toBeVisible();
 
-  await openMobileMenu(page);
-  await page.getByRole('combobox', { name: 'Quick search' }).fill('kubectl rollout');
+  await (await openQuickSearch(page)).fill('kubectl rollout');
   await page.getByRole('option', { name: /Kubernetes/ }).click();
   await expect(page).toHaveURL(/#cheat-sheets\/kubernetes$/);
   await expect(page.getByText('sudo k3s kubectl -n apps get pods', { exact: true })).toBeVisible();
@@ -444,7 +463,10 @@ test('CSR decoder inspects a generated CSR and rejects other PEM blocks', async 
   await expect(page.getByText('sha256WithRSAEncryption')).toBeVisible();
   await page.getByRole('button', { name: 'Copy names' }).click();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('tools.example.com\nwww.example.com');
+  await page.getByRole('button', { name: 'Copy summary' }).click();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('Subject: CN=tools.example.com, O=Example Org, C=VN');
   const input = page.getByRole('textbox', { name: 'Certificate signing request' });
   await input.fill('-----BEGIN PRIVATE KEY-----\nAAAA\n-----END PRIVATE KEY-----');
-  await expect(page.getByRole('alert')).toContainText('PRIVATE KEY');
+  await expect(page.getByText('Found a PEM block labeled PRIVATE KEY.', { exact: false })).toBeVisible();
+  await expect(input).toHaveAttribute('aria-invalid', 'true');
 });

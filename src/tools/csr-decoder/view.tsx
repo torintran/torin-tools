@@ -1,10 +1,13 @@
 import { Alert, Badge, Button, Paper, Textarea } from '@mantine/core';
-import { ShieldAlert, ShieldCheck, ShieldQuestion, TriangleAlert } from 'lucide-react';
+import { ShieldAlert, ShieldCheck, ShieldQuestion } from 'lucide-react';
 import { useDeferredValue, useEffect, useRef, useState, type ReactNode } from 'react';
 import type { ToolViewProps } from '../../app/tool.ts';
 import { useT } from '../../i18n/context.tsx';
 import type { MessageKey } from '../../i18n/messages/en.ts';
 import { FileDropInput } from '../../shared/file-drop-input.tsx';
+import { ToolActions } from '../../shared/tool-actions.tsx';
+import { ToolError, ToolWarning, useFieldError } from '../../shared/tool-feedback.tsx';
+import { ToolNote } from '../../shared/tool-note.tsx';
 import { useClipboard } from '../../shared/use-clipboard.ts';
 import { generateCsr } from '../csr/generate.ts';
 import { CsrInputError, inspectCsr, maxInputLength, type CsrInfo } from './inspect.ts';
@@ -117,14 +120,34 @@ export default function CsrDecoder({ recordActivity }: ToolViewProps) {
   const current = result && result.source === source ? result : undefined;
   const info = current?.info;
 
+  const errorText = notice || current?.error;
+  const field = useFieldError(Boolean(current?.error));
+
+  function report(csr: CsrInfo) {
+    const lines = [
+      t('csrDecoder.subject') + ': ' + (csr.subjectText || '—'),
+      t('csrDecoder.san') + ': ' + (csr.sans.map(({ type, value }) => type.toUpperCase() + ':' + value).join(', ') || '—'),
+      t('csrDecoder.publicKey') + ': ' + [csr.publicKey.algorithm, csr.publicKey.bits && t('csrDecoder.bits', { bits: csr.publicKey.bits }),
+        csr.publicKey.curve].filter(Boolean).join(' '),
+      'SHA-256: ' + csr.publicKey.sha256,
+      t('csrDecoder.signature') + ': ' + csr.signatureAlgorithm + ' (' + t(('csrDecoder.signatureShort.' + csr.signature) as MessageKey) + ')',
+    ];
+    if (csr.keyUsage) lines.push('keyUsage: ' + csr.keyUsage.join(', '));
+    if (csr.extendedKeyUsage) lines.push('extendedKeyUsage: ' + csr.extendedKeyUsage.join(', '));
+    return lines.join('\n');
+  }
+
   function subjectLabel(name: string) {
     return labelledFields.has(name) ? t(('csrDecoder.field.' + name) as MessageKey) : undefined;
   }
 
-  return <Paper className="panel">
+  return <>
+  <Paper className="panel">
+    <ToolNote>{t('csrDecoder.note')}</ToolNote>
     <Textarea label={t('csrDecoder.input')} description={t('csrDecoder.inputHint')} value={text}
       maxLength={maxInputLength} spellCheck={false} autoCapitalize="off" autoCorrect="off" disabled={busy}
       classNames={{ input: 'code-input' }} className="compact-editor" placeholder="-----BEGIN CERTIFICATE REQUEST-----"
+      {...(file ? {} : field.inputProps)}
       onChange={(event) => {
         const value = event.currentTarget.value;
         setText(value);
@@ -135,20 +158,21 @@ export default function CsrDecoder({ recordActivity }: ToolViewProps) {
       }} />
     <FileDropInput label={t('csrDecoder.file')} accept=".csr,.req,.pem,.der,.txt" disabled={busy} file={file}
       onChange={(next) => void chooseFile(next)} onInvalidDrop={() => setNotice(t('common.dropSingleFile'))} />
-    {(notice || current?.error) && <Alert className="error" color="red" role="alert">{notice || current?.error}</Alert>}
-    <div className="actions">
-      <Button type="button" disabled={busy} loading={busy} onClick={() => void example()}>{t('csrDecoder.example')}</Button>
-      <Button type="button" disabled={busy} onClick={clear}>{t('common.clear')}</Button>
-      <span role="status">{clipboard.status}</span>
-    </div>
-    {info && <div className="csr-info">
+    {errorText && <ToolError id={field.errorId} live={!notice} message={errorText}
+      hint={current?.error ? t('csrDecoder.errorHint') : undefined} />}
+    <ToolActions auto autoLabel={t('csrDecoder.auto')} clipboard={clipboard}
+      copyValue={info ? report(info) : ''} copyLabel={t('csrDecoder.copyReport')}
+      onClear={clear} clearDisabled={busy || (!text && !file && !notice)}>
+      <Button type="button" disabled={busy} onClick={() => void example()}>{busy ? t('common.working') : t('csrDecoder.example')}</Button>
+    </ToolActions>
+  </Paper>
+    {info && <Paper className="panel csr-info" aria-label={t('csrDecoder.results')}>
       {info.signature === 'valid'
         ? <Alert role="status" icon={<ShieldCheck size={18} aria-hidden="true" />}>{t('csrDecoder.signature.valid')}</Alert>
         : info.signature === 'invalid'
           ? <Alert color="red" role="status" icon={<ShieldAlert size={18} aria-hidden="true" />}>{t('csrDecoder.signature.invalid')}</Alert>
           : <Alert color="yellow" role="status" icon={<ShieldQuestion size={18} aria-hidden="true" />}>{t('csrDecoder.signature.unsupported')}</Alert>}
-      {info.warnings.map((warning) => <Alert key={warning} color="yellow" role="note"
-        icon={<TriangleAlert size={18} aria-hidden="true" />}>{t(('csrDecoder.warning.' + warning) as MessageKey)}</Alert>)}
+      {info.warnings.map((warning) => <ToolWarning key={warning}>{t(('csrDecoder.warning.' + warning) as MessageKey)}</ToolWarning>)}
 
       <section>
         <div className="jwt-result-heading">
@@ -215,6 +239,6 @@ export default function CsrDecoder({ recordActivity }: ToolViewProps) {
             {hidden ? t('csrDecoder.hiddenValue') : value ?? t('csrDecoder.unknownValue')}</Row>)}
         </dl>
       </section>}
-    </div>}
-  </Paper>;
+    </Paper>}
+  </>;
 }

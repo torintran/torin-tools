@@ -9,7 +9,7 @@ export default {
   keywords: [
     'date', 'time', 'datetime', 'iso', 'iso8601', 'iso9075', 'rfc3339', 'rfc7231',
     'unix', 'timestamp', 'utc', 'mongo', 'objectid', 'excel',
-    'ngày', 'giờ',
+    'ngày', 'giờ', 'epoch', 'time zone', 'chuyển đổi', 'múi giờ',
   ],
   icon: CalendarClock,
   dataFlow: 'local',

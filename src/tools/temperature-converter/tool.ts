@@ -6,7 +6,7 @@ export default {
   nameKey: 'temperature.name',
   groupKey: 'groups.converters',
   descriptionKey: 'temperature.description',
-  keywords: ['temperature', 'celsius', 'fahrenheit', 'kelvin', 'nhiệt độ'],
+  keywords: ['temperature', 'celsius', 'fahrenheit', 'kelvin', 'nhiệt độ', 'chuyển đổi', 'độ c', 'độ f'],
   icon: Thermometer,
   dataFlow: 'local',
   actions: {},

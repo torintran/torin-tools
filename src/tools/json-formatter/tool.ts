@@ -8,7 +8,7 @@ export default {
   descriptionKey: 'jsonFormatter.description',
   keywords: [
     'json', 'format', 'pretty', 'prettify', 'minify', 'beautify', 'indent',
-    'định dạng', 'rút gọn',
+    'định dạng', 'rút gọn', 'validator', 'jsonc', 'kiểm tra',
   ],
   icon: Braces,
   dataFlow: 'local',

@@ -1,4 +1,6 @@
 import { Alert, Button, Paper, TextInput } from '@mantine/core';
+import { ToolActions } from '../../shared/tool-actions.tsx';
+import { ToolError } from '../../shared/tool-feedback.tsx';
 import { useEffect, useState } from 'react';
 import { useT } from '../../i18n/context.tsx';
 import { useClipboard } from '../../shared/use-clipboard.ts';
@@ -42,25 +44,20 @@ export default function MacLookup() {
   }
 
   return <Paper className="panel">
-    <TextInput label={t('macLookup.input')} description={t('macLookup.hint')} placeholder={example}
+    <TextInput label={t('macLookup.input')} description={input === example ? t('macLookup.hint') : t('macLookup.hintPlain')} placeholder={example}
       value={input} autoComplete="off" maxLength={32} spellCheck={false}
       error={input.trim() && !hex ? t('macLookup.invalid') : undefined}
       onChange={(event) => change(event.currentTarget.value)} />
-    <div className="actions">
-      <Button type="button" onClick={() => change(example)}>{t('macLookup.example')}</Button>
-      <Button type="button" onClick={() => change('')}>{t('common.clear')}</Button>
-      {failed && <Button type="button" onClick={() => { setFailed(false); setRetry(retry + 1); }}>
-        {t('macLookup.search')}
-      </Button>}
-      {result?.kind === 'match' && <Button type="button" onClick={() => void clipboard.copy(result.organization)}>
-        {t('macLookup.copy')}
-      </Button>}
-      <span role="status">{clipboard.status}</span>
-    </div>
     {busy && <p className="hint" role="status">{t('macLookup.loading')}</p>}
-    {failed && <Alert className="error" color="red">{t('macLookup.failed')}</Alert>}
-    {result && <Alert className="error" role="status">{result.kind === 'match'
+    {failed && <ToolError message={t('macLookup.failed')}
+      fix={{ label: t('macLookup.search'), onClick: () => { setFailed(false); setRetry(retry + 1); } }} />}
+    {result && <Alert className="notice mac-result" role="status">{result.kind === 'match'
       ? t('macLookup.match', { organization: result.organization, prefix: result.prefix })
       : t(`macLookup.${result.kind}`)}</Alert>}
+    <ToolActions auto autoLabel={t('macLookup.auto')} clipboard={clipboard}
+      copyValue={result?.kind === 'match' ? result.organization : ''} copyLabel={t('macLookup.copy')}
+      onClear={() => change('')} clearDisabled={!input}>
+      {input !== example && <Button type="button" onClick={() => change(example)}>{t('macLookup.example')}</Button>}
+    </ToolActions>
   </Paper>;
 }

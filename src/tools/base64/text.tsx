@@ -1,11 +1,15 @@
-import { Alert, Button, Checkbox, Paper, Select, Textarea } from '@mantine/core';
-import { useDeferredValue, useMemo, useState } from 'react';
-import { useClipboard } from '../../shared/use-clipboard.ts';
+import { Paper, Select, Textarea } from '@mantine/core';
+import { useState } from 'react';
 import type { ToolViewProps } from '../../app/tool.ts';
+import { useToolOptions } from '../../app/url-options.ts';
 import { useT } from '../../i18n/context.tsx';
-import { Base64Options, defaultBase64Options } from './options.tsx';
+import { AutoConvertToggle, ToolActions } from '../../shared/tool-actions.tsx';
+import { ToolError, useFieldError } from '../../shared/tool-feedback.tsx';
+import { useAutoConvert } from '../../shared/use-auto-convert.ts';
+import { useClipboard } from '../../shared/use-clipboard.ts';
 import { charsets, type Charset } from './charset.ts';
 import { convertText, type FileOptions, type TextOptions } from './convert.ts';
+import { Base64Options, defaultBase64Options } from './options.tsx';
 
 function convert(input: string, settings: FileOptions, charset: Charset | 'auto', failed: string) {
   const options: TextOptions = settings.mode === 'encode'
@@ -20,29 +24,27 @@ function convert(input: string, settings: FileOptions, charset: Charset | 'auto'
 
 export function Base64Text({ recordActivity }: ToolViewProps) {
   const t = useT();
+  const [urlOptions, setOption] = useToolOptions({ mode: ['encode', 'decode'], auto: ['0', '1'] }, { mode: 'encode', auto: '1' });
   const [input, setInput] = useState('');
-  const [settings, setSettings] = useState<FileOptions>(defaultBase64Options);
+  const [settings, setSettings] = useState<FileOptions>(() => urlOptions.mode === 'decode'
+    ? { ...defaultBase64Options, mode: 'decode', alphabet: 'auto' }
+    : defaultBase64Options);
   const [charset, setCharset] = useState<Charset | 'auto'>('utf-8');
-  const [live, setLive] = useState(false);
-  const [manual, setManual] = useState<ReturnType<typeof convert>>();
   const clipboard = useClipboard();
-  const deferredInput = useDeferredValue(input);
-  const liveResult = useMemo(
-    () => live && deferredInput ? convert(deferredInput, settings, charset, t('base64.failed')) : undefined,
-    [live, deferredInput, settings, charset, t],
-  );
-  const result = live ? input === deferredInput ? liveResult : undefined : manual;
+  const conversion = useAutoConvert(input, (value) => convert(value, settings, charset, t('base64.failed')),
+    [settings, charset, t], urlOptions.auto === '1');
+  const result = conversion.result;
   const output = result?.text ?? '';
+  const field = useFieldError(Boolean(result?.error));
 
-  function clearResult() { setManual(undefined); clipboard.reset(); }
+  function clearResult() { conversion.reset(); clipboard.reset(); }
 
   function run(event: React.FormEvent) {
     event.preventDefault();
-    if (live) return;
-    const converted = convert(input, settings, charset, t('base64.failed'));
+    if (conversion.auto) return;
     clipboard.reset();
-    setManual(converted);
-    if (!converted.error) recordActivity(settings.mode);
+    const converted = conversion.run();
+    if (converted && !converted.error) recordActivity(settings.mode);
   }
 
   const charsetOptions = charsets.map(([value, label]) => ({
@@ -53,6 +55,7 @@ export function Base64Text({ recordActivity }: ToolViewProps) {
   return <Paper component="form" className="panel" onSubmit={run} autoComplete="off">
     <Base64Options value={settings} change={(next) => {
       if (next.mode === 'encode' && charset === 'auto') setCharset('utf-8');
+      if (next.mode !== settings.mode) setOption('mode', next.mode);
       setSettings(next);
       clearResult();
     }}>
@@ -62,28 +65,27 @@ export function Base64Text({ recordActivity }: ToolViewProps) {
         onChange={(value) => { if (value) { setCharset(value as Charset | 'auto'); clearResult(); } }} />
     </Base64Options>
     <div className="tool-toolbar">
-      <Checkbox label={t('base64.live')} checked={live}
-        onChange={(event) => { setLive(event.currentTarget.checked); clearResult(); }} />
-      <Button type="button" variant="subtle" onClick={() => { setInput(''); clearResult(); }}>{t('common.clear')}</Button>
+      <AutoConvertToggle checked={conversion.auto}
+        onChange={(next) => { setOption('auto', next ? '1' : '0'); conversion.setAuto(next); clipboard.reset(); }} />
     </div>
     <div className="editors">
       <Textarea label={t('common.input')} value={input} maxLength={2_000_000} spellCheck={false} autoCapitalize="off" autoCorrect="off"
+        {...field.inputProps}
         placeholder={settings.mode === 'encode' ? t('base64.placeholder.encode') : t('base64.placeholder.decode')}
         onChange={(event) => { setInput(event.target.value); clearResult(); }} />
       <Textarea label={t('common.output')} readOnly value={output} spellCheck={false} placeholder={t('base64.placeholder.output')} />
     </div>
-    {result?.error && <Alert className="error" color="red" role={live ? 'status' : 'alert'}>{result.error}</Alert>}
+    {result?.error && <ToolError id={field.errorId} live={conversion.auto} message={result.error}
+      hint={settings.mode === 'decode' ? t('base64.decodeHint') : undefined} />}
+    {conversion.emptyPrompt && <p className="hint" role="status">{t('common.emptyInput')}</p>}
     {charset === 'auto' && result?.charset && <p className="hint">{t('base64.detected', {
       charset: result.charset === 'windows-1258'
         ? t('base64.charset.windows1258')
         : charsets.find(([id]) => id === result.charset)?.[1] ?? t('base64.charset.mixed'),
     })}</p>}
-    <div className="actions">
-      <Button type="submit" variant="filled" disabled={live}>
-        {settings.mode === 'encode' ? t('base64.encodeText') : t('base64.decodeText')}
-      </Button>
-      <Button type="button" disabled={!output} onClick={() => void clipboard.copy(output)}>{t('base64.copyOutput')}</Button>
-      <span role="status">{clipboard.status}</span>
-    </div>
+    <ToolActions auto={conversion.auto}
+      primary={{ label: settings.mode === 'encode' ? t('base64.encodeText') : t('base64.decodeText') }}
+      copyValue={output} clipboard={clipboard}
+      onClear={() => { setInput(''); clearResult(); }} clearDisabled={!input} />
   </Paper>;
 }

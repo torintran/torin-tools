@@ -1,6 +1,6 @@
 # CSR Decoder
 
-ID `csr-decoder`, nhóm Converters. Đọc yêu cầu ký chứng chỉ PKCS #10 và hiển thị subject, SAN, khóa công khai, phần mở rộng, thuộc tính và trạng thái chữ ký. Toàn bộ xử lý chạy trên thiết bị. [RFC 2986 §4](https://www.rfc-editor.org/rfc/rfc2986.html#section-4).
+ID `csr-decoder`, nhóm Converters. Tên VI: **Giải mã CSR**. Đọc yêu cầu ký chứng chỉ PKCS #10 và hiển thị subject, SAN, khóa công khai, phần mở rộng, thuộc tính và trạng thái chữ ký. Toàn bộ xử lý chạy trên thiết bị. [RFC 2986 §4](https://www.rfc-editor.org/rfc/rfc2986.html#section-4).
 
 ## Đầu vào
 
@@ -9,7 +9,7 @@ ID `csr-decoder`, nhóm Converters. Đọc yêu cầu ký chứng chỉ PKCS #10
 | Dán văn bản | Khối PEM nhãn `CERTIFICATE REQUEST` ([RFC 7468 §7](https://www.rfc-editor.org/rfc/rfc7468.html#section-7)) hoặc `NEW CERTIFICATE REQUEST` (nhãn cũ do công cụ Microsoft tạo, chế độ tương thích). Văn bản ngoài khối được bỏ qua. Không có header thì đọc toàn bộ là DER mã hóa Base64 |
 | Chọn hoặc kéo thả tệp | `.csr`, `.req`, `.pem`, `.der`, `.txt`. Byte đầu `0x30` được đọc như DER, còn lại đọc như văn bản ở trên |
 
-Giới hạn 64 KiB cho cả hai cách. Kết quả hiện ngay khi nhập. Lỗi:
+Giới hạn 64 KiB cho cả hai cách. Tool luôn tự giải mã khi nhập (không có công tắc Auto-convert, giống MAC lookup), theo [chuẩn giao diện](../../ui-standard.md). Lỗi hiển thị bằng `ToolError` (viền đỏ, `aria-invalid`), cảnh báo bằng `ToolWarning`. Lỗi:
 
 - Ô trống: không báo lỗi, không hiện kết quả.
 - Có khối PEM nhưng không phải CSR, ví dụ `PRIVATE KEY` hay `CERTIFICATE`: báo nhãn đã thấy.
@@ -18,6 +18,8 @@ Giới hạn 64 KiB cho cả hai cách. Kết quả hiện ngay khi nhập. Lỗ
 Nút **Generate example** tạo CSR RSA 2048 bằng cùng logic với [CSR Generator](../csr/spec.md); khóa riêng của ví dụ bị bỏ ngay.
 
 ## Kết quả
+
+Thanh hành động: **Copy summary** (sao chép tóm tắt văn bản gồm subject, SAN, khóa, SHA-256, chữ ký, keyUsage/EKU), **Generate example**, **Clear**. Kết quả nằm ở khung riêng bên dưới.
 
 | Phần | Nội dung |
 | --- | --- |

@@ -1,0 +1,58 @@
+# Chuẩn giao diện công cụ Torin Tools
+
+Áp dụng cho mọi công cụ trong `src/tools/<id>/`, gồm cả công cụ mới. Mục tiêu: người dùng gặp cùng một bố cục, cùng tên nút và cùng cách báo lỗi ở mọi công cụ.
+
+## Bố cục
+
+Từ trên xuống: ghi chú kỹ thuật gập (`ToolNote`) → chế độ (Encode/Decode…) → tùy chọn → Input/Output → phản hồi (lỗi, cảnh báo) → thanh hành động (`ToolActions`).
+
+Ghi chú kỹ thuật dài luôn nằm trong `ToolNote` để ô nhập nằm trong màn hình đầu trên điện thoại (iPhone 13, 390×664).
+
+## Thanh hành động
+
+Dùng `ToolActions` từ `src/shared/tool-actions.tsx`:
+
+```text
+[Nút chính] [Copy output] [nút phụ…] trạng thái clipboard ………… [Clear]
+```
+
+- Nút chính: filled, động từ + đối tượng ("Format JSON", "Generate UUIDs", "Compare texts"). Mặc định là nút submit của form.
+- Copy: "Copy output" / "Sao chép kết quả", vô hiệu khi chưa có kết quả. Giá trị từng dòng dùng nút icon có `aria-label` "Copy {label}".
+- Clear: subtle, luôn ở cuối hàng, xóa cả input lẫn kết quả. Không đặt Clear ở hàng tùy chọn.
+
+## Tự động chuyển đổi
+
+- Một tên duy nhất: **Auto-convert** / **Tự động chuyển đổi** (`AutoConvertToggle`).
+- Mặc định bật với công cụ văn bản nhẹ (JSON, Base64 văn bản, URL, Whitespace). Công cụ luôn tự chạy (Date-time, Temperature, MAC) không có công tắc.
+- Khi bật, `ToolActions auto` thay nút chính bằng nhãn "Converting automatically as you type". Không để nút chính xám mà không giải thích.
+- Dùng `useAutoConvert` thay vì tự viết lại logic auto/manual.
+
+## Trạng thái
+
+| Trạng thái | Cách hiển thị |
+| --- | --- |
+| Trống | Không viền đỏ, không cảnh báo, Copy vô hiệu. Bấm nút chính khi trống chỉ hiện gợi ý trung tính (`p.hint`). |
+| Lỗi | `useFieldError` cho ô nhập (viền đỏ, `aria-invalid`, `aria-describedby`) + `ToolError`: câu lỗi dễ hiểu, cách sửa, và nút sửa nhanh khi có (`fix`). Khi tự động chuyển đổi, dùng `live` để thông báo lịch sự. |
+| Cảnh báo | `ToolWarning`, đặt ngay trên Output, chỉ khi đã có kết quả (số mất chính xác, chữ ký chưa xác minh). |
+| Thành công | Kết quả + Copy hoạt động; không thêm banner thừa. |
+
+Thông báo lỗi lấy từ catalog dịch. Logic thuần ném lỗi có mã (ví dụ `DateTimeError`, `JwtError`) để view chọn đúng câu EN/VI.
+
+## Tên và ngôn từ
+
+- Tên công cụ EN dùng Title Case, ưu tiên từ khóa người dùng tìm trên Google ("JSON Formatter", "UUID Generator", "URL Encode / Decode").
+- Tên VI dịch động từ, giữ thuật ngữ kỹ thuật phổ biến: JSON, JWT, URL, Base64, UUID, CSR, PEM ("Định dạng JSON", "Giải mã JWT", "Tạo UUID").
+- Mô tả bắt đầu bằng động từ, nêu định dạng chính để người dùng tìm thấy.
+
+## Quyền riêng tư
+
+- Không lưu input, output, khóa, token hay tên tệp vào storage, URL, log hoặc analytics.
+- localStorage chỉ chứa `torin.locale.v1` và `torin.tools.v1` (ID công cụ gần đây, ghim). Xem [quyền riêng tư](privacy.md).
+- Tùy chọn có thể chia sẻ qua URL bằng `useToolOptions` (`src/app/url-options.ts`) với danh sách khóa và giá trị cho phép, ví dụ `#uuid?version=v4&count=10`.
+
+## Accessibility và mobile
+
+- Vùng chạm tối thiểu 40 px, 44 px với `pointer: coarse`.
+- Chữ và placeholder đạt tương phản tối thiểu 4.5:1.
+- Phần tử mở/đóng là `<button aria-expanded aria-controls>`, không đặt `aria-expanded` lên liên kết.
+- `tests/browser/a11y.spec.ts` chạy axe-core (WCAG 2 A/AA) trên trang chủ và mọi công cụ; công cụ mới tự được kiểm vì danh sách lấy từ catalog.
