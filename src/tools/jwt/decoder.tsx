@@ -5,7 +5,7 @@ import type { ToolViewProps } from '../../app/tool.ts';
 import { useT } from '../../i18n/context.tsx';
 import type { MessageKey } from '../../i18n/messages/en.ts';
 import { useClipboard } from '../../shared/use-clipboard.ts';
-import { decodeJwt, inspectFields } from './codec.ts';
+import { decodeJwt, inspectFields, jwtFromInput } from './codec.ts';
 import { JwtKeyFields, selectedKey, type KeyFieldsState } from './key-fields.tsx';
 import { exampleJwt, isJwtAlgorithm, verifyJwtSignature, type JwtAlgorithm } from './signature.ts';
 
@@ -40,6 +40,7 @@ export function JwtDecoder({ recordActivity }: ToolViewProps) {
     catch (failure) { return { error: failure instanceof Error ? failure.message : t('jwt.invalid') }; }
   }, [deferredToken, t]);
   const result = token === deferredToken ? inspected : undefined;
+  const bearerStripped = jwtFromInput(token).stripped;
   const decoded = result?.decoded;
   const tokenAlgorithm = decoded?.header.alg;
   const algorithm = selectedAlgorithm ?? (isJwtAlgorithm(tokenAlgorithm) ? tokenAlgorithm : 'HS256');
@@ -119,7 +120,8 @@ export function JwtDecoder({ recordActivity }: ToolViewProps) {
         {t('jwt.unverified')}
       </Alert>}
     <Textarea label={t('jwt.token')} value={token} maxLength={1_000_000} spellCheck={false} autoCapitalize="off" autoCorrect="off"
-      className="compact-editor" disabled={busy} placeholder={t('jwt.tokenPlaceholder')} onChange={(event) => { setToken(event.target.value); clearResult(); }} />
+      className="compact-editor" disabled={busy} placeholder={t('jwt.tokenPlaceholder')}
+      description={bearerStripped ? t('jwt.bearerStripped') : undefined} onChange={(event) => { setToken(event.target.value); clearResult(); }} />
     {(error || result?.error) && <Alert className="error" color="red" role={error ? 'alert' : 'status'}>{error || result?.error}</Alert>}
     <div className="actions">
       <Button type="submit" variant="filled" disabled={busy}>{t('jwt.decode')}</Button>

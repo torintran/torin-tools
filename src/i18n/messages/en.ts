@@ -159,6 +159,7 @@ export const en = {
   'jwt.unverified': 'Decoded only — signature not verified',
   'jwt.token': 'Signed JWT',
   'jwt.tokenPlaceholder': 'Paste a signed token…',
+  'jwt.bearerStripped': 'The Authorization/Bearer prefix is ignored when decoding.',
   'jwt.decode': 'Decode JWT',
   'jwt.example': 'Generate example',
   'jwt.copyToken': 'Copy token',
