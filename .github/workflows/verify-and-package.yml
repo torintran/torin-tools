@@ -1,12 +1,22 @@
 name: Verify and package
 
 on:
+  # Branch pushes are covered by pull_request; running both doubled every PR's CI.
   push:
+    branches: [main]
+    tags: ['v*']
+    paths-ignore: ['**/*.md', 'docs/**']
   pull_request:
+    paths-ignore: ['**/*.md', 'docs/**']
   workflow_dispatch:
 
 permissions:
   contents: read
+
+# A new push to a PR cancels its older run; main and tag runs always finish.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   web:
@@ -20,7 +30,15 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
-      - run: npx playwright install --with-deps chromium
+      # The runner image already has Chromium's system libraries; --with-deps only pulled
+      # optional fonts from a slow apt mirror (~3 min). Browsers are cached per Playwright version.
+      - id: playwright
+        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+      - run: npx playwright install chromium
       - run: npm run test:browser
       - run: |
           mkdir artifacts
@@ -37,7 +55,6 @@ jobs:
           if-no-files-found: error
 
   windows:
-    needs: web
     runs-on: windows-2022
     steps:
       - uses: actions/checkout@v7.0.1
@@ -46,6 +63,12 @@ jobs:
           node-version-file: '.nvmrc'
           cache: npm
       - run: rustup target add x86_64-pc-windows-msvc
+      # Only main saves the Rust cache, so PR branches reuse it without evicting each other.
+      - uses: Swatinem/rust-cache@v2.9.3
+        with:
+          workspaces: src-tauri -> target
+          key: x86_64-pc-windows-msvc
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       - run: npm ci
       - run: npm run tauri -- build --target x86_64-pc-windows-msvc --bundles nsis -- --locked
       - shell: pwsh
