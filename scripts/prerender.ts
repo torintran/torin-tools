@@ -2,6 +2,7 @@
 // SITE_URL is set, sitemap.xml with canonical and hreflang links. Usage: SITE_URL=https://example.com/ tsx scripts/prerender.ts
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { cheatSheetRoute, cheatSheets } from '../src/cheat-sheets/index.ts';
 import { appPageMeta } from '../src/app/page-meta.ts';
 import { fileForPage, normalizeSiteUrl, renderPage, renderRobots, renderSitemap, seoPages } from '../src/app/seo.ts';
@@ -27,7 +28,7 @@ let count = 0;
 for (const page of pages) {
   for (const locale of ['en', 'vi'] as const) {
     const file = new URL(fileForPage(page.page, locale), dist);
-    await mkdir(dirname(file.pathname), { recursive: true });
+    await mkdir(dirname(fileURLToPath(file)), { recursive: true });
     await writeFile(file, renderPage(template, page, locale, messages[locale], siteUrl));
     count++;
   }
