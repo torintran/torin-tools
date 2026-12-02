@@ -65,14 +65,14 @@ export function csrBytes(input: string | Uint8Array): Uint8Array<ArrayBuffer> {
   }
 }
 
-const subjectNames: Record<string, string> = {
+export const subjectNames: Record<string, string> = {
   '2.5.4.4': 'SN', '2.5.4.5': 'serialNumber', '2.5.4.9': 'street', '2.5.4.12': 'title',
   '2.5.4.15': 'businessCategory', '2.5.4.17': 'postalCode', '2.5.4.42': 'GN', '2.5.4.97': 'organizationIdentifier',
   '0.9.2342.19200300.100.1.1': 'UID', '1.3.6.1.4.1.311.60.2.1.3': 'jurisdictionC',
   '1.3.6.1.4.1.311.60.2.1.2': 'jurisdictionST', '1.3.6.1.4.1.311.60.2.1.1': 'jurisdictionL',
 };
 
-const extensionNames: Record<string, string> = {
+export const extensionNames: Record<string, string> = {
   '2.5.29.14': 'subjectKeyIdentifier', '2.5.29.32': 'certificatePolicies', '2.5.29.31': 'cRLDistributionPoints',
   '1.3.6.1.5.5.7.1.1': 'authorityInfoAccess', '1.3.6.1.5.5.7.1.24': 'tlsFeature', '2.5.29.30': 'nameConstraints',
   '1.3.6.1.4.1.311.20.2': 'certificateTemplateName', '1.3.6.1.4.1.311.21.7': 'certificateTemplate',
@@ -84,7 +84,7 @@ const attributeNames: Record<string, string> = {
   '1.3.6.1.4.1.311.21.20': 'requestClientInfo', '1.3.6.1.4.1.311.13.2.2': 'enrollmentCSP',
 };
 
-const ekuNames: Record<string, string> = {
+export const ekuNames: Record<string, string> = {
   '1.3.6.1.5.5.7.3.1': 'serverAuth', '1.3.6.1.5.5.7.3.2': 'clientAuth', '1.3.6.1.5.5.7.3.3': 'codeSigning',
   '1.3.6.1.5.5.7.3.4': 'emailProtection', '1.3.6.1.5.5.7.3.8': 'timeStamping', '1.3.6.1.5.5.7.3.9': 'OCSPSigning',
   '2.5.29.37.0': 'anyExtendedKeyUsage',
@@ -96,19 +96,19 @@ const signatureOids: Record<string, string> = {
   '1.2.840.10045.4.1': 'ecdsa-with-SHA1',
 };
 
-const keyOids: Record<string, string> = {
+export const keyOids: Record<string, string> = {
   '1.2.840.10040.4.1': 'DSA', '1.2.840.113549.1.1.10': 'RSA-PSS', '1.3.101.110': 'X25519', '1.3.101.111': 'X448',
 };
 
-const curveNames: Record<string, string> = {
+export const curveNames: Record<string, string> = {
   'P-256': 'P-256 (prime256v1)', 'P-384': 'P-384 (secp384r1)', 'P-521': 'P-521 (secp521r1)', 'K-256': 'secp256k1',
 };
 
 const hashSuffix: Record<string, string> = { 'SHA-1': '1', 'SHA-256': '256', 'SHA-384': '384', 'SHA-512': '512' };
 
-type Algorithm = { name: string; hash?: { name: string }; namedCurve?: string; modulusLength?: number };
+export type Algorithm = { name: string; hash?: { name: string }; namedCurve?: string; modulusLength?: number };
 
-function signatureName(algorithm: Algorithm) {
+export function signatureName(algorithm: Algorithm) {
   const hash = algorithm.hash?.name;
   const suffix = hash ? hashSuffix[hash] : undefined;
   switch (algorithm.name) {
@@ -121,7 +121,7 @@ function signatureName(algorithm: Algorithm) {
   }
 }
 
-function isWeakHash(algorithm: Algorithm, name: string) {
+export function isWeakHash(algorithm: Algorithm, name: string) {
   return algorithm.hash?.name === 'SHA-1' || /md[25]|sha1/i.test(name);
 }
 
@@ -172,13 +172,31 @@ function attributeText(value: ArrayBuffer) {
   return undefined;
 }
 
-const keyUsageOrder: (keyof typeof KeyUsageFlags)[] = [
+export const keyUsageOrder: (keyof typeof KeyUsageFlags)[] = [
   'digitalSignature', 'nonRepudiation', 'keyEncipherment', 'dataEncipherment', 'keyAgreement',
   'keyCertSign', 'cRLSign', 'encipherOnly', 'decipherOnly',
 ];
 
 function hex(buffer: ArrayBuffer) {
   return [...new Uint8Array(buffer)].map((byte) => byte.toString(16).padStart(2, '0').toUpperCase()).join(':');
+}
+
+/** Algorithm name, size and curve of a SubjectPublicKeyInfo, as shown by CSR and certificate decoders. */
+export function describePublicKey(publicKey: { algorithm: unknown; rawData: ArrayBuffer }) {
+  const keyAlgorithm = publicKey.algorithm as Algorithm;
+  const spki = new Uint8Array(publicKey.rawData);
+  let bits = keyAlgorithm.modulusLength;
+  const isRsa = keyAlgorithm.name === 'RSASSA-PKCS1-v1_5' || keyAlgorithm.name === 'RSA-PSS' || keyAlgorithm.name === 'RSA-OAEP';
+  if (isRsa && bits === undefined) {
+    try { bits = rsaModulusBits(spki); } catch { bits = undefined; }
+  }
+  const name = isRsa
+    ? (keyAlgorithm.name === 'RSA-PSS' ? 'RSA-PSS' : 'RSA')
+    : keyAlgorithm.name === 'ECDSA' ? 'EC'
+    : keyAlgorithm.name === 'EdDSA' ? keyAlgorithm.namedCurve ?? 'EdDSA'
+    : keyOids[keyAlgorithm.name] ?? keyAlgorithm.name;
+  const curve = keyAlgorithm.name === 'ECDSA' ? curveNames[keyAlgorithm.namedCurve ?? ''] ?? keyAlgorithm.namedCurve : undefined;
+  return { spki, bits, isRsa, name, curve };
 }
 
 export async function inspectCsr(input: string | Uint8Array, crypto: Crypto | undefined = globalThis.crypto): Promise<CsrInfo> {
@@ -193,19 +211,7 @@ export async function inspectCsr(input: string | Uint8Array, crypto: Crypto | un
   const subject = request.subjectName.toJSON().flatMap((rdn) =>
     Object.entries(rdn).flatMap(([type, values]) => values.map((value) => ({ name: subjectNames[type] ?? type, value }))));
 
-  const keyAlgorithm = request.publicKey.algorithm as Algorithm;
-  const spki = new Uint8Array(request.publicKey.rawData);
-  let bits = keyAlgorithm.modulusLength;
-  const isRsa = keyAlgorithm.name === 'RSASSA-PKCS1-v1_5' || keyAlgorithm.name === 'RSA-PSS' || keyAlgorithm.name === 'RSA-OAEP';
-  if (isRsa && bits === undefined) {
-    try { bits = rsaModulusBits(spki); } catch { bits = undefined; }
-  }
-  const keyName = isRsa
-    ? (keyAlgorithm.name === 'RSA-PSS' ? 'RSA-PSS' : 'RSA')
-    : keyAlgorithm.name === 'ECDSA' ? 'EC'
-    : keyAlgorithm.name === 'EdDSA' ? keyAlgorithm.namedCurve ?? 'EdDSA'
-    : keyOids[keyAlgorithm.name] ?? keyAlgorithm.name;
-  const curve = keyAlgorithm.name === 'ECDSA' ? curveNames[keyAlgorithm.namedCurve ?? ''] ?? keyAlgorithm.namedCurve : undefined;
+  const { spki, bits, isRsa, name: keyName, curve } = describePublicKey(request.publicKey);
 
   const sigAlgorithm = request.signatureAlgorithm as Algorithm;
   const signatureAlgorithm = signatureName(sigAlgorithm);
