@@ -53,3 +53,42 @@ test('Password Generator creates passwords that follow the settings', async ({ p
   const storage = await page.evaluate(() => JSON.stringify({ ...localStorage }));
   expect(storage).not.toContain((await output.inputValue()).slice(0, 16));
 });
+
+test('Regex Tester highlights matches, lists groups, replaces, and stops a runaway pattern', async ({ page }) => {
+  await page.goto('/regex-tester/');
+  await page.getByLabel('Regular expression').fill('(?<year>\\d{4})-(\\d{2})');
+  await page.getByLabel('Test string').fill('Released 2024-05, patched 2025-06.');
+  await expect(page.getByText('2 matches. Capture groups: 2.')).toBeVisible();
+  await expect(page.locator('.regex-preview mark')).toHaveText(['2024-05', '2025-06']);
+  await expect(page.getByRole('table', { name: 'Match details' })).toContainText('year');
+
+  await page.getByLabel('Regular expression').fill('(');
+  await expect(page.getByText('This is not a valid JavaScript regular expression.')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Replace', exact: true }).click();
+  await expect(page).toHaveURL(/#mode=replace$/);
+  await page.getByLabel('Regular expression').fill('(\\d{4})-(\\d{2})');
+  await page.getByLabel('Replacement').fill('$2/$1');
+  await expect(page.getByLabel('Output')).toHaveValue('Released 05/2024, patched 06/2025.');
+
+  await page.getByLabel('Regular expression').fill('^(a+)+$');
+  await page.getByLabel('Test string').fill('a'.repeat(40) + '!');
+  await expect(page.getByText('Matching took longer than 1 second and was stopped.')).toBeVisible({ timeout: 5000 });
+  await page.getByLabel('Test string').fill('aaa');
+  // The worker restarts after a timeout; there is no group 2, so $2 stays literal as in JavaScript.
+  await expect(page.getByLabel('Output')).toHaveValue('$2/aaa');
+});
+
+test('Cron Expression Parser explains a schedule and lists next runs in a chosen zone', async ({ page }) => {
+  await page.goto('/cron-expression-parser/#zone=UTC');
+  await page.getByLabel('Cron expression').fill('0 9 * * 1-5');
+  await expect(page.locator('.cron-description')).toHaveText('At 09:00, Monday through Friday');
+  await expect(page.locator('.cron-runs li')).toHaveCount(5);
+  await expect(page.locator('.cron-runs li').first()).toContainText('09:00');
+  await page.getByLabel('Cron expression').fill('0 0 30 2 *');
+  await expect(page.getByText('This schedule never runs in the next 5 years')).toBeVisible();
+  await page.getByLabel('Cron expression').fill('@reboot');
+  await expect(page.getByText(/@reboot runs once/)).toBeVisible();
+  await page.goto('/vi/cron-expression-parser/');
+  await expect(page.locator('.cron-description')).toContainText('Thứ 2 đến Thứ 6');
+});

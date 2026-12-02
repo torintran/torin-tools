@@ -11,7 +11,7 @@ const shellFiles = new Set([
   'Torin_Favicon.svg', 'Torin_Favicon_Round.svg', 'Torin_Logo_Ngang.svg', 'Torin_Logo_Ngang_Nen_Toi.svg',
   'MANTINE-LICENSE.txt', 'LUCIDE-LICENSE.txt', 'BE-VIETNAM-PRO-LICENSE.txt',
   'PECULIAR-X509-LICENSE.txt', 'REFLECT-METADATA-LICENSE.txt',
-  'OUI-DATA-LICENSE.txt', 'NOBLE-HASHES-LICENSE.txt', 'JSDIFF-LICENSE.txt', 'NODE-FORGE-LICENSE.txt',
+  'OUI-DATA-LICENSE.txt', 'NOBLE-HASHES-LICENSE.txt', 'CRONER-LICENSE.txt', 'CRONSTRUE-LICENSE.txt', 'JSDIFF-LICENSE.txt', 'NODE-FORGE-LICENSE.txt',
 ]);
 // Prerendered pages: `/`, `/vi/`, `/jwt/`, `/vi/cheat-sheets/docker/` (see scripts/prerender.ts).
 const page = /^(?:vi\/)?(?:[a-z][a-z0-9-]*\/){0,2}$/;

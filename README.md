@@ -1,6 +1,6 @@
 # Torin Tools
 
-Local-first developer utilities for the web and Windows, with an English and Vietnamese interface. Sixteen tools process data on your device. Postman Backup connects to the Postman API.
+Local-first developer utilities for the web and Windows, with an English and Vietnamese interface. Eighteen tools process data on your device. Postman Backup connects to the Postman API.
 
 [Downloads](https://github.com/torintran/torin-tools/releases) · [Roadmap](docs/roadmap.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
@@ -22,6 +22,8 @@ Local-first developer utilities for the web and Windows, with an English and Vie
 | [Password Generator](docs/tools/password-generator/spec.md) | Strong random passwords, API keys and secrets. |
 | [P12 to PEM](docs/tools/pkcs12/spec.md) | Extract certificates and private keys from a `.p12` or `.pfx` file locally. |
 | [MAC address lookup](docs/tools/mac-address-lookup/spec.md) | Find the registered organization for a MAC address or OUI. |
+| [Regex Tester](docs/tools/regex-tester/spec.md) | Test JavaScript regular expressions: highlighted matches, capture groups and replacement. |
+| [Cron Expression Parser](docs/tools/cron-expression-parser/spec.md) | Explain a cron expression and list its next runs in any time zone. |
 | [Temperature converter](docs/tools/temperature-converter/spec.md) | Convert Celsius, Fahrenheit, and kelvin. |
 | [Text diff](docs/tools/text-diff/spec.md) | Compare texts and highlight added and removed lines. |
 | [Postman Backup](docs/tools/postman/spec.md) | Export workspace metadata, collections, environments, and globals to a ZIP. |

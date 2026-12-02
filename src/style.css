@@ -563,3 +563,32 @@ dd { margin: 0; font-family: var(--mantine-font-family-monospace); }
 .strength { font-weight: 600; }
 .strength[data-level="weak"] { color: var(--mantine-color-red-9); }
 [data-mantine-color-scheme="dark"] .strength[data-level="weak"] { color: var(--mantine-color-red-4); }
+
+/* Regex Tester */
+.regex-slash { font-family: monospace; color: var(--muted); white-space: nowrap; }
+.regex-flags { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+.regex-flags legend { width: 100%; }
+.section-label { margin: 16px 0 6px; font-size: 14px; font-weight: 600; text-align: left; caption-side: top; }
+.regex-preview { margin: 0; padding: 10px 12px; max-height: 320px; overflow: auto; border: 1px solid var(--mantine-color-gray-4);
+  border-radius: 6px; font-family: monospace; font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.regex-preview mark { background: #ffe8a3; color: #3d2c00; border-radius: 2px; box-shadow: 0 0 0 1px #d9a400 inset; }
+.regex-preview mark[data-alt] { background: #c9e6ff; color: #0b3558; box-shadow: 0 0 0 1px #4a9be0 inset; }
+.table-scroll { overflow-x: auto; }
+.regex-table td { vertical-align: top; }
+.nowrap { white-space: nowrap; }
+.regex-groups { display: grid; gap: 4px; margin: 0; }
+.regex-groups div { display: grid; grid-template-columns: minmax(3ch, max-content) minmax(0, 1fr); gap: 8px; }
+.regex-groups dt { font-weight: 600; }
+.regex-groups dd { margin: 0; }
+.regex-cheatsheet { margin-top: 16px; }
+.regex-cheatsheet .regex-groups div { grid-template-columns: minmax(10ch, 16ch) minmax(0, 1fr); }
+
+/* Cron Expression Parser */
+.cron-input { font-size: 18px; }
+.cron-examples { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
+.cron-examples .hint { margin: 0 4px 0 0; }
+.cron-description { margin: 16px 0 0; font-size: 18px; font-weight: 600; }
+.cron-fields th[scope="row"] { font-weight: 600; }
+.cron-runs { margin: 0; padding-left: 24px; display: grid; gap: 4px; font-variant-numeric: tabular-nums; }
+.hint-inline { color: var(--muted); font-size: 14px; }
+.cron-fields { margin-bottom: 12px; }
