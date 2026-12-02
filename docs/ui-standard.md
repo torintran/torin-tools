@@ -48,7 +48,7 @@ Thông báo lỗi lấy từ catalog dịch. Logic thuần ném lỗi có mã (v
 
 - Không lưu input, output, khóa, token hay tên tệp vào storage, URL, log hoặc analytics.
 - localStorage chỉ chứa `torin.locale.v1` và `torin.tools.v1` (ID công cụ gần đây, ghim). Xem [quyền riêng tư](privacy.md).
-- Tùy chọn có thể chia sẻ qua URL bằng `useToolOptions` (`src/app/url-options.ts`) với danh sách khóa và giá trị cho phép, ví dụ `#uuid?version=v4&count=10`.
+- Tùy chọn có thể chia sẻ qua URL bằng `useToolOptions` (`src/app/url-options.ts`) với danh sách khóa và giá trị cho phép, ví dụ `/uuid/#version=v4&count=10`. Tùy chọn luôn nằm sau `#` để không bao giờ tới server.
 
 ## Accessibility và mobile
 

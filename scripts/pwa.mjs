@@ -20,19 +20,26 @@ const files = [
   'Torin_Favicon.svg', 'Torin_Favicon_Round.svg', 'Torin_Logo_Ngang.svg', 'Torin_Logo_Ngang_Nen_Toi.svg',
   ...assets.map((file) => 'assets/' + file).filter((file) => !lookupAssets.includes(file)),
 ];
+// Prerendered pages (scripts/prerender.ts), cached by their directory URL: `jwt/`, `vi/cheat-sheets/docker/`.
+const pageFiles = (await readdir(root, { recursive: true }))
+  .map((file) => file.split('\\').join('/'))
+  .filter((file) => file.endsWith('/index.html'))
+  .sort();
+const pages = pageFiles.map((file) => file.slice(0, -'index.html'.length));
 const hash = createHash('sha256');
-for (const file of [...files, ...lookupAssets]) hash.update(await readFile(new URL(file, root)));
+for (const file of [...files, ...pageFiles, ...lookupAssets]) hash.update(await readFile(new URL(file, root)));
 const version = 'torin-static-' + hash.digest('hex').slice(0, 16);
 
 await writeFile(new URL('sw.js', root), `
 const version = ${JSON.stringify(version)};
 const files = new Set(${JSON.stringify(files)}.map((file) => new URL(file, self.registration.scope).href));
 const lookupAssets = new Set(${JSON.stringify(lookupAssets)}.map((file) => new URL(file, self.registration.scope).href));
+const pages = new Set(${JSON.stringify(pages)}.map((page) => new URL(page, self.registration.scope).href));
 const home = new URL('.', self.registration.scope).href;
 const index = new URL('index.html', home).href;
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(version).then((cache) => cache.addAll([...files].map((file) =>
+  event.waitUntil(caches.open(version).then((cache) => cache.addAll([...files, ...pages].map((file) =>
     new Request(file, { credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer' })))));
 });
 self.addEventListener('activate', (event) => {
@@ -46,7 +53,12 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET' || request.headers.has('x-api-key')) return;
   const target = new URL(request.url);
   target.hash = '';
-  const page = request.mode === 'navigate' && (target.href === home || target.href === index);
+  if (request.mode === 'navigate' && pages.has(target.href + '/')) {
+    event.respondWith(Response.redirect(target.href + '/', 301));
+    return;
+  }
+  const pageUrl = target.href === index ? home : target.href.endsWith('/index.html') ? target.href.slice(0, -10) : target.href;
+  const page = request.mode === 'navigate' && (pageUrl === home || pages.has(pageUrl));
   if (lookupAssets.has(target.href)) {
     event.respondWith(caches.open(version).then(async (cache) => {
       const cached = await cache.match(target.href);
@@ -59,6 +71,6 @@ self.addEventListener('fetch', (event) => {
   }
   if (!page && !files.has(target.href)) return;
   event.respondWith(caches.open(version).then(async (cache) =>
-    (await cache.match(page ? index : request)) || fetch(request)));
+    (await cache.match(page ? (pageUrl === home ? index : pageUrl) : request)) || fetch(request)));
 });
 `);

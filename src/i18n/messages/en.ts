@@ -34,6 +34,9 @@ export const en = {
   'groups.converters': 'Converters',
   'groups.text': 'Text',
   'groups.tokens': 'Tokens',
+  'groups.security': 'Security & certificates',
+  'seo.local': 'Free and private: it runs entirely in your browser, and nothing is uploaded or stored.',
+  'seo.home': 'Free online developer tools that run entirely in your browser: JSON, JWT, Base64, UUID, CSR, URL encoding and more. Nothing is uploaded or stored.',
   'groups.generators': 'Generators',
   'groups.api': 'API tools',
 

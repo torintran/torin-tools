@@ -105,7 +105,7 @@ test('local tools work offline, with balanced viewport and no stored token', asy
 
 test('Base64 live text and binary file conversion work offline', async ({ page, context }) => {
   await mockClipboard(page);
-  await page.goto('/#base64');
+  await page.goto('/base64/');
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready;
     if (!navigator.serviceWorker.controller) {
@@ -181,7 +181,7 @@ test('Base64 live text and binary file conversion work offline', async ({ page, 
 
 test('CSR PEM can be copied and downloaded alongside the private key', async ({ page }) => {
   await mockClipboard(page);
-  await page.goto('/#csr');
+  await page.goto('/csr/');
   await page.getByRole('textbox', { name: 'Common name (DNS)' }).fill('tools.example.com');
   await page.getByRole('button', { name: 'Generate CSR' }).click();
   const preview = page.getByRole('textbox', { name: 'Certificate signing request (PEM)' });
@@ -195,7 +195,7 @@ test('CSR PEM can be copied and downloaded alongside the private key', async ({ 
 });
 
 test('JWT signs and verifies locally while distinguishing signature state from claims', async ({ page, context }) => {
-  await page.goto('/#jwt');
+  await page.goto('/jwt/');
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready;
     if (!navigator.serviceWorker.controller) {
@@ -245,7 +245,7 @@ test('backup download contains workspace and leaves secrets outside the cache', 
     await route.abort();
   });
 
-  await page.goto('/#postman');
+  await page.goto('/postman/');
   await page.getByLabel('Workspace ID or Overview URL').fill(id);
   await page.getByLabel('Postman API key').fill(key);
   await page.getByRole('button', { name: 'Create backup' }).click();
@@ -285,7 +285,7 @@ test('backup announces API failure and exposes a retry with no ZIP', async ({ pa
     if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers });
     return route.fulfill({ status: 401, body: 'synthetic-error', headers });
   });
-  await page.goto('/#postman');
+  await page.goto('/postman/');
   await page.getByLabel('Workspace ID or Overview URL').fill(id);
   await page.getByLabel('Postman API key').fill(key);
   await page.getByRole('button', { name: 'Create backup' }).click();
@@ -298,11 +298,11 @@ test('tool input stays out of storage and network after encode and decode', asyn
   const sensitive = 'synthetic-private-text';
   const requests: string[] = [];
   context.on('request', (request) => requests.push(request.url() + (request.postData() ?? '')));
-  await page.goto('/#base64');
+  await page.goto('/base64/');
   await page.getByRole('textbox', { name: 'Input', exact: true }).fill(sensitive);
   await expect(page.getByLabel('Output')).not.toHaveValue('');
   const output = await page.getByLabel('Output').inputValue();
-  await page.goto('/#jwt');
+  await page.goto('/jwt/');
   await page.getByLabel('Signed JWT').fill(jwt);
   await page.getByRole('button', { name: 'Decode JWT' }).click();
   const storage = await page.evaluate(() => ({ local: { ...localStorage }, session: { ...sessionStorage } }));
@@ -317,7 +317,7 @@ test('tool input stays out of storage and network after encode and decode', asyn
 
 test('staged Downloads point to packages matching the displayed checksums', async ({ page }) => {
   test.skip(process.env.PLAYWRIGHT_CHECK_DOWNLOADS !== '1', 'Run after staging actual desktop packages.');
-  await page.goto('/#downloads');
+  await page.goto('/downloads/');
   const links = page.locator('.downloads li a');
   await expect(links).not.toHaveCount(0);
   for (const link of await links.all()) {
@@ -337,7 +337,7 @@ test('update check only reads the public GitHub release and compares versions lo
     requests.push({ url: request.url(), credentials: await request.headerValue('x-api-key'), body: request.postData() });
     await route.fulfill({ json: { tag_name: releaseTag } });
   });
-  await page.goto('/#downloads');
+  await page.goto('/downloads/');
   await expect(page.getByRole('link', { name: 'Download installer on GitHub' }))
     .toHaveAttribute('href', 'https://github.com/torintran/torin-tools/releases/latest');
   expect(requests).toHaveLength(0);
@@ -363,7 +363,7 @@ test('the optional gateway requires an explicit connection choice', async ({ pag
     expect(route.request().headers()['x-api-key']).toBe(key);
     return route.fulfill({ status: 401, json: {} });
   });
-  await page.goto('/#postman');
+  await page.goto('/postman/');
   const connection = page.getByRole('combobox', { name: 'Connection' });
   await expect(connection).toHaveValue('Direct to Postman');
   await connection.click();
@@ -401,12 +401,12 @@ test('language switch persists only after an explicit choice and About hides emp
 });
 
 test('quick search jumps to a tool from the header or the mobile search button', async ({ page }) => {
-  await page.goto('/#downloads');
+  await page.goto('/downloads/');
   const search = await openQuickSearch(page);
   await search.fill('jwt');
   await expect(page.getByRole('option', { name: /JWT Decoder/ })).toBeVisible();
   await page.getByRole('option', { name: /JWT Decoder/ }).click();
-  await expect(page).toHaveURL(/#jwt$/);
+  await expect(page).toHaveURL(/\/jwt\/$/);
   await expect(page.getByRole('heading', { name: 'JWT Decoder' })).toBeVisible();
 });
 
@@ -432,12 +432,12 @@ test('cheat sheets support offline navigation, quick search, references and copy
   await expect(build.getByRole('link', { name: 'Reference' })).toHaveAttribute('href', /docs\.docker\.com.*image\/build/);
 
   await sheetNav.getByRole('link', { name: 'Git & GitHub' }).click();
-  await expect(page).toHaveURL(/#cheat-sheets\/git-github$/);
+  await expect(page).toHaveURL(/\/cheat-sheets\/git-github\/$/);
   await expect(page.getByText('gh pr checks 123', { exact: true })).toBeVisible();
 
   await (await openQuickSearch(page)).fill('kubectl rollout');
   await page.getByRole('option', { name: /Kubernetes/ }).click();
-  await expect(page).toHaveURL(/#cheat-sheets\/kubernetes$/);
+  await expect(page).toHaveURL(/\/cheat-sheets\/kubernetes\/$/);
   await expect(page.getByText('sudo k3s kubectl -n apps get pods', { exact: true })).toBeVisible();
   const longCommand = page.locator('.cheat-code').filter({ hasText: 'kubectl -n apps set image' });
   const [code, copy] = await Promise.all([
@@ -454,7 +454,7 @@ test('cheat sheets support offline navigation, quick search, references and copy
 
 test('CSR decoder inspects a generated CSR and rejects other PEM blocks', async ({ page }) => {
   await mockClipboard(page);
-  await page.goto('/#csr-decoder');
+  await page.goto('/csr-decoder/');
   await page.getByRole('button', { name: 'Generate example' }).click();
   await expect(page.getByText('The CSR signature is valid for its public key.', { exact: false })).toBeVisible();
   await expect(page.getByText('tools.example.com').first()).toBeVisible();

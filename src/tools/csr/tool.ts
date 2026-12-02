@@ -4,7 +4,7 @@ import type { ToolDefinition } from '../../app/tool.ts';
 export default {
   id: 'csr',
   nameKey: 'csr.name',
-  groupKey: 'groups.generators',
+  groupKey: 'groups.security',
   descriptionKey: 'csr.description',
   keywords: ['csr', 'certificate', 'pkcs10', 'pem', 'rsa', 'tls', 'san', 'chứng chỉ', 'generate', 'tạo'],
   icon: FileKey,

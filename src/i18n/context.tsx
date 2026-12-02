@@ -3,6 +3,7 @@ import { defaultLocale, isLocale, locales, LOCALE_KEY, persistLocale, resolveLoc
 import { en, type MessageKey } from './messages/en.ts';
 import { vi } from './messages/vi.ts';
 import { formatMessage, type Translate, type TranslateVars } from './translate.ts';
+import { currentRoute, replaceRoute, ROUTE_EVENT, routeMode } from '../app/router.ts';
 
 const catalogs = { en, vi } as const;
 
@@ -15,15 +16,25 @@ type LocaleContextValue = {
 const LocaleContext = createContext<LocaleContextValue | null>(null);
 
 export function LocaleProvider({ children }: { children: ReactNode }) {
-  const [locale, setLocaleState] = useState<Locale>(() => resolveLocale(
-    typeof window === 'undefined' ? undefined : window.localStorage,
-  ));
+  // On the web the URL carries the locale (`/vi/...`), so a shared or indexed link always opens in its language.
+  const [locale, setLocaleState] = useState<Locale>(() => routeMode === 'path'
+    ? currentRoute().locale ?? defaultLocale
+    : resolveLocale(typeof window === 'undefined' ? undefined : window.localStorage));
 
   useEffect(() => {
     document.documentElement.lang = locale;
   }, [locale]);
 
   useEffect(() => {
+    if (routeMode === 'path') {
+      const follow = () => setLocaleState(currentRoute().locale ?? defaultLocale);
+      window.addEventListener('popstate', follow);
+      window.addEventListener(ROUTE_EVENT, follow);
+      return () => {
+        window.removeEventListener('popstate', follow);
+        window.removeEventListener(ROUTE_EVENT, follow);
+      };
+    }
     function sync(event: StorageEvent) {
       if (event.key !== LOCALE_KEY && event.key !== null) return;
       setLocaleState(resolveLocale(window.localStorage));
@@ -38,6 +49,7 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
       if (!isLocale(next) || next === locale) return;
       try { persistLocale(window.localStorage, next); } catch { /* Keep in-memory locale if storage is blocked. */ }
       setLocaleState(next);
+      if (routeMode === 'path') replaceRoute({ locale: next });
     },
     t(key: MessageKey, vars?: TranslateVars) {
       return formatMessage(catalogs[locale][key] ?? catalogs[defaultLocale][key] ?? key, vars);

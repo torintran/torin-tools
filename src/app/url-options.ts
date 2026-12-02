@@ -1,7 +1,11 @@
 import { useState } from 'react';
+import { currentRoute, replaceRoute, splitRoute } from './router.ts';
+
+export { splitRoute };
 
 /**
- * Shareable tool settings in the URL hash, e.g. `#uuid?version=v4&count=10`.
+ * Shareable tool settings in the URL, e.g. `/uuid/#version=v4&count=10` (`#uuid?version=v4&count=10` in the desktop app).
+ * The fragment never reaches the server.
  * Only option keys and values on each tool's allow-list are read or written.
  * Inputs, outputs, keys and file names never go in the URL.
  */
@@ -11,12 +15,6 @@ export type OptionValues<S extends OptionSchema> = { [K in keyof S]: string };
 
 function allowed(rule: OptionRule, value: string) {
   return typeof rule === 'function' ? value.length <= 64 && rule(value) : rule.includes(value);
-}
-
-export function splitRoute(hash: string): { route: string; query: string } {
-  const raw = hash.startsWith('#') ? hash.slice(1) : hash;
-  const index = raw.indexOf('?');
-  return index < 0 ? { route: raw, query: '' } : { route: raw.slice(0, index), query: raw.slice(index + 1) };
 }
 
 export function parseToolOptions<S extends OptionSchema>(query: string, schema: S, defaults: OptionValues<S>): OptionValues<S> {
@@ -29,7 +27,7 @@ export function parseToolOptions<S extends OptionSchema>(query: string, schema: 
   return values;
 }
 
-/** Non-default values only, in schema order, so a tool with default settings keeps a clean `#id` URL. */
+/** Non-default values only, in schema order, so a tool with default settings keeps a clean page URL. */
 export function serializeToolOptions<S extends OptionSchema>(values: OptionValues<S>, schema: S, defaults: OptionValues<S>): string {
   const params = new URLSearchParams();
   for (const key of Object.keys(schema) as (keyof S & string)[]) {
@@ -42,15 +40,13 @@ export function serializeToolOptions<S extends OptionSchema>(values: OptionValue
 /** Tool options that start from the URL and keep it in sync without adding history entries. */
 export function useToolOptions<S extends OptionSchema>(schema: S, defaults: OptionValues<S>) {
   const [values, setValues] = useState<OptionValues<S>>(() =>
-    parseToolOptions(splitRoute(typeof location === 'undefined' ? '' : location.hash).query, schema, defaults));
+    parseToolOptions(typeof location === 'undefined' ? '' : currentRoute().query, schema, defaults));
 
   function set(key: keyof S & string, value: string) {
     if (!allowed(schema[key], value)) return;
     setValues((current) => {
       const next = { ...current, [key]: value };
-      const { route } = splitRoute(location.hash);
-      const query = serializeToolOptions(next, schema, defaults);
-      history.replaceState(history.state, '', '#' + route + (query ? '?' + query : ''));
+      replaceRoute({ query: serializeToolOptions(next, schema, defaults) });
       return next;
     });
   }

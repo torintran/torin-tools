@@ -1,11 +1,10 @@
 import { Suspense, useEffect, useState } from 'react';
 import { Alert, Button, Drawer, NavLink } from '@mantine/core';
 import { useMediaQuery } from '@mantine/hooks';
-import { BookOpen, ChevronDown, ShieldCheck, Coffee, Download, Info, LayoutGrid, Menu, Pin, PinOff, Search, Send, type LucideIcon } from 'lucide-react';
+import { ChevronDown, ShieldCheck, Coffee, Info, Menu, Pin, PinOff, Search, Send, type LucideIcon } from 'lucide-react';
 import { cheatSheetForRoute, cheatSheets, cheatSheetsRoute } from '../cheat-sheets/index.ts';
 import { CheatSheets } from '../cheat-sheets/view.tsx';
 import { useLocale, useT, type Locale } from '../i18n/context.tsx';
-import type { MessageKey } from '../i18n/messages/en.ts';
 import { About } from './about.tsx';
 import { AppChrome } from './app-chrome.tsx';
 import { BrandIcon } from './brand-icons.tsx';
@@ -13,30 +12,23 @@ import { Catalog, isToolId, toolGroups, toolsById } from './catalog.tsx';
 import { Downloads } from './downloads.tsx';
 import { QuickSearch } from './quick-search.tsx';
 import { useToolLists } from './recent-tools.ts';
-import { splitRoute } from './url-options.ts';
+import { appPageMeta, isKnownPage } from './pages.ts';
+import { assetUrl, currentRoute, internalHref, navigate, routeHref, ROUTE_EVENT } from './router.ts';
 import { donate, hasDonate, socialLinks } from './support-config.ts';
 
 type InstallEvent = Event & { prompt: () => Promise<void> };
 
-const appPageMeta = {
-  tools: { nameKey: 'app.nav.tools', icon: LayoutGrid, descriptionKey: 'app.nav.toolsDesc' },
-  'cheat-sheets': { nameKey: 'app.nav.cheatSheets', icon: BookOpen, descriptionKey: 'app.nav.cheatSheetsDesc' },
-  downloads: { nameKey: 'app.nav.downloads', icon: Download, descriptionKey: 'app.nav.downloadsDesc' },
-  about: { nameKey: 'app.nav.about', icon: Info, descriptionKey: 'app.nav.aboutDesc' },
-} as const satisfies Record<string, { nameKey: MessageKey; icon: LucideIcon; descriptionKey: MessageKey }>;
-
 function currentPage(): string {
-  const id = splitRoute(location.hash).route;
-  if (id === 'history') return 'tools';
-  return toolsById.has(id) || Object.hasOwn(appPageMeta, id) || cheatSheetForRoute(id) ? id : 'tools';
+  const id = currentRoute().page;
+  return id !== 'history' && isKnownPage(id) ? id : 'tools';
 }
 
-function coffeeHref() {
+function coffeeHref(aboutHref: string) {
   const buyMeACoffee = donate.buyMeACoffee.trim();
   if (buyMeACoffee) return { href: buyMeACoffee, external: true };
   const paypal = donate.paypal.trim();
   if (paypal) return { href: paypal, external: true };
-  return { href: '#about', external: false };
+  return { href: aboutHref, external: false };
 }
 
 export function App() {
@@ -62,12 +54,24 @@ export function App() {
       event.preventDefault();
       if (event.type === 'dragover') event.dataTransfer.dropEffect = 'none';
     };
+    const followLink = (event: MouseEvent) => {
+      const href = internalHref(event, isKnownPage);
+      if (!href) return;
+      event.preventDefault();
+      navigate(href);
+    };
     window.addEventListener('hashchange', change);
+    window.addEventListener('popstate', change);
+    window.addEventListener(ROUTE_EVENT, change);
+    document.addEventListener('click', followLink);
     window.addEventListener('beforeinstallprompt', available);
     window.addEventListener('dragover', blockFileNavigation);
     window.addEventListener('drop', blockFileNavigation);
     return () => {
       window.removeEventListener('hashchange', change);
+      window.removeEventListener('popstate', change);
+      window.removeEventListener(ROUTE_EVENT, change);
+      document.removeEventListener('click', followLink);
       window.removeEventListener('beforeinstallprompt', available);
       window.removeEventListener('dragover', blockFileNavigation);
       window.removeEventListener('drop', blockFileNavigation);
@@ -81,7 +85,8 @@ export function App() {
   const pageName = tool ? t(tool.nameKey) : pageMeta ? t(pageMeta.nameKey) : t('app.nav.tools');
   const pageDescription = tool ? t(tool.descriptionKey) : pageMeta ? t(pageMeta.descriptionKey) : '';
   const social = socialLinks();
-  const coffee = hasDonate() ? coffeeHref() : undefined;
+  const href = (page: string) => routeHref(page, locale);
+  const coffee = hasDonate() ? coffeeHref(href('about')) : undefined;
 
   // Accordion: one group open at a time, following the current tool.
   const [openGroup, setOpenGroup] = useState<string | undefined>(activeGroupKey);
@@ -100,7 +105,7 @@ export function App() {
 
   function navLink(id: string, name: string, Icon: LucideIcon) {
     const active = selected === id || (id === cheatSheetsRoute && Boolean(cheatSheet));
-    return <NavLink key={id} href={'#' + id} active={active}
+    return <NavLink key={id} href={href(id)} active={active}
       aria-current={active ? 'page' : undefined} label={name}
       leftSection={<Icon className="nav-icon" size={18} aria-hidden="true" />}
       onClick={() => setMenuOpen(false)} />;
@@ -137,8 +142,8 @@ export function App() {
     }}>{t('app.skip')}</a>
     <div className="layout">
       <aside className="desktop-nav">
-        <a className="brand" href="#tools" aria-label={t('app.brandHome')}>
-          <img src="./Torin_Logo_Ngang_Nen_Toi.svg" alt="" width="154" height="40" />
+        <a className="brand" href={href('tools')} aria-label={t('app.brandHome')}>
+          <img src={assetUrl('Torin_Logo_Ngang_Nen_Toi.svg')} alt="" width="154" height="40" />
           <span>Tools</span>
         </a>
         <nav aria-label={t('app.nav.aria')}>{toolNav('desktop')}</nav>
@@ -150,8 +155,8 @@ export function App() {
             onClick={() => setMenuOpen(true)}>
             <Menu size={20} aria-hidden="true" />
           </Button>
-          <a className="mobile-brand" href="#tools" aria-label={t('app.brandHome')}>
-            <img src="./Torin_Logo_Ngang.svg" alt="" width="120" height="32" />
+          <a className="mobile-brand" href={href('tools')} aria-label={t('app.brandHome')}>
+            <img src={assetUrl('Torin_Logo_Ngang.svg')} alt="" width="120" height="32" />
           </a>
           <Button type="button" variant="subtle" className="chrome-icon menu-button"
             aria-label={t('app.search.open')} aria-expanded={searchOpen} aria-controls="mobile-search"
@@ -168,7 +173,7 @@ export function App() {
         </div>
         <div className="desktop-chrome"><AppChrome showQuickSearch={!isCatalog && !isMobile} /></div>
         <header>
-          {tool && <p className="breadcrumb"><a href="#tools">{t('app.breadcrumb.tools')}</a><span aria-hidden="true"> / </span>{t(tool.groupKey)}</p>}
+          {tool && <p className="breadcrumb"><a href={href('tools')}>{t('app.breadcrumb.tools')}</a><span aria-hidden="true"> / </span>{t(tool.groupKey)}</p>}
           <div className="page-title">
             <h1>{pageName}</h1>
             {tool && <Button type="button" variant="subtle" size="compact-sm" className="pin-button"
@@ -216,7 +221,7 @@ export function App() {
             {icon}
           </Button>;
         })}
-        <Button component="a" href="#about" variant="subtle" size="compact-sm" className="chrome-icon"
+        <Button component="a" href={href('about')} variant="subtle" size="compact-sm" className="chrome-icon"
           aria-label={t('app.nav.about')} title={t('app.nav.about')}
           onClick={() => setMenuOpen(false)}>
           <Info size={18} aria-hidden="true" />

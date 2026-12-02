@@ -5,6 +5,9 @@ import { MantineProvider } from '@mantine/core';
 import { App } from './app/app.tsx';
 import { torinTheme } from './app/theme.ts';
 import { LocaleProvider } from './i18n/context.tsx';
+import { resolveLocale } from './i18n/locales.ts';
+import { isKnownPage } from './app/pages.ts';
+import { appRoot, assetUrl, normalizeStartUrl } from './app/router.ts';
 import '@mantine/core/styles/baseline.css';
 import '@mantine/core/styles/default-css-variables.css';
 import '@mantine/core/styles/global.css';
@@ -39,6 +42,12 @@ import '@fontsource/be-vietnam-pro/vietnamese-400.css';
 import '@fontsource/be-vietnam-pro/vietnamese-600.css';
 import './style.css';
 
+function preferredLocale() {
+  try { return resolveLocale(window.localStorage); } catch { return resolveLocale(undefined); }
+}
+
+normalizeStartUrl(isKnownPage, preferredLocale());
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <MantineProvider theme={torinTheme} forceColorScheme="light" withCssVariables={false} withGlobalClasses={false}>
@@ -49,5 +58,5 @@ createRoot(document.getElementById('root')!).render(
   </StrictMode>,
 );
 if (import.meta.env.PROD && !isTauri() && 'serviceWorker' in navigator) {
-  void navigator.serviceWorker.register('./sw.js').catch(() => {});
+  void navigator.serviceWorker.register(assetUrl('sw.js'), { scope: appRoot.pathname }).catch(() => {});
 }

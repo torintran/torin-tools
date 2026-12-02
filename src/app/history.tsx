@@ -2,6 +2,7 @@ import { Alert, Button, Checkbox, Paper } from '@mantine/core';
 import { useEffect, useState } from 'react';
 import { useLocale, useT } from '../i18n/context.tsx';
 import { toolsById } from './catalog.tsx';
+import { usePageHref } from './use-page-href.ts';
 import { HISTORY_KEY, HISTORY_LIMIT, readHistory, recordActivity, type Activity } from './history-store.ts';
 
 function knownAction(toolId: string, action: string) {
@@ -60,6 +61,7 @@ export function History({ history }: { history: ReturnType<typeof useHistory> })
   const t = useT();
   const { locale } = useLocale();
   const { entries, unavailable, configure, clear } = history;
+  const href = usePageHref();
 
   return <Paper component="section" className="panel">
     <div className="history-settings">
@@ -74,7 +76,7 @@ export function History({ history }: { history: ReturnType<typeof useHistory> })
         const tool = toolsById.get(toolId)!;
         const date = new Date(at);
         return <li key={toolId + ':' + action + ':' + at + ':' + index}>
-          <a href={'#' + toolId}>{t(tool.actions[action])}</a>
+          <a href={href(toolId)}>{t(tool.actions[action])}</a>
           <time dateTime={date.toISOString()}>{date.toLocaleString(locale)}</time>
         </li>;
       })}

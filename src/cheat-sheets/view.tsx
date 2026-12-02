@@ -1,6 +1,7 @@
 import { Button, Code, Paper } from '@mantine/core';
 import { ArrowUpRight, Copy } from 'lucide-react';
 import { useLocale, useT } from '../i18n/context.tsx';
+import { usePageHref } from '../app/use-page-href.ts';
 import { useClipboard } from '../shared/use-clipboard.ts';
 import { cheatSheetRoute, cheatSheets } from './index.ts';
 import type { CheatSheet } from './type.ts';
@@ -30,10 +31,11 @@ export function CheatSheets({ sheet }: { sheet: CheatSheet }) {
   const t = useT();
   const { locale } = useLocale();
   const language = locale === 'vi' ? 1 : 0;
+  const href = usePageHref();
 
   return <div className="cheat-sheets">
     <nav aria-label={t('app.nav.cheatSheets')} className="cheat-tabs">
-      {cheatSheets.map(({ id, name }) => <Button key={id} component="a" href={'#' + cheatSheetRoute(id)}
+      {cheatSheets.map(({ id, name }) => <Button key={id} component="a" href={href(cheatSheetRoute(id))}
         variant={id === sheet.id ? 'filled' : 'default'} aria-current={id === sheet.id ? 'page' : undefined}>{name}</Button>)}
     </nav>
     <p className="hint cheat-hint">{t('cheatSheets.placeholderHint')}</p>

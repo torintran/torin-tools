@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Every tool now has its own web address, such as `/json-formatter/` and `/vi/json-formatter/`, with its own title, description and heading, so search engines can find each tool. Old `#tool` links keep working, and the desktop app is unchanged. Set `SITE_URL` at build time to add canonical links, language alternates and `sitemap.xml`.
+- New **Security & certificates** group for CSR Generator, CSR Decoder and P12 to PEM.
 - Added CSR Decoder: paste or drop a PEM/DER certificate signing request to see its subject, SANs, public key, requested extensions and signature status, all on device.
 - Every tool now shares one layout: primary action, Copy and Clear in the same place, one Auto-convert switch (on by default) with a visible auto-processing status, and consistent error and warning messages.
 - Date-time defaults to Auto detect and offers to switch when a fixed format does not match. JSON warns about precision loss on large numbers and suggests JSONC for trailing commas. Temperature accepts comma decimals and gains Copy and Clear. JWT shows the unverified-signature warning only after decoding and explains missing parts.

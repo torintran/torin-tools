@@ -25,6 +25,6 @@ Gateway chỉ chuyển tiếp các GET Postman được liệt kê. API key, wor
 
 ## Thêm công cụ
 
-Vite tự phát hiện `src/tools/<id>/tool.ts` để đăng ký công cụ trong catalog và điều hướng. View được tải riêng khi mở công cụ. ID công cụ là một phần của hash route công khai, nên giữ ổn định qua các lần cập nhật.
+Vite tự phát hiện `src/tools/<id>/tool.ts` để đăng ký công cụ trong catalog và điều hướng. View được tải riêng khi mở công cụ. ID công cụ là một phần của URL công khai (`/<id>/` và `/vi/<id>/` trên web, `#<id>` trong bản desktop), nên giữ ổn định qua các lần cập nhật. Định tuyến nằm ở `src/app/router.ts`; mỗi trang web có một file HTML prerender riêng (`scripts/prerender.ts`) để công cụ tìm kiếm index được từng công cụ.
 
 [Quy chuẩn phát triển công cụ](tool-development.md) quy định cấu trúc thư mục, chọn tiêu chuẩn, lưu tham chiếu và kiểm tra. Xem [danh mục hồ sơ công cụ](tools/README.md) để tra đặc tả hiện hành và các mốc lưu nguồn.

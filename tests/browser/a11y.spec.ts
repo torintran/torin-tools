@@ -10,8 +10,8 @@ const toolIds = readdirSync(fileURLToPath(new URL('../../src/tools/', import.met
 const pages = ['tools', 'cheat-sheets', 'downloads', 'about', ...toolIds];
 
 for (const route of pages) {
-  test(`no WCAG 2 A/AA violations on #${route}`, async ({ page }) => {
-    await page.goto('/#' + route);
+  test(`no WCAG 2 A/AA violations on /${route}`, async ({ page }) => {
+    await page.goto(route === 'tools' ? '/' : '/' + route + '/');
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await expect(page.getByText('Loading tool…')).toHaveCount(0);
     const results = await new AxeBuilder({ page })
@@ -23,10 +23,10 @@ for (const route of pages) {
 }
 
 test('error and warning states stay accessible', async ({ page }) => {
-  await page.goto('/#jwt');
+  await page.goto('/jwt/');
   await page.getByLabel('Signed JWT').fill('abc.def');
   await expect(page.getByLabel('Signed JWT')).toHaveAttribute('aria-invalid', 'true');
-  await page.goto('/#json-formatter');
+  await page.goto('/json-formatter/');
   await page.reload();
   await page.getByRole('textbox', { name: 'Input', exact: true }).fill('{"id": 12345678901234567890, "a": 1,}');
   await expect(page.getByRole('button', { name: 'Allow comments & trailing commas' })).toBeVisible();

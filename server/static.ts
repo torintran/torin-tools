@@ -7,21 +7,32 @@ import { GATEWAY_PREFIX } from '../src/tools/postman/routes.ts';
 
 const shellFiles = new Set([
   'index.html', 'sw.js', 'downloads.json', 'version.json', 'manifest.webmanifest',
-  'icon-192.png', 'icon-512.png', 'JOSE-LICENSE.txt',
+  'icon-192.png', 'icon-512.png', 'JOSE-LICENSE.txt', 'robots.txt', 'sitemap.xml',
   'Torin_Favicon.svg', 'Torin_Favicon_Round.svg', 'Torin_Logo_Ngang.svg', 'Torin_Logo_Ngang_Nen_Toi.svg',
   'MANTINE-LICENSE.txt', 'LUCIDE-LICENSE.txt', 'BE-VIETNAM-PRO-LICENSE.txt',
   'PECULIAR-X509-LICENSE.txt', 'REFLECT-METADATA-LICENSE.txt',
   'OUI-DATA-LICENSE.txt', 'JSDIFF-LICENSE.txt', 'NODE-FORGE-LICENSE.txt',
 ]);
+// Prerendered pages: `/`, `/vi/`, `/jwt/`, `/vi/cheat-sheets/docker/` (see scripts/prerender.ts).
+const page = /^(?:vi\/)?(?:[a-z][a-z0-9-]*\/){0,2}$/;
+const pageWithoutSlash = /^(?:vi|(?:vi\/)?[a-z][a-z0-9-]*(?:\/[a-z][a-z0-9-]*)?)$/;
 const asset = /^assets\/[a-zA-Z0-9_.-]+\.(?:js|css|png|webp|woff2?)$/;
 const download = /^downloads\/[a-zA-Z0-9_-][a-zA-Z0-9_.-]*\.(?:zip|exe|AppImage|dmg|txt)$/;
 const content: Record<string, string> = {
   '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.png': 'image/png',
   '.webp': 'image/webp', '.svg': 'image/svg+xml', '.woff': 'font/woff', '.woff2': 'font/woff2',
-  '.webmanifest': 'application/manifest+json',
+  '.webmanifest': 'application/manifest+json', '.xml': 'application/xml; charset=utf-8',
   '.txt': 'text/plain; charset=utf-8', '.zip': 'application/zip',
 };
+
+async function isFile(file: string) {
+  try {
+    return (await stat(file)).isFile();
+  } catch {
+    return false;
+  }
+}
 
 export function createStaticServer(root = resolve('dist'), gateway?: { origin: string; upstreamFetch?: typeof fetch }) {
   const relay = gateway && createGateway(gateway.origin, gateway.upstreamFetch);
@@ -47,8 +58,25 @@ export function createStaticServer(root = resolve('dist'), gateway?: { origin: s
       return;
     }
 
-    const path = request.url === '/' ? 'index.html' : request.url?.slice(1) ?? '';
-    if (!shellFiles.has(path) && !asset.test(path) && !download.test(path)) {
+    let url: URL;
+    try {
+      url = new URL(request.url ?? '/', 'http://localhost');
+    } catch {
+      response.writeHead(400).end();
+      return;
+    }
+    const requested = url.pathname.slice(1);
+    // Query strings are refused as before: tool options live in the fragment, never on the server.
+    if (url.search || request.url?.includes('?')) {
+      response.writeHead(404).end();
+      return;
+    }
+    if (pageWithoutSlash.test(requested) && await isFile(resolve(root, requested, 'index.html'))) {
+      response.writeHead(301, { Location: '/' + requested + '/' }).end();
+      return;
+    }
+    const path = page.test(requested) ? requested + 'index.html' : requested;
+    if (!shellFiles.has(path) && !asset.test(path) && !download.test(path) && !page.test(requested)) {
       response.writeHead(404).end();
       return;
     }

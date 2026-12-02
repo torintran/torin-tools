@@ -5,8 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host localhost",
-    "build": "tsc --noEmit && vite build && node scripts/pwa.mjs",
-    "test": "node --import tsx --test tests/local.test.ts tests/backup.test.ts tests/privacy.test.ts tests/i18n-support.test.ts tests/ux.test.ts tests/csr.test.ts",
+    "build": "tsc --noEmit && vite build && tsx scripts/prerender.ts && node scripts/pwa.mjs",
+    "test": "node --import tsx --test tests/local.test.ts tests/backup.test.ts tests/privacy.test.ts tests/i18n-support.test.ts tests/ux.test.ts tests/csr.test.ts tests/seo.test.ts",
     "test:browser": "node scripts/test-browser.mjs",
     "serve": "tsx server/server.ts",
     "tauri": "tauri"
