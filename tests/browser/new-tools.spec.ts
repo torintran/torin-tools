@@ -92,3 +92,37 @@ test('Cron Expression Parser explains a schedule and lists next runs in a chosen
   await page.goto('/vi/cron-expression-parser/');
   await expect(page.locator('.cron-description')).toContainText('Thứ 2 đến Thứ 6');
 });
+
+test('JSON ↔ YAML ↔ CSV keeps the input while the direction moves between its own pages', async ({ page }) => {
+  await page.goto('/json-to-yaml/');
+  await expect(page.locator('h1')).toHaveText('JSON to YAML Converter');
+  await page.getByLabel('JSON input').fill('[{"name":"Ada","role":{"title":"Engineer"},"zip":"007"}]');
+  await expect(page.getByLabel('YAML output')).toHaveValue('- name: Ada\n  role:\n    title: Engineer\n  zip: "007"\n');
+
+  await page.getByRole('combobox', { name: 'To' }).click();
+  await page.getByRole('option', { name: 'CSV' }).click();
+  await expect(page).toHaveURL(/\/json-to-csv\/$/);
+  await expect(page.locator('h1')).toHaveText('JSON to CSV Converter');
+  await expect(page.getByLabel('CSV output')).toHaveValue('name,role.title,zip\nAda,Engineer,007');
+
+  await page.getByRole('button', { name: 'Swap direction' }).click();
+  await expect(page).toHaveURL(/\/csv-to-json\/$/);
+  await expect(page.getByLabel('JSON output')).toHaveValue('[\n  {\n    "name": "Ada",\n    "role": {\n      "title": "Engineer"\n    },\n    "zip": "007"\n  }\n]');
+
+  await page.goto('/vi/yaml-to-json/');
+  await expect(page.locator('h1')).toHaveText('Chuyển YAML sang JSON');
+  await page.getByLabel('Dữ liệu YAML').fill('a: [1, 2\nb: 3');
+  await expect(page.getByText(/Đây không phải YAML hợp lệ\. \(dòng 2/)).toBeVisible();
+});
+
+test('SQL Formatter formats as you type and points at syntax errors', async ({ page }) => {
+  await page.goto('/sql-formatter/#dialect=postgresql');
+  await page.getByLabel('Input').fill('select id, name::text from users where id = $1; select 1');
+  await expect(page.getByLabel('Output')).toHaveValue('SELECT\n  id,\n  name::text\nFROM\n  users\nWHERE\n  id = $1;\n\nSELECT\n  1');
+  await page.getByRole('combobox', { name: 'Keywords' }).click();
+  await page.getByRole('option', { name: 'lowercase' }).click();
+  await expect(page).toHaveURL(/#dialect=postgresql&keywords=lower$/);
+  await expect(page.getByLabel('Output')).toHaveValue(/^select\n {2}id,/);
+  await page.getByLabel('Input').fill("select\n'unterminated");
+  await expect(page.getByText('This SQL could not be formatted. (line 2, column 1)')).toBeVisible();
+});

@@ -1,6 +1,6 @@
 # Torin Tools
 
-Local-first developer utilities for the web and Windows, with an English and Vietnamese interface. Eighteen tools process data on your device. Postman Backup connects to the Postman API.
+Local-first developer utilities for the web and Windows, with an English and Vietnamese interface. Twenty tools process data on your device. Postman Backup connects to the Postman API.
 
 [Downloads](https://github.com/torintran/torin-tools/releases) · [Roadmap](docs/roadmap.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
@@ -24,6 +24,8 @@ Local-first developer utilities for the web and Windows, with an English and Vie
 | [MAC address lookup](docs/tools/mac-address-lookup/spec.md) | Find the registered organization for a MAC address or OUI. |
 | [Regex Tester](docs/tools/regex-tester/spec.md) | Test JavaScript regular expressions: highlighted matches, capture groups and replacement. |
 | [Cron Expression Parser](docs/tools/cron-expression-parser/spec.md) | Explain a cron expression and list its next runs in any time zone. |
+| [JSON ↔ YAML ↔ CSV Converter](docs/tools/json-yaml-csv-converter/spec.md) | Convert JSON, YAML and CSV in any direction, with nested keys and delimiter detection. |
+| [SQL Formatter](docs/tools/sql-formatter/spec.md) | Format SQL for MySQL, PostgreSQL, SQL Server, SQLite, Oracle, BigQuery and more. |
 | [Temperature converter](docs/tools/temperature-converter/spec.md) | Convert Celsius, Fahrenheit, and kelvin. |
 | [Text diff](docs/tools/text-diff/spec.md) | Compare texts and highlight added and removed lines. |
 | [Postman Backup](docs/tools/postman/spec.md) | Export workspace metadata, collections, environments, and globals to a ZIP. |

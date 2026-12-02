@@ -94,19 +94,21 @@ export function navigate(href: string) {
   announce();
 }
 
-/** Change the current URL's locale or options without adding a history entry. */
-export function replaceRoute(change: { locale?: Locale; query?: string }) {
+/** Change the current URL's locale, options or (for a tool's preset pages) page without adding a history entry. */
+export function replaceRoute(change: { locale?: Locale; query?: string; page?: string }) {
   const route = currentRoute();
   const query = change.query ?? route.query;
+  const page = change.page ?? route.page;
   if (routeMode === 'hash') {
-    history.replaceState(history.state, '', '#' + route.page + (query ? '?' + query : ''));
+    history.replaceState(history.state, '', '#' + page + (query ? '?' + query : ''));
+    if (page !== route.page) announce();
     return;
   }
   const locale = change.locale ?? route.locale ?? 'en';
-  const href = routeHref(route.page, locale, query);
+  const href = routeHref(page, locale, query);
   if (href === location.pathname + location.hash) return;
   history.replaceState(history.state, '', href || location.pathname);
-  if (change.locale) announce();
+  if (change.locale || page !== route.page) announce();
 }
 
 /**

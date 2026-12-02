@@ -592,3 +592,8 @@ dd { margin: 0; font-family: var(--mantine-font-family-monospace); }
 .cron-runs { margin: 0; padding-left: 24px; display: grid; gap: 4px; font-variant-numeric: tabular-nums; }
 .hint-inline { color: var(--muted); font-size: 14px; }
 .cron-fields { margin-bottom: 12px; }
+
+/* JSON ↔ YAML ↔ CSV */
+.convert-direction, .editors .convert-direction { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: end; }
+@media (max-width: 570px) { .tool-options.convert-direction { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); } }
+.convert-direction .convert-swap { flex: 0 0 auto; height: 36px; padding: 0 10px; }

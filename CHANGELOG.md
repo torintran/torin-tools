@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added **SQL Formatter** for Standard SQL, MySQL, MariaDB, PostgreSQL, SQL Server, SQLite, Oracle PL/SQL and BigQuery, with indentation and keyword case options. Comments and ?, :name, @name and $1 placeholders are kept.
+- Added **JSON ↔ YAML ↔ CSV Converter** with its own pages for each direction (`/json-to-yaml/`, `/csv-to-json/` and four more). Nested objects become dotted CSV columns and back, the CSV delimiter is detected, leading zeros and long IDs stay text, and warnings cover YAML 1.1 booleans, lost comments, large numbers and spreadsheet formulas.
 - Added **Regex Tester**: JavaScript regular expressions with highlighted matches, numbered and named groups, all flags and a Replace mode. Matching runs in a worker and stops after 1 second, so a runaway pattern cannot freeze the page.
 - Added **Cron Expression Parser**: 5- or 6-field cron and @macros explained in English or Vietnamese, a field table, and the next 5 or 10 runs in this device's zone, UTC or any IANA zone.
 - Added **X.509 Certificate Decoder**: paste a PEM certificate or chain, or open a .crt/.der file, to see subject, SANs, expiry, key, extensions and SHA-256/SHA-1 fingerprints, with a signature check between each certificate and the next.

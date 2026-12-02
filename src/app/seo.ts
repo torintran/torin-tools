@@ -9,7 +9,7 @@ import { HOME_PAGE, pagePath } from './router.ts';
 export type Messages = Readonly<Record<MessageKey, string>>;
 export type SeoPage = { page: string; title: (m: Messages) => string; description: (m: Messages) => string; h1: (m: Messages) => string };
 
-type ToolLike = { id: string; nameKey: MessageKey; descriptionKey: MessageKey };
+type ToolLike = { id: string; nameKey: MessageKey; descriptionKey: MessageKey; pages?: readonly { id: string; nameKey: MessageKey; descriptionKey: MessageKey }[] };
 type PageMetaLike = Readonly<Record<string, { nameKey: MessageKey; descriptionKey: MessageKey }>>;
 type SheetLike = { id: string; name: string };
 
@@ -39,6 +39,14 @@ export function seoPages(tools: readonly ToolLike[], appPages: PageMetaLike, she
       description: (m) => m[tool.descriptionKey] + ' ' + local(m),
       h1: (m) => m[tool.nameKey],
     });
+    for (const page of tool.pages ?? []) {
+      pages.push({
+        page: page.id,
+        title: (m) => m[page.nameKey] + ' · ' + brand,
+        description: (m) => m[page.descriptionKey] + ' ' + local(m),
+        h1: (m) => m[page.nameKey],
+      });
+    }
   }
   for (const sheet of sheets) {
     pages.push({
