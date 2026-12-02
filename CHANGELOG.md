@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Added CSR Decoder: paste or drop a PEM/DER certificate signing request to see its subject, SANs, public key, requested extensions and signature status, all on device.
 - Every tool now shares one layout: primary action, Copy and Clear in the same place, one Auto-convert switch (on by default) with a visible auto-processing status, and consistent error and warning messages.
 - Date-time defaults to Auto detect and offers to switch when a fixed format does not match. JSON warns about precision loss on large numbers and suggests JSONC for trailing commas. Temperature accepts comma decimals and gains Copy and Clear. JWT shows the unverified-signature warning only after decoding and explains missing parts.
 - Search understands variants such as "base 64" and "uuid v4", synonyms, and Vietnamese without diacritics, with suggestions when nothing matches. Mobile has a dedicated search button.
