@@ -20,6 +20,11 @@
 | Cron Expression Parser | [Đặc tả](cron-expression-parser/spec.md) | [02/12/2026 · Hồ sơ ban đầu](cron-expression-parser/archive/2026-12-02-initial.md) |
 | JSON ↔ YAML ↔ CSV Converter | [Đặc tả](json-yaml-csv-converter/spec.md) | [02/12/2026 · Hồ sơ ban đầu](json-yaml-csv-converter/archive/2026-12-02-initial.md) |
 | SQL Formatter | [Đặc tả](sql-formatter/spec.md) | [02/12/2026 · Hồ sơ ban đầu](sql-formatter/archive/2026-12-02-initial.md) |
+| HTML Entity Encoder / Decoder | [Đặc tả](html-entities/spec.md) | [02/12/2026 · Hồ sơ ban đầu](html-entities/archive/2026-12-02-initial.md) |
+| Case Converter & Slug Generator | [Đặc tả](case-converter/spec.md) | [02/12/2026 · Hồ sơ ban đầu](case-converter/archive/2026-12-02-initial.md) |
+| Number Base Converter | [Đặc tả](number-base-converter/spec.md) | [02/12/2026 · Hồ sơ ban đầu](number-base-converter/archive/2026-12-02-initial.md) |
+| Color Converter | [Đặc tả](color-converter/spec.md) | [02/12/2026 · Hồ sơ ban đầu](color-converter/archive/2026-12-02-initial.md) |
+| QR Code Generator | [Đặc tả](qr-code-generator/spec.md) | [02/12/2026 · Hồ sơ ban đầu](qr-code-generator/archive/2026-12-02-initial.md) |
 | MAC address lookup | [Đặc tả](mac-address-lookup/spec.md) | [Hồ sơ ban đầu](mac-address-lookup/archive/2026-11-23-initial.md) |
 | Temperature converter | [Đặc tả](temperature-converter/spec.md) | [Hồ sơ ban đầu](temperature-converter/archive/2026-11-23-initial.md) |
 | Text diff | [Đặc tả](text-diff/spec.md) | [Hồ sơ ban đầu](text-diff/archive/2026-11-23-initial.md) |

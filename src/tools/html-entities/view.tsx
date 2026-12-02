@@ -1,0 +1,83 @@
+import { Button, Paper, Select, Textarea } from '@mantine/core';
+import { useState } from 'react';
+import type { ToolViewProps } from '../../app/tool.ts';
+import { useToolOptions } from '../../app/url-options.ts';
+import { useT } from '../../i18n/context.tsx';
+import type { MessageKey } from '../../i18n/messages/en.ts';
+import { AutoConvertToggle, ToolActions } from '../../shared/tool-actions.tsx';
+import { ToolWarning } from '../../shared/tool-feedback.tsx';
+import { ToolNote } from '../../shared/tool-note.tsx';
+import { useAutoConvert } from '../../shared/use-auto-convert.ts';
+import { useClipboard } from '../../shared/use-clipboard.ts';
+import { decodeEntities, encodeEntities, hasReferences, maxInputLength, type EntityForm, type EntityScope } from './entities.ts';
+
+const scopes = ['minimal', 'nonAscii'] as const;
+const forms = ['named', 'decimal', 'hex'] as const;
+
+export default function HtmlEntities({ recordActivity }: ToolViewProps) {
+  const t = useT();
+  const [options, setOption] = useToolOptions(
+    { mode: ['encode', 'decode'], scope: scopes, form: forms, auto: ['0', '1'] },
+    { mode: 'encode', scope: 'minimal', form: 'named', auto: '1' });
+  const mode = options.mode;
+  const scope = options.scope as EntityScope;
+  const form = options.form as EntityForm;
+  const [input, setInput] = useState('');
+  const clipboard = useClipboard();
+  const conversion = useAutoConvert(input,
+    (value) => mode === 'encode' ? encodeEntities(value, scope, form) : decodeEntities(value),
+    [mode, scope, form], options.auto === '1');
+  const output = conversion.result ?? '';
+  const encodeTwice = mode === 'encode' && Boolean(output) && hasReferences(input);
+  const stillEncoded = mode === 'decode' && Boolean(output) && hasReferences(output);
+
+  function clearResult() { conversion.reset(); clipboard.reset(); }
+
+  function run(event: React.FormEvent) {
+    event.preventDefault();
+    if (conversion.auto) return;
+    clipboard.reset();
+    if (conversion.run() !== undefined) recordActivity(mode);
+  }
+
+  return <Paper component="form" className="panel" onSubmit={run} autoComplete="off">
+    <ToolNote>{t('entities.note')}</ToolNote>
+    <div className="segmented tool-mode" role="group" aria-label={t('entities.modeLabel')}>
+      {(['encode', 'decode'] as const).map((next) => <Button key={next} type="button"
+        variant={next === mode ? 'filled' : 'subtle'} aria-pressed={next === mode}
+        onClick={() => { setOption('mode', next); clearResult(); }}>
+        {t(('entities.mode.' + next) as MessageKey)}
+      </Button>)}
+    </div>
+    {mode === 'encode' && <div className="tool-options">
+      <Select label={t('entities.scope')} value={scope}
+        data={scopes.map((value) => ({ value, label: t(('entities.scope.' + value) as MessageKey) }))}
+        onChange={(value) => { if (value) { setOption('scope', value); clearResult(); } }} />
+      <Select label={t('entities.form')} value={form}
+        data={forms.map((value) => ({ value, label: t(('entities.form.' + value) as MessageKey) }))}
+        onChange={(value) => { if (value) { setOption('form', value); clearResult(); } }} />
+    </div>}
+    <div className="tool-toolbar">
+      <AutoConvertToggle checked={conversion.auto}
+        onChange={(next) => { setOption('auto', next ? '1' : '0'); conversion.setAuto(next); clipboard.reset(); }} />
+    </div>
+    <div className="editors">
+      <Textarea label={t('common.input')} value={input} maxLength={maxInputLength} spellCheck={false}
+        autoCapitalize="off" autoCorrect="off" classNames={{ input: 'mono-input' }}
+        placeholder={t(('entities.placeholder.' + mode) as MessageKey)}
+        onChange={(event) => { setInput(event.currentTarget.value); clearResult(); }} />
+      <Textarea label={t('common.output')} readOnly value={output} spellCheck={false} classNames={{ input: 'mono-input' }} />
+    </div>
+    {encodeTwice && <ToolWarning>{t('entities.warning.encodeTwice')}</ToolWarning>}
+    {stillEncoded && <ToolWarning>
+      {t('entities.warning.stillEncoded')}{' '}
+      <Button type="button" size="compact-sm" variant="default" onClick={() => { setInput(output); clearResult(); }}>
+        {t('entities.decodeAgain')}
+      </Button>
+    </ToolWarning>}
+    {conversion.emptyPrompt && <p className="hint" role="status">{t('common.emptyInput')}</p>}
+    <ToolActions auto={conversion.auto} primary={{ label: t(('entities.action.' + mode) as MessageKey) }}
+      copyValue={output} clipboard={clipboard}
+      onClear={() => { setInput(''); clearResult(); }} clearDisabled={!input} />
+  </Paper>;
+}

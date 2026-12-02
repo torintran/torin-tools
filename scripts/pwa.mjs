@@ -19,6 +19,8 @@ await copyFile(new URL('../node_modules/cronstrue/LICENSE', import.meta.url), ne
 await copyFile(new URL('../node_modules/yaml/LICENSE', import.meta.url), new URL('YAML-LICENSE.txt', root));
 await copyFile(new URL('../node_modules/papaparse/LICENSE', import.meta.url), new URL('PAPAPARSE-LICENSE.txt', root));
 await copyFile(new URL('../node_modules/sql-formatter/LICENSE', import.meta.url), new URL('SQL-FORMATTER-LICENSE.txt', root));
+await copyFile(new URL('../node_modules/entities/LICENSE', import.meta.url), new URL('ENTITIES-LICENSE.txt', root));
+await copyFile(new URL('../node_modules/uqr/LICENSE', import.meta.url), new URL('UQR-LICENSE.txt', root));
 const assets = (await readdir(new URL('assets/', root))).filter((file) => /\.(js|css|woff2?)$/.test(file)).sort();
 const lookupAssets = assets.filter((file) => /^oui-data-.*\.js$/.test(file)).map((file) => 'assets/' + file);
 const files = [

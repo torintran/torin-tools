@@ -597,3 +597,18 @@ dd { margin: 0; font-family: var(--mantine-font-family-monospace); }
 .convert-direction, .editors .convert-direction { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: end; }
 @media (max-width: 570px) { .tool-options.convert-direction { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); } }
 .convert-direction .convert-swap { flex: 0 0 auto; height: 36px; padding: 0 10px; }
+
+/* Color Converter */
+.color-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(120px, 220px); gap: 16px; align-items: start; }
+.color-input { display: grid; gap: 12px; }
+.color-chip { display: block; width: 18px; height: 18px; border-radius: 4px; border: 1px solid rgba(0, 0, 0, .25); }
+.color-preview { min-height: 180px; height: 100%; border-radius: 8px; border: 1px solid var(--mantine-color-gray-4);
+  background-image: linear-gradient(45deg, #ddd 25%, transparent 25%, transparent 75%, #ddd 75%); }
+.color-contrast { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.color-contrast li { display: flex; align-items: center; gap: 10px; }
+.color-sample { flex: 0 0 auto; width: 44px; height: 32px; border-radius: 6px; border: 1px solid var(--mantine-color-gray-4); font-weight: 700; font-size: 16px; }
+@media (max-width: 570px) { .color-layout { grid-template-columns: minmax(0, 1fr); } .color-preview { min-height: 80px; } }
+
+/* QR Code Generator */
+.qr-preview { margin: 16px 0 0; display: grid; justify-items: center; gap: 6px; }
+.qr-preview svg { width: min(100%, 320px); height: auto; border: 1px solid var(--mantine-color-gray-4); border-radius: 6px; }

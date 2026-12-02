@@ -126,3 +126,59 @@ test('SQL Formatter formats as you type and points at syntax errors', async ({ p
   await page.getByLabel('Input').fill("select\n'unterminated");
   await expect(page.getByText('This SQL could not be formatted. (line 2, column 1)')).toBeVisible();
 });
+
+test('HTML entities encode, decode and spot double encoding', async ({ page }) => {
+  await page.goto('/html-entities/');
+  await page.getByLabel('Input', { exact: true }).fill('<p>Fish & chips</p>');
+  await expect(page.getByLabel('Output', { exact: true })).toHaveValue('&lt;p&gt;Fish &amp; chips&lt;/p&gt;');
+  await page.getByRole('button', { name: 'Decode', exact: true }).click();
+  await page.getByLabel('Input', { exact: true }).fill('&amp;lt;b&amp;gt; &eacute;');
+  await expect(page.getByLabel('Output', { exact: true })).toHaveValue('&lt;b&gt; é');
+  await page.getByRole('button', { name: 'Decode again' }).click();
+  await expect(page.getByLabel('Output', { exact: true })).toHaveValue('<b> é');
+});
+
+test('Case converter shows every style and makes Vietnamese slugs', async ({ page }) => {
+  await page.goto('/case-converter/');
+  await page.getByLabel('Input', { exact: true }).fill('XMLHttpRequest handler v2');
+  await expect(page.getByRole('textbox', { name: 'kebab-case', exact: true })).toHaveValue('xml-http-request-handler-v2');
+  await expect(page.getByRole('textbox', { name: 'CONSTANT_CASE', exact: true })).toHaveValue('XML_HTTP_REQUEST_HANDLER_V2');
+  await page.getByRole('button', { name: 'URL slug' }).click();
+  await page.getByLabel('Input', { exact: true }).fill('Bài viết đầu tiên của tôi 😀');
+  await expect(page.getByLabel('Output', { exact: true })).toHaveValue('bai-viet-dau-tien-cua-toi');
+});
+
+test('Number base converter handles prefixes, big numbers and invalid digits', async ({ page }) => {
+  await page.goto('/number-base-converter/#group=0');
+  await page.getByLabel('Number', { exact: true }).fill('0xFF');
+  await expect(page.getByRole('textbox', { name: 'Decimal', exact: true })).toHaveValue('255');
+  await expect(page.getByRole('textbox', { name: 'Binary', exact: true })).toHaveValue('11111111');
+  await page.getByLabel('Number', { exact: true }).fill('-1');
+  await expect(page.getByRole('textbox', { name: "Two's complement, 32-bit (hex)" })).toHaveValue('FFFFFFFF');
+  await page.getByLabel('Number', { exact: true }).fill('0b102');
+  await expect(page.getByText(/2.? at position 5 is not a digit in this base\./)).toBeVisible();
+});
+
+test('Color converter reads any CSS color and reports contrast', async ({ page }) => {
+  await page.goto('/color-converter/');
+  await page.getByLabel('Color', { exact: true }).fill('rebeccapurple');
+  await expect(page.getByRole('textbox', { name: 'HEX', exact: true })).toHaveValue('#663399');
+  await expect(page.getByRole('textbox', { name: 'HSL', exact: true })).toHaveValue('hsl(270 50% 40%)');
+  await expect(page.locator('.color-contrast li').first()).toContainText("As text on white: 8.41:1 · passes AAA");
+  await page.getByLabel('Color', { exact: true }).fill('not a color');
+  await expect(page.getByText('This is not a CSS color this tool can read.')).toBeVisible();
+});
+
+test('QR code generator draws a code, warns about inverted colors and downloads SVG', async ({ page }) => {
+  await page.goto('/qr-code-generator/');
+  await page.getByLabel('Text or link').fill('https://example.com');
+  await expect(page.getByRole('img', { name: 'QR code, version 2' })).toBeVisible();
+  await page.getByLabel('Foreground').fill('#FFFFFF');
+  await page.getByLabel('Background').fill('#000000');
+  await expect(page.getByText('The code is lighter than its background.')).toBeVisible();
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download SVG' }).click();
+  expect((await download).suggestedFilename()).toBe('qr-code.svg');
+  await page.getByLabel('Text or link').fill('x'.repeat(2400));
+  await expect(page.getByText(/holds at most 2,331 bytes/)).toBeVisible();
+});
