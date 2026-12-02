@@ -12,6 +12,8 @@ test-results/
 .env.*
 .envrc
 *.pem
+# Public test certificates only (no private keys); see tests/fixtures/x509/README.md
+!tests/fixtures/x509/*.pem
 *.key
 *.p12
 *.pfx
