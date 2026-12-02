@@ -20,9 +20,10 @@ export type PrimaryAction = {
  * When `auto` is on, the primary button is replaced by an "Auto-converting" label
  * so users never see a greyed-out primary button without an explanation.
  */
-export function ToolActions({ primary, auto, copyValue, copyLabel, clipboard, onClear, clearDisabled, children }: {
+export function ToolActions({ primary, auto, autoLabel, copyValue, copyLabel, clipboard, onClear, clearDisabled, children }: {
   primary?: PrimaryAction;
   auto?: boolean;
+  autoLabel?: string;
   copyValue?: string;
   copyLabel?: string;
   clipboard?: Clipboard;
@@ -33,7 +34,7 @@ export function ToolActions({ primary, auto, copyValue, copyLabel, clipboard, on
   const t = useT();
   return <div className="actions tool-actions">
     {auto
-      ? <span className="auto-status"><Zap size={16} aria-hidden="true" />{t('common.autoConverting')}</span>
+      ? <span className="auto-status"><Zap size={16} aria-hidden="true" />{autoLabel ?? t('common.autoConverting')}</span>
       : primary && <Button type={primary.type ?? 'submit'} variant="filled" onClick={primary.onClick}
         disabled={primary.disabled || primary.busy}>
         {primary.busy ? t('common.working') : primary.label}
