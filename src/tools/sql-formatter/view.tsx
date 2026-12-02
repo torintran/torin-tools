@@ -4,6 +4,7 @@ import type { ToolViewProps } from '../../app/tool.ts';
 import { useToolOptions } from '../../app/url-options.ts';
 import { useT } from '../../i18n/context.tsx';
 import type { MessageKey } from '../../i18n/messages/en.ts';
+import { outputRows } from '../../shared/autosize.ts';
 import { createWorkerRunner, WorkerSupersededError, WorkerTimeoutError } from '../../shared/run-in-worker.ts';
 import { AutoConvertToggle, ToolActions } from '../../shared/tool-actions.tsx';
 import { ToolError, useFieldError } from '../../shared/tool-feedback.tsx';
@@ -84,7 +85,7 @@ export default function SqlFormatter({ recordActivity }: ToolViewProps) {
     {error && error.code !== 'empty' && <ToolError id={field.errorId} live={auto}
       message={t(('sql.error.' + error.code) as MessageKey, { max: '1 MB' }) + (where ? ' ' + where : '')}
       hint={error.code === 'syntax' ? <>{t('sql.error.syntaxHint')}{error.detail && <> <code>{error.detail}</code></>}</> : undefined} />}
-    <Textarea label={t('common.output')} readOnly value={output} spellCheck={false} autosize minRows={6} maxRows={24}
+    <Textarea label={t('common.output')} readOnly value={output} spellCheck={false} {...outputRows(output, 6, 24)}
       classNames={{ input: 'mono-input' }} />
     <ToolActions auto={auto} primary={{ label: t('sql.action'), busy: running && !auto }} copyValue={output} clipboard={clipboard}
       onClear={() => { setInput(''); setOutcome(undefined); clipboard.reset(); }} clearDisabled={!input && !outcome} />

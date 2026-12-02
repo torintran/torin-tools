@@ -6,6 +6,7 @@ import type { ToolViewProps } from '../../app/tool.ts';
 import { useToolOptions } from '../../app/url-options.ts';
 import { useT } from '../../i18n/context.tsx';
 import type { MessageKey } from '../../i18n/messages/en.ts';
+import { outputRows } from '../../shared/autosize.ts';
 import { createWorkerRunner, WorkerSupersededError, WorkerTimeoutError } from '../../shared/run-in-worker.ts';
 import { AutoConvertToggle, ToolActions } from '../../shared/tool-actions.tsx';
 import { ToolError, ToolWarning, useFieldError } from '../../shared/tool-feedback.tsx';
@@ -146,8 +147,7 @@ export default function JsonYamlCsvConverter({ recordActivity }: ToolViewProps) 
     {result?.delimiter && options.delimiter === 'auto' && <p className="hint" role="status">
       {t('convert.detected', { delimiter: t(('convert.delimiter.' + result.delimiter) as MessageKey) })}</p>}
     {result?.warnings.map((warning) => <ToolWarning key={warning.code}>{warningText(warning)}</ToolWarning>)}
-    <Textarea label={t('convert.output', { format: formatLabel(to) })} readOnly value={output} spellCheck={false}
-      autosize minRows={6} maxRows={20} classNames={{ input: 'mono-input' }} />
+    <Textarea label={t('convert.output', { format: formatLabel(to) })} readOnly value={output} spellCheck={false} {...outputRows(output, 6, 20)} classNames={{ input: 'mono-input' }} />
     <ToolActions auto={auto} primary={{ label: t('convert.action'), busy: running && !auto }}
       copyValue={output} clipboard={clipboard}
       onClear={() => { setInput(''); setOutcome(undefined); clipboard.reset(); }} clearDisabled={!input && !outcome} />

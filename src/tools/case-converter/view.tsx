@@ -4,6 +4,7 @@ import type { ToolViewProps } from '../../app/tool.ts';
 import { useToolOptions } from '../../app/url-options.ts';
 import { useT } from '../../i18n/context.tsx';
 import type { MessageKey } from '../../i18n/messages/en.ts';
+import { outputRows } from '../../shared/autosize.ts';
 import { ToolActions } from '../../shared/tool-actions.tsx';
 import { ToolError, useFieldError } from '../../shared/tool-feedback.tsx';
 import { ToolNote } from '../../shared/tool-note.tsx';
@@ -70,7 +71,7 @@ export default function CaseConverter({ recordActivity }: ToolViewProps) {
       data={cases.map((value) => ({ value, label: t(('case.case.' + value) as MessageKey) }))}
       onChange={(value) => { if (value) setOption('case', value); }} />}
     {(isSlug || multiline) && <>
-      <Textarea label={t('common.output')} readOnly value={output} spellCheck={false} autosize minRows={2} maxRows={12}
+      <Textarea label={t('common.output')} readOnly value={output} spellCheck={false} {...outputRows(output, 2, 12)}
         classNames={{ input: 'mono-input' }} />
       <ToolActions copyValue={output} clipboard={clipboard}
         onClear={() => { setInput(''); clipboard.reset(); }} clearDisabled={!input} />
