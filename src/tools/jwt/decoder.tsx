@@ -7,7 +7,7 @@ import type { MessageKey } from '../../i18n/messages/en.ts';
 import { useClipboard } from '../../shared/use-clipboard.ts';
 import { ToolActions } from '../../shared/tool-actions.tsx';
 import { ToolError, ToolWarning, useFieldError } from '../../shared/tool-feedback.tsx';
-import { decodeJwt, inspectFields, JwtError } from './codec.ts';
+import { decodeJwt, inspectFields, JwtError, jwtFromInput } from './codec.ts';
 import { JwtKeyFields, selectedKey, type KeyFieldsState } from './key-fields.tsx';
 import { exampleJwt, isJwtAlgorithm, verifyJwtSignature, type JwtAlgorithm } from './signature.ts';
 
@@ -48,6 +48,7 @@ export function JwtDecoder({ recordActivity }: ToolViewProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [deferredToken, t]);
   const result = token === deferredToken ? inspected : undefined;
+  const bearerStripped = jwtFromInput(token).stripped;
   const decoded = result?.decoded;
   const tokenAlgorithm = decoded?.header.alg;
   const algorithm = selectedAlgorithm ?? (isJwtAlgorithm(tokenAlgorithm) ? tokenAlgorithm : 'HS256');
@@ -127,6 +128,7 @@ export function JwtDecoder({ recordActivity }: ToolViewProps) {
   return <Paper component="form" className="panel" onSubmit={run} autoComplete="off">
     <Textarea label={t('jwt.token')} value={token} maxLength={1_000_000} spellCheck={false} autoCapitalize="off" autoCorrect="off"
       className="compact-editor" disabled={busy} placeholder={t('jwt.tokenPlaceholder')} {...field.inputProps}
+      description={bearerStripped ? t('jwt.bearerStripped') : undefined}
       onChange={(event) => { setToken(event.target.value); clearResult(); }} />
     {tokenError && <ToolError id={field.errorId} live={!error} message={tokenError}
       hint={result?.error ? t('jwt.errorHint') : undefined} />}
