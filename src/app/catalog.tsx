@@ -6,7 +6,7 @@ import { useT } from '../i18n/context.tsx';
 import type { MessageKey } from '../i18n/messages/en.ts';
 import type { Translate } from '../i18n/translate.ts';
 import { rankMatches } from './search.ts';
-import type { ToolDefinition } from './tool.ts';
+import type { ToolDefinition, ToolPage } from './tool.ts';
 import type { useToolLists } from './recent-tools.ts';
 import { usePageHref } from './use-page-href.ts';
 
@@ -26,6 +26,17 @@ export const tools = Object.values(definitions).map((definition) => {
 export type CatalogTool = typeof tools[number];
 export const toolsById = new Map(tools.map((tool) => [tool.id, tool]));
 export const isToolId = (id: string) => toolsById.has(id);
+export const toolPages = new Map(tools.flatMap((tool) => (tool.pages ?? []).map((page) => {
+  if (!/^[a-z][a-z0-9-]*$/.test(page.id) || reservedIds.has(page.id)) throw new Error('Invalid or duplicate tool page ID: ' + page.id);
+  reservedIds.add(page.id);
+  return [page.id, { tool, page }] as const;
+})));
+
+/** The tool shown at a route: a tool's own page, or one of its preset pages. */
+export function toolForRoute(id: string): { tool: CatalogTool; page?: ToolPage } | undefined {
+  const tool = toolsById.get(id);
+  return tool ? { tool } : toolPages.get(id);
+}
 export const toolGroups = [...new Set([...groupOrder, ...tools.map((tool) => tool.groupKey)])]
   .map((key) => ({ key, tools: tools.filter((tool) => tool.groupKey === key) }))
   .filter((group) => group.tools.length);

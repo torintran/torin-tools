@@ -114,3 +114,14 @@ test('the server serves page folders, adds the trailing slash and still refuses 
   assert.equal((await fetch(base + '/vi/../index.html')).status, 200);
   assert.equal((await fetch(base + '/%2e%2e/etc/passwd')).status, 404);
 });
+
+test("a tool's preset pages get their own title and description", () => {
+  const withPages = seoPages([{
+    id: 'json-yaml-csv-converter', nameKey: 'convert.name', descriptionKey: 'convert.description',
+    pages: [{ id: 'json-to-yaml', nameKey: 'convert.page.jsonToYaml', descriptionKey: 'convert.page.jsonToYaml.description' }],
+  }], appPages, [], (id) => id);
+  const entry = withPages.find(({ page: id }) => id === 'json-to-yaml')!;
+  assert.equal(entry.title(en as Messages), 'JSON to YAML Converter · Torin Tools');
+  assert.equal(entry.h1(vi as Messages), 'Chuyển JSON sang YAML');
+  assert.ok(entry.description(en as Messages).startsWith('Convert JSON to YAML 1.2 online'));
+});

@@ -36,6 +36,7 @@ docs/tools/<id>/
 ```
 
 - Dùng ID chữ thường, bắt đầu bằng chữ cái, có thể chứa chữ số và dấu gạch ngang. ID phải duy nhất và ổn định vì được dùng trong URL. Giữ `tool.ts` và `view.tsx` ở cấp đầu của tool để cơ chế đăng ký và tải riêng hoạt động.
+- Khi một cụm từ tìm kiếm cần trang riêng (ví dụ `/json-to-yaml/`), khai báo `pages` trong `tool.ts`: mỗi trang có ID, tên, mô tả và `options` khởi tạo. Trang được prerender và đưa vào sitemap như một tool; view giữ nguyên khi chuyển giữa các trang của cùng tool (`replaceRoute({ page })`).
 - Đặt nghiệp vụ trong module của tool, tách khỏi React. Chỉ đưa mã vào `src/shared/` khi nhiều tool thực sự dùng cùng hành vi. Tận dụng bộ kiểm thử trong `tests/` và `tests/browser/`.
 - Theo [chuẩn giao diện công cụ](ui-standard.md): bố cục, `ToolActions`, `ToolError`/`ToolWarning`, Auto-convert và cách đặt tên. Dùng theme Mantine và icon Lucide hiện có. Đặt chuỗi giao diện và tên action ở `src/i18n/messages/` cho các locale được hỗ trợ. Kiểm tra nhãn, bàn phím, trạng thái lỗi và màn hình nhỏ.
 - Với công cụ nhận tệp làm đầu vào, hỗ trợ kéo thả cùng nút chọn tệp. Áp dụng chung quy tắc kiểm tra và giới hạn cho cả hai cách nhập.

@@ -8,7 +8,8 @@ import { useLocale, useT, type Locale } from '../i18n/context.tsx';
 import { About } from './about.tsx';
 import { AppChrome } from './app-chrome.tsx';
 import { BrandIcon } from './brand-icons.tsx';
-import { Catalog, isToolId, toolGroups, toolsById } from './catalog.tsx';
+import { Catalog, isToolId, toolForRoute, toolGroups } from './catalog.tsx';
+import { ToolPresetContext } from './url-options.ts';
 import { Downloads } from './downloads.tsx';
 import { QuickSearch } from './quick-search.tsx';
 import { useToolLists } from './recent-tools.ts';
@@ -30,6 +31,8 @@ function coffeeHref(aboutHref: string) {
   if (paypal) return { href: paypal, external: true };
   return { href: aboutHref, external: false };
 }
+
+const noPreset = {};
 
 export function App() {
   const t = useT();
@@ -78,12 +81,14 @@ export function App() {
     };
   }, []);
 
-  const tool = toolsById.get(selected);
+  const shown = toolForRoute(selected);
+  const tool = shown?.tool;
+  const toolPage = shown?.page;
   const cheatSheet = selected === cheatSheetsRoute ? cheatSheets[0] : cheatSheetForRoute(selected);
   const activeGroupKey = tool?.groupKey;
   const pageMeta = tool ? undefined : appPageMeta[(cheatSheet ? cheatSheetsRoute : selected) as keyof typeof appPageMeta];
-  const pageName = tool ? t(tool.nameKey) : pageMeta ? t(pageMeta.nameKey) : t('app.nav.tools');
-  const pageDescription = tool ? t(tool.descriptionKey) : pageMeta ? t(pageMeta.descriptionKey) : '';
+  const pageName = toolPage ? t(toolPage.nameKey) : tool ? t(tool.nameKey) : pageMeta ? t(pageMeta.nameKey) : t('app.nav.tools');
+  const pageDescription = toolPage ? t(toolPage.descriptionKey) : tool ? t(tool.descriptionKey) : pageMeta ? t(pageMeta.descriptionKey) : '';
   const social = socialLinks();
   const href = (page: string) => routeHref(page, locale);
   const coffee = hasDonate() ? coffeeHref(href('about')) : undefined;
@@ -104,7 +109,7 @@ export function App() {
   }, [isMobile]);
 
   function navLink(id: string, name: string, Icon: LucideIcon) {
-    const active = selected === id || (id === cheatSheetsRoute && Boolean(cheatSheet));
+    const active = selected === id || (id === cheatSheetsRoute && Boolean(cheatSheet)) || (Boolean(toolPage) && tool?.id === id);
     return <NavLink key={id} href={href(id)} active={active}
       aria-current={active ? 'page' : undefined} label={name}
       leftSection={<Icon className="nav-icon" size={18} aria-hidden="true" />}
@@ -200,7 +205,9 @@ export function App() {
               : t('app.privacy.postman')}
           </Alert>
           <Suspense fallback={<p role="status">{t('app.loadingTool')}</p>}>
-            <tool.View key={tool.id} recordActivity={() => {}} />
+            <ToolPresetContext.Provider value={toolPage?.options ?? noPreset}>
+              <tool.View key={tool.id} recordActivity={() => {}} />
+            </ToolPresetContext.Provider>
           </Suspense>
         </>}
       </main>

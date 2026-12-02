@@ -18,6 +18,8 @@
 | Password Generator | [Đặc tả](password-generator/spec.md) | [02/12/2026 · Hồ sơ ban đầu](password-generator/archive/2026-12-02-initial.md) |
 | Regex Tester | [Đặc tả](regex-tester/spec.md) | [02/12/2026 · Hồ sơ ban đầu](regex-tester/archive/2026-12-02-initial.md) |
 | Cron Expression Parser | [Đặc tả](cron-expression-parser/spec.md) | [02/12/2026 · Hồ sơ ban đầu](cron-expression-parser/archive/2026-12-02-initial.md) |
+| JSON ↔ YAML ↔ CSV Converter | [Đặc tả](json-yaml-csv-converter/spec.md) | [02/12/2026 · Hồ sơ ban đầu](json-yaml-csv-converter/archive/2026-12-02-initial.md) |
+| SQL Formatter | [Đặc tả](sql-formatter/spec.md) | [02/12/2026 · Hồ sơ ban đầu](sql-formatter/archive/2026-12-02-initial.md) |
 | MAC address lookup | [Đặc tả](mac-address-lookup/spec.md) | [Hồ sơ ban đầu](mac-address-lookup/archive/2026-11-23-initial.md) |
 | Temperature converter | [Đặc tả](temperature-converter/spec.md) | [Hồ sơ ban đầu](temperature-converter/archive/2026-11-23-initial.md) |
 | Text diff | [Đặc tả](text-diff/spec.md) | [Hồ sơ ban đầu](text-diff/archive/2026-11-23-initial.md) |
