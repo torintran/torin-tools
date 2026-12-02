@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Added **X.509 Certificate Decoder**: paste a PEM certificate or chain, or open a .crt/.der file, to see subject, SANs, expiry, key, extensions and SHA-256/SHA-1 fingerprints, with a signature check between each certificate and the next.
+- Added **Hash Generator**: MD5, SHA-1, SHA-224/256/384/512, SHA3-256/512 and HMAC for text, hex, Base64 or files of any size, with checksum comparison.
+- Added **Password Generator**: random passwords with character-set rules and entropy, plus hex, Base64url and alphanumeric secrets.
 - Every tool now has its own web address, such as `/json-formatter/` and `/vi/json-formatter/`, with its own title, description and heading, so search engines can find each tool. Old `#tool` links keep working, and the desktop app is unchanged. Set `SITE_URL` at build time to add canonical links, language alternates and `sitemap.xml`.
 - New **Security & certificates** group for CSR Generator, CSR Decoder and P12 to PEM.
 - Added CSR Decoder: paste or drop a PEM/DER certificate signing request to see its subject, SANs, public key, requested extensions and signature status, all on device.

@@ -283,6 +283,9 @@ a { color: var(--mantine-color-anchor); text-underline-offset: .17em; }
 .code-input, .result-code, .text-result-preview { font: 14px/1.6 var(--mantine-font-family-monospace); }
 .code-input { min-height: 208px; resize: vertical; }
 .compact-editor .code-input { min-height: 110px; }
+.mono-input { font: 14px/1.6 var(--mantine-font-family-monospace); }
+.value-rows li[data-highlight] .mono-input { border-color: var(--success, #2b8a3e); box-shadow: 0 0 0 1px var(--success, #2b8a3e); }
+.value-rows .date-time-label { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .actions span[role="status"], .hint, .empty-state { color: var(--muted); font-size: 14px; }
 .hint, .empty-state { margin-top: 12px; }
 .hint:empty { display: none; }
@@ -551,3 +554,12 @@ dd { margin: 0; font-family: var(--mantine-font-family-monospace); }
 
 .csr-info { display: grid; gap: 12px; }
 .csr-info h2 { margin: 8px 0 0; }
+.break-all { word-break: break-all; }
+.checkbox-group { display: flex; flex-wrap: wrap; gap: 10px 20px; margin: 14px 0 0; padding: 0; border: 0; }
+.checkbox-group legend { width: 100%; margin-bottom: 8px; padding: 0; font-size: 14px; font-weight: 600; }
+.checkbox-group + .mantine-InputWrapper-root, .checkbox-group + div { margin-top: 14px; }
+
+/* Password strength: the word carries the meaning; color only adds to it and keeps AA contrast. */
+.strength { font-weight: 600; }
+.strength[data-level="weak"] { color: var(--mantine-color-red-9); }
+[data-mantine-color-scheme="dark"] .strength[data-level="weak"] { color: var(--mantine-color-red-4); }

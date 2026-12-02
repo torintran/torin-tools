@@ -13,6 +13,9 @@
 | CSR Generator | [Đặc tả](csr/spec.md) | [Hồ sơ ban đầu](csr/archive/2026-11-23-initial.md) |
 | CSR Decoder | [Đặc tả](csr-decoder/spec.md) | [02/12/2026 · Hồ sơ ban đầu](csr-decoder/archive/2026-12-02-initial.md) |
 | P12 sang PEM | [Đặc tả](pkcs12/spec.md) | [Hồ sơ ban đầu](pkcs12/archive/2026-11-27-initial.md) |
+| X.509 Certificate Decoder | [Đặc tả](certificate-decoder/spec.md) | [02/12/2026 · Hồ sơ ban đầu](certificate-decoder/archive/2026-12-02-initial.md) |
+| Hash Generator | [Đặc tả](hash-generator/spec.md) | [02/12/2026 · Hồ sơ ban đầu](hash-generator/archive/2026-12-02-initial.md) |
+| Password Generator | [Đặc tả](password-generator/spec.md) | [02/12/2026 · Hồ sơ ban đầu](password-generator/archive/2026-12-02-initial.md) |
 | MAC address lookup | [Đặc tả](mac-address-lookup/spec.md) | [Hồ sơ ban đầu](mac-address-lookup/archive/2026-11-23-initial.md) |
 | Temperature converter | [Đặc tả](temperature-converter/spec.md) | [Hồ sơ ban đầu](temperature-converter/archive/2026-11-23-initial.md) |
 | Text diff | [Đặc tả](text-diff/spec.md) | [Hồ sơ ban đầu](text-diff/archive/2026-11-23-initial.md) |

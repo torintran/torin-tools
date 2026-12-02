@@ -1,6 +1,6 @@
 # Torin Tools
 
-Local-first developer utilities for the web and Windows, with an English and Vietnamese interface. Thirteen tools process data on your device. Postman Backup connects to the Postman API.
+Local-first developer utilities for the web and Windows, with an English and Vietnamese interface. Sixteen tools process data on your device. Postman Backup connects to the Postman API.
 
 [Downloads](https://github.com/torintran/torin-tools/releases) · [Roadmap](docs/roadmap.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
@@ -17,6 +17,9 @@ Local-first developer utilities for the web and Windows, with an English and Vie
 | [UUIDs generator](docs/tools/uuid/spec.md) | Generate Nil, Max, and UUID versions 1, 3, 4, 5, 6, and 7. |
 | [CSR Generator](docs/tools/csr/spec.md) | Generate a PKCS #10 CSR and RSA private key locally. |
 | [CSR Decoder](docs/tools/csr-decoder/spec.md) | Inspect a CSR's subject, SANs, public key, extensions and signature locally. |
+| [X.509 Certificate Decoder](docs/tools/certificate-decoder/spec.md) | Decode certificates and chains: subject, SANs, expiry, key, extensions, fingerprints and chain order. |
+| [Hash Generator](docs/tools/hash-generator/spec.md) | MD5, SHA-1, SHA-2, SHA-3 and HMAC of text or files, with checksum comparison. |
+| [Password Generator](docs/tools/password-generator/spec.md) | Strong random passwords, API keys and secrets. |
 | [P12 to PEM](docs/tools/pkcs12/spec.md) | Extract certificates and private keys from a `.p12` or `.pfx` file locally. |
 | [MAC address lookup](docs/tools/mac-address-lookup/spec.md) | Find the registered organization for a MAC address or OUI. |
 | [Temperature converter](docs/tools/temperature-converter/spec.md) | Convert Celsius, Fahrenheit, and kelvin. |
