@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Typing stays responsive with large inputs: auto-convert waits for a 300 ms pause once the input passes 100,000 characters, and large outputs no longer re-measure their height on every keystroke (5 keystrokes with a 2 MB JSON → YAML output went from about 12 s of CPU to 2 s).
 - The Docker image now serves Brotli or gzip copies made at build time, cutting the first page load from about 830 KB to about 260 KB. Lighthouse mobile scores rose from 51–57 to 80–86. The offline cache no longer stores the unused .woff font fallbacks.
 - Added **HTML Entity Encoder / Decoder** (minimal or non-ASCII encoding as named, decimal or hex references; WHATWG decoding with a double-encoding check), **Case Converter & Slug Generator** (12 naming styles line by line, slugs that drop Vietnamese accents), **Number Base Converter** (BigInt, bases 2–36, two's complement), **Color Converter** (any CSS color to HEX, RGB, HSL, HWB, OKLCH and CMYK, picker, WCAG contrast) and **QR Code Generator** (L/M/Q/H, size, quiet zone, colors with scan warnings, PNG and SVG download).
 - Added **SQL Formatter** for Standard SQL, MySQL, MariaDB, PostgreSQL, SQL Server, SQLite, Oracle PL/SQL and BigQuery, with indentation and keyword case options. Comments and ?, :name, @name and $1 placeholders are kept.

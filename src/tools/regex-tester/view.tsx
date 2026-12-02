@@ -4,6 +4,7 @@ import type { ToolViewProps } from '../../app/tool.ts';
 import { useToolOptions } from '../../app/url-options.ts';
 import { useT } from '../../i18n/context.tsx';
 import type { MessageKey } from '../../i18n/messages/en.ts';
+import { outputRows } from '../../shared/autosize.ts';
 import { createWorkerRunner, WorkerSupersededError, WorkerTimeoutError } from '../../shared/run-in-worker.ts';
 import { ToolActions } from '../../shared/tool-actions.tsx';
 import { ToolError, ToolWarning, useFieldError } from '../../shared/tool-feedback.tsx';
@@ -122,7 +123,7 @@ export default function RegexTester({ recordActivity }: ToolViewProps) {
     {result?.firstOnly && result.matches.length > 0 && <p className="hint">{t('regex.firstOnly')}</p>}
     {isReplace
       ? <>
-        <Textarea label={t('common.output')} readOnly value={output} spellCheck={false} autosize minRows={3} maxRows={14}
+        <Textarea label={t('common.output')} readOnly value={output} spellCheck={false} {...outputRows(output, 3, 14)}
           classNames={{ input: 'mono-input' }} />
         <ToolActions copyValue={output} clipboard={clipboard} />
       </>
