@@ -3,21 +3,23 @@ import { Coffee, Info, Send } from 'lucide-react';
 import { useLocale, useT, type Locale } from '../i18n/context.tsx';
 import { BrandIcon } from './brand-icons.tsx';
 import { QuickSearch } from './quick-search.tsx';
+import { routeHref } from './router.ts';
 import { donate, hasDonate, socialLinks } from './support-config.ts';
 
-function coffeeHref() {
+function coffeeHref(aboutHref: string) {
   const buyMeACoffee = donate.buyMeACoffee.trim();
   if (buyMeACoffee) return { href: buyMeACoffee, external: true };
   const paypal = donate.paypal.trim();
   if (paypal) return { href: paypal, external: true };
-  return { href: '#about', external: false };
+  return { href: aboutHref, external: false };
 }
 
 export function AppChrome({ showQuickSearch }: { showQuickSearch: boolean }) {
   const t = useT();
   const { locale, setLocale } = useLocale();
   const social = socialLinks();
-  const coffee = hasDonate() ? coffeeHref() : undefined;
+  const aboutHref = routeHref('about', locale);
+  const coffee = hasDonate() ? coffeeHref(aboutHref) : undefined;
 
   return <div className="app-chrome">
     {showQuickSearch && <QuickSearch />}
@@ -39,7 +41,7 @@ export function AppChrome({ showQuickSearch }: { showQuickSearch: boolean }) {
           {icon}
         </Button>;
       })}
-      <Button component="a" href="#about" variant="subtle" size="compact-sm" className="chrome-icon"
+      <Button component="a" href={aboutHref} variant="subtle" size="compact-sm" className="chrome-icon"
         aria-label={t('app.nav.about')} title={t('app.nav.about')}>
         <Info size={18} aria-hidden="true" />
       </Button>

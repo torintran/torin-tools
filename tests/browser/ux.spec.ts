@@ -21,7 +21,7 @@ test('search tolerates spacing, synonyms and Vietnamese without diacritics, and 
 });
 
 test('Date-time accepts ISO input by default and offers Auto detect after a fixed-format mismatch', async ({ page }) => {
-  await page.goto('/#date-time-converter');
+  await page.goto('/date-time-converter/');
   const input = page.getByRole('textbox', { name: 'Date or timestamp' });
   await input.fill('2026-12-02T14:30:00+07:00');
   await expect(page.getByRole('textbox', { name: 'Unix timestamp (seconds)' })).toHaveValue('1796196600');
@@ -34,7 +34,7 @@ test('Date-time accepts ISO input by default and offers Auto detect after a fixe
 });
 
 test('JSON warns about precision loss on Output and fixes trailing commas in one click', async ({ page }) => {
-  await page.goto('/#json-formatter');
+  await page.goto('/json-formatter/');
   const input = page.getByRole('textbox', { name: 'Input', exact: true });
   await input.fill('{"id": 12345678901234567890}');
   await expect(page.getByText('Line 1: 12345678901234567890 → 12345678901234567000')).toBeVisible();
@@ -42,7 +42,7 @@ test('JSON warns about precision loss on Output and fixes trailing commas in one
   await expect(input).toHaveAttribute('aria-invalid', 'true');
   await page.getByRole('button', { name: 'Allow comments & trailing commas' }).click();
   await expect(page.getByLabel('Output')).toHaveValue('{\n  "a": 1\n}');
-  await expect(page).toHaveURL(/#json-formatter\?jsonc=1$/);
+  await expect(page).toHaveURL(/\/json-formatter\/#jsonc=1$/);
   await page.getByRole('checkbox', { name: 'Auto-convert' }).uncheck();
   await input.fill('');
   await page.getByRole('button', { name: 'Format JSON' }).click();
@@ -55,7 +55,7 @@ test('Temperature accepts a decimal comma and offers Copy and Clear', async ({ p
     let text = '';
     Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (value: string) => { text = value; }, readText: async () => text } });
   });
-  await page.goto('/#temperature-converter');
+  await page.goto('/temperature-converter/');
   await page.getByRole('textbox', { name: 'Temperature' }).fill('36,6');
   await expect(page.getByRole('textbox', { name: '°F' })).toHaveValue('97.88');
   await page.getByRole('button', { name: 'Copy °F' }).click();
@@ -65,7 +65,7 @@ test('Temperature accepts a decimal comma and offers Copy and Clear', async ({ p
 });
 
 test('JWT only warns about an unverified signature after decoding and explains missing parts', async ({ page }) => {
-  await page.goto('/#jwt');
+  await page.goto('/jwt/');
   await expect(page.getByText('Decoded only.', { exact: false })).toHaveCount(0);
   await page.getByLabel('Signed JWT').fill('abc.def');
   await expect(page.getByText('This token has 2 part(s).', { exact: false })).toBeVisible();
@@ -74,13 +74,13 @@ test('JWT only warns about an unverified signature after decoding and explains m
 });
 
 test('recent and pinned tools keep only tool IDs and URL options restore settings', async ({ page }) => {
-  await page.goto('/#uuid?version=v4&count=3');
+  await page.goto('/uuid/#version=v4&count=3');
   await expect(page.getByRole('button', { name: 'v4', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByRole('spinbutton', { name: 'Quantity (1–100)' })).toHaveValue('3');
   await page.getByRole('button', { name: 'Generate UUIDs' }).click();
   await expect(page.getByLabel('Output')).toHaveValue(/^([0-9a-f-]{36}\n){2}[0-9a-f-]{36}$/);
   await page.getByRole('button', { name: 'Pin', exact: true }).click();
-  await page.goto('/#text-diff');
+  await page.goto('/text-diff/');
   await page.getByRole('button', { name: 'Compare texts' }).click();
   await expect(page.getByText('Enter text in both boxes to compare.')).toBeVisible();
   await page.goto('/');
@@ -94,7 +94,7 @@ test('recent and pinned tools keep only tool IDs and URL options restore setting
 
 test('desktop sidebar keeps one group open and uses buttons for group toggles', async ({ page, isMobile }) => {
   test.skip(isMobile, 'The desktop sidebar is hidden on phones.');
-  await page.goto('/#json-formatter');
+  await page.goto('/json-formatter/');
   const nav = page.getByRole('navigation', { name: 'Navigation' });
   const converters = nav.getByRole('button', { name: 'Converters' });
   const encoding = nav.getByRole('button', { name: 'Encoding' });
@@ -106,7 +106,7 @@ test('desktop sidebar keeps one group open and uses buttons for group toggles', 
 
 test('on phones the input is in the first screen and search opens from the top bar', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'Phone layout only.');
-  await page.goto('/#json-formatter');
+  await page.goto('/json-formatter/');
   const box = await page.getByRole('textbox', { name: 'Input', exact: true }).boundingBox();
   expect(box!.y).toBeLessThan(page.viewportSize()!.height - 60);
   await page.getByRole('button', { name: 'Search tools', exact: true }).click();
@@ -114,5 +114,5 @@ test('on phones the input is in the first screen and search opens from the top b
   await expect(search).toBeFocused();
   await search.fill('jwt');
   await page.getByRole('option', { name: /JWT Decoder/ }).click();
-  await expect(page).toHaveURL(/#jwt$/);
+  await expect(page).toHaveURL(/\/jwt\/$/);
 });

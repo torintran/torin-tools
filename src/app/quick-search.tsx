@@ -5,7 +5,9 @@ import { useT } from '../i18n/context.tsx';
 import type { MessageKey } from '../i18n/messages/en.ts';
 import { cheatSheetRoute, cheatSheets } from '../cheat-sheets/index.ts';
 import { matchTools, popularToolIds, toolsById } from './catalog.tsx';
+import { navigate } from './router.ts';
 import { rankMatches } from './search.ts';
+import { usePageHref } from './use-page-href.ts';
 
 function shortcutLabel() {
   if (typeof navigator === 'undefined') return 'Ctrl+K';
@@ -14,6 +16,7 @@ function shortcutLabel() {
 
 export function QuickSearch({ autoFocus, onNavigate }: { autoFocus?: boolean; onNavigate?: () => void } = {}) {
   const t = useT();
+  const href = usePageHref();
   const listId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -57,7 +60,7 @@ export function QuickSearch({ autoFocus, onNavigate }: { autoFocus?: boolean; on
   useEffect(() => { setActive(0); }, [query]);
 
   function go(id: string) {
-    location.hash = id;
+    navigate(href(id));
     setQuery('');
     setOpen(false);
     inputRef.current?.blur();
@@ -100,7 +103,7 @@ export function QuickSearch({ autoFocus, onNavigate }: { autoFocus?: boolean; on
       {results.map((tool, index) => {
           const Icon = tool.icon;
           return <li key={tool.id} id={listId + '-' + index} role="option" aria-selected={index === active}>
-            <a className={index === active ? 'active' : undefined} href={'#' + tool.id}
+            <a className={index === active ? 'active' : undefined} href={href(tool.id)}
               onMouseEnter={() => setActive(index)}
               onClick={(event) => { event.preventDefault(); go(tool.id); }}>
               <ThemeIcon size={34} variant="light"><Icon size={18} aria-hidden="true" /></ThemeIcon>

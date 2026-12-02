@@ -8,9 +8,10 @@ import type { Translate } from '../i18n/translate.ts';
 import { rankMatches } from './search.ts';
 import type { ToolDefinition } from './tool.ts';
 import type { useToolLists } from './recent-tools.ts';
+import { usePageHref } from './use-page-href.ts';
 
 const groupOrder: MessageKey[] = [
-  'groups.encoding', 'groups.converters', 'groups.text', 'groups.tokens', 'groups.generators', 'groups.api',
+  'groups.encoding', 'groups.converters', 'groups.text', 'groups.tokens', 'groups.security', 'groups.generators', 'groups.api',
 ];
 const definitions = import.meta.glob<ToolDefinition>('../tools/*/tool.ts', { eager: true, import: 'default' });
 const reservedIds = new Set(['tools', 'history', 'downloads', 'about', 'cheat-sheets']);
@@ -49,19 +50,21 @@ function ToolChips({ ids, label, icon: Icon, action }: {
   action?: React.ReactNode;
 }) {
   const t = useT();
+  const href = usePageHref();
   if (!ids.length) return null;
   return <section className="tool-shortcuts" aria-label={label}>
     <h2><Icon size={16} aria-hidden="true" />{label}{action}</h2>
     <ul>{ids.map((id) => {
       const tool = toolsById.get(id)!;
       const ToolIcon = tool.icon;
-      return <li key={id}><a href={'#' + id}><ToolIcon size={16} aria-hidden="true" />{t(tool.nameKey)}</a></li>;
+      return <li key={id}><a href={href(id)}><ToolIcon size={16} aria-hidden="true" />{t(tool.nameKey)}</a></li>;
     })}</ul>
   </section>;
 }
 
 export function Catalog({ shortcutEnabled, lists }: { shortcutEnabled: boolean; lists: ToolLists }) {
   const t = useT();
+  const href = usePageHref();
   const searchInput = useRef<HTMLInputElement>(null);
   const [search, setSearch] = useState('');
   const results = matchTools(search, t);
@@ -91,7 +94,7 @@ export function Catalog({ shortcutEnabled, lists }: { shortcutEnabled: boolean; 
       <p>{t('catalog.emptyHint')}</p>
       <ul className="tool-shortcuts-list">{popularToolIds.filter(isToolId).map((id) => {
         const tool = toolsById.get(id)!;
-        return <li key={id}><a href={'#' + id}>{t(tool.nameKey)}</a></li>;
+        return <li key={id}><a href={href(id)}>{t(tool.nameKey)}</a></li>;
       })}</ul>
       <Button type="button" variant="light" onClick={() => { setSearch(''); searchInput.current?.focus(); }}>
         {t('catalog.showAll')}
@@ -99,7 +102,7 @@ export function Catalog({ shortcutEnabled, lists }: { shortcutEnabled: boolean; 
     </div> :
       <ul className="catalog" aria-label={t('catalog.aria')}>
         {results.map(({ icon: Icon, ...tool }) => <li key={tool.id}>
-          <Card component="a" withBorder className="tool-card" href={'#' + tool.id}
+          <Card component="a" withBorder className="tool-card" href={href(tool.id)}
             aria-labelledby={tool.id + '-title'} aria-describedby={tool.id + '-description'}>
             <span className="tool-card-top" aria-hidden="true">
               <ThemeIcon size={46} variant="light" className="tool-card-icon"><Icon size={22} /></ThemeIcon>

@@ -36,6 +36,9 @@ export const vi: MessageCatalog = {
   'groups.converters': 'Chuyển đổi',
   'groups.text': 'Văn bản',
   'groups.tokens': 'Token',
+  'groups.security': 'Bảo mật & chứng chỉ',
+  'seo.local': 'Miễn phí và riêng tư: chạy hoàn toàn trên trình duyệt, không tải lên và không lưu dữ liệu.',
+  'seo.home': 'Công cụ miễn phí cho lập trình viên, chạy hoàn toàn trên trình duyệt: JSON, JWT, Base64, UUID, CSR, mã hóa URL và nhiều hơn nữa. Không tải lên, không lưu dữ liệu.',
   'groups.generators': 'Sinh mã',
   'groups.api': 'Công cụ API',
 

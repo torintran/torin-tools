@@ -1,6 +1,7 @@
 import { Button, Code, Paper } from '@mantine/core';
 import { useEffect, useState } from 'react';
 import { useT } from '../i18n/context.tsx';
+import { assetUrl } from './router.ts';
 import { latestReleasePage, Updates } from './updates.tsx';
 
 type Artifact = { name: string; file: string; sha256: string };
@@ -11,7 +12,7 @@ export function Downloads({ install, installApp }: { install: boolean; installAp
   const [loading, setLoading] = useState(true);
   useEffect(() => {
     const controller = new AbortController();
-    fetch('./downloads.json', {
+    fetch(assetUrl('downloads.json'), {
       cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer', redirect: 'error', signal: controller.signal,
     }).then(async (response) => {
       const data = response.ok ? await response.json() : [];
@@ -34,7 +35,7 @@ export function Downloads({ install, installApp }: { install: boolean; installAp
         {t('downloads.github')}
       </Button>
       {loading ? <p role="status">{t('downloads.checking')}</p> : artifacts.length ? <ul>
-        {artifacts.map((artifact) => <li key={artifact.file}><a href={artifact.file} download>{artifact.name}</a>
+        {artifacts.map((artifact) => <li key={artifact.file}><a href={assetUrl(artifact.file)} download>{artifact.name}</a>
           <Code>{t('downloads.sha', { hash: artifact.sha256 })}</Code></li>)}
       </ul> : <p>{t('downloads.empty')}</p>}
     </Paper>
