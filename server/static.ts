@@ -26,6 +26,33 @@ const content: Record<string, string> = {
   '.txt': 'text/plain; charset=utf-8', '.zip': 'application/zip',
 };
 
+const compressible = new Set(['.html', '.js', '.css', '.json', '.svg', '.xml', '.txt', '.webmanifest']);
+
+/** Encodings the client accepts, from `Accept-Encoding` (a q of 0 means refused). */
+function acceptedEncodings(header: string | string[] | undefined) {
+  const accepted = new Set<string>();
+  for (const part of String(header ?? '').toLowerCase().split(',')) {
+    const [name, ...params] = part.trim().split(';');
+    const q = params.map((param) => param.trim()).find((param) => param.startsWith('q='));
+    if (name && !(q && Number(q.slice(2)) === 0)) accepted.add(name);
+  }
+  return accepted;
+}
+
+/** A precompressed copy (`scripts/compress.mjs`) the client accepts, if one exists. */
+async function precompressed(file: string, header: string | string[] | undefined) {
+  if (!compressible.has(extname(file))) return undefined;
+  const accepted = acceptedEncodings(header);
+  for (const [encoding, suffix] of [['br', '.br'], ['gzip', '.gz']] as const) {
+    if (!accepted.has(encoding)) continue;
+    try {
+      const details = await stat(file + suffix);
+      if (details.isFile()) return { encoding, file: file + suffix, size: details.size };
+    } catch { /* No copy for this encoding. */ }
+  }
+  return undefined;
+}
+
 async function isFile(file: string) {
   try {
     return (await stat(file)).isFile();
@@ -92,9 +119,12 @@ export function createStaticServer(root = resolve('dist'), gateway?: { origin: s
       response.setHeader('Cache-Control', path === 'version.json'
         ? 'no-store'
         : asset.test(path) ? 'public, max-age=31536000, immutable' : 'no-cache');
-      response.setHeader('Content-Length', details.size);
+      const encoded = await precompressed(file, request.headers['accept-encoding']);
+      if (compressible.has(extname(file))) response.setHeader('Vary', 'Accept-Encoding');
+      if (encoded) response.setHeader('Content-Encoding', encoded.encoding);
+      response.setHeader('Content-Length', encoded?.size ?? details.size);
       if (request.method === 'HEAD') response.end();
-      else createReadStream(file).on('error', () => response.destroy()).pipe(response);
+      else createReadStream(encoded?.file ?? file).on('error', () => response.destroy()).pipe(response);
     } catch {
       response.writeHead(404).end();
     }

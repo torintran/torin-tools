@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { brotliCompressSync, gzipSync } from 'node:zlib';
 import { createStaticServer } from '../server/static.ts';
 import { HISTORY_KEY, HISTORY_LIMIT, readHistory, recordActivity } from '../src/app/history-store.ts';
 
@@ -85,4 +86,39 @@ test('explicit Postman relay only forwards approved routes and required headers'
   assert.equal(requests[0].headers.get('x-api-key'), 'synthetic-key');
   assert.equal(requests[0].headers.get('cookie'), null);
   assert.equal(requests[0].redirect, 'error');
+});
+
+test('Torin serves precompressed copies only to clients that accept them', async (t) => {
+  const directory = await mkdtemp(join(tmpdir(), 'torin-encoding-'));
+  await mkdir(join(directory, 'assets'));
+  const script = 'console.log("synthetic");'.repeat(100);
+  await writeFile(join(directory, 'assets', 'app.js'), script);
+  await writeFile(join(directory, 'assets', 'app.js.br'), brotliCompressSync(script));
+  await writeFile(join(directory, 'assets', 'app.js.gz'), gzipSync(script));
+  await writeFile(join(directory, 'assets', 'font.woff2'), 'synthetic-font');
+  const server = createStaticServer(directory);
+  await new Promise<void>((ready) => server.listen(0, '127.0.0.1', ready));
+  t.after(async () => {
+    server.closeAllConnections();
+    await new Promise<void>((done) => server.close(() => done()));
+    await rm(directory, { recursive: true, force: true });
+  });
+  const url = 'http://127.0.0.1:' + (server.address() as AddressInfo).port + '/assets/app.js';
+
+  const br = await fetch(url, { headers: { 'Accept-Encoding': 'gzip, br' } });
+  assert.equal(br.headers.get('content-encoding'), 'br');
+  assert.equal(br.headers.get('vary'), 'Accept-Encoding');
+  assert.equal(br.headers.get('content-type'), 'application/javascript; charset=utf-8');
+  assert.equal(await br.text(), script);
+  const gzipped = await fetch(url, { headers: { 'Accept-Encoding': 'gzip, br;q=0' } });
+  assert.equal(gzipped.headers.get('content-encoding'), 'gzip');
+  assert.equal(await gzipped.text(), script);
+  const plain = await fetch(url, { headers: { 'Accept-Encoding': 'identity' } });
+  assert.equal(plain.headers.get('content-encoding'), null);
+  assert.equal(plain.headers.get('content-length'), String(script.length));
+  assert.equal(await plain.text(), script);
+  assert.equal((await fetch(url + '.br')).status, 404);
+  const font = await fetch(url.replace('app.js', 'font.woff2'), { headers: { 'Accept-Encoding': 'br' } });
+  assert.equal(font.headers.get('content-encoding'), null);
+  assert.equal(font.headers.get('vary'), null);
 });
