@@ -26,3 +26,5 @@
 **/*.keystore
 **/*.zip
 **/*.log
+# Synthetic test certificates used by npm test (no private keys).
+!tests/fixtures/x509/*.pem
