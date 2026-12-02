@@ -1,4 +1,6 @@
-import { Alert, Button, Paper } from '@mantine/core';
+import { Button, Paper } from '@mantine/core';
+import { ToolActions } from '../../shared/tool-actions.tsx';
+import { ToolError } from '../../shared/tool-feedback.tsx';
 import { useEffect, useRef, useState } from 'react';
 import type { ToolViewProps } from '../../app/tool.ts';
 import { useT } from '../../i18n/context.tsx';
@@ -80,17 +82,13 @@ export function Base64File({ recordActivity }: ToolViewProps) {
     <FileDropInput label={t('base64.fileLabel')} file={file} disabled={busy} onChange={selectFile}
       onInvalidDrop={() => setError(t('common.dropSingleFile'))} />
     <p className="hint">{t('base64.fileHint')}</p>
-    {error && <Alert className="error" color="red">{error}</Alert>}
+    {error && <ToolError message={error} />}
     {busy && <p className="hint" role="status">{t('base64.fileBusy')}</p>}
-    <div className="actions">
-      <Button type="submit" variant="filled" disabled={!file || busy}>
-        {options.mode === 'encode' ? t('base64.encodeFile') : t('base64.decodeFile')}
-      </Button>
-      {busy
-        ? <Button type="button" onClick={cancel}>{t('common.cancel')}</Button>
-        : <Button type="button" onClick={() => selectFile(null)}>{t('common.clear')}</Button>}
+    <ToolActions primary={{ label: options.mode === 'encode' ? t('base64.encodeFile') : t('base64.decodeFile'), disabled: !file || busy }}
+      onClear={busy ? undefined : () => selectFile(null)} clearDisabled={!file}>
+      {busy && <Button type="button" onClick={cancel}>{t('common.cancel')}</Button>}
       {download?.preview === undefined && downloadButton}
-    </div>
+    </ToolActions>
     {download?.preview !== undefined && <div className="file-result">
       <TextResultPreview key={download.url} label={t('base64.filePreview')} value={download.preview} copyLabel={t('base64.copyOutput')}>
         {downloadButton}

@@ -8,7 +8,7 @@ export default {
   descriptionKey: 'uuid.description',
   keywords: [
     'uuid', 'guid', 'nil', 'v1', 'v3', 'v4', 'v5', 'namespace', 'DNS', 'generator',
-    'sinh', 'định danh',
+    'sinh', 'định danh', 'v6', 'v7', 'tạo',
   ],
   icon: Hash,
   dataFlow: 'local',

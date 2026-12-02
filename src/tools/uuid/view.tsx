@@ -1,8 +1,12 @@
-import { Alert, Button, Paper, Select, Textarea, TextInput } from '@mantine/core';
+import { Button, Paper, Select, Textarea, TextInput } from '@mantine/core';
 import { useState } from 'react';
 import type { ToolViewProps } from '../../app/tool.ts';
+import { useToolOptions } from '../../app/url-options.ts';
 import { useT } from '../../i18n/context.tsx';
 import type { MessageKey } from '../../i18n/messages/en.ts';
+import { ToolActions } from '../../shared/tool-actions.tsx';
+import { ToolError } from '../../shared/tool-feedback.tsx';
+import { ToolNote } from '../../shared/tool-note.tsx';
 import { useClipboard } from '../../shared/use-clipboard.ts';
 import {
   generateUuids,
@@ -16,8 +20,12 @@ const versions: UuidVersion[] = ['nil', 'max', 'v1', 'v3', 'v4', 'v5', 'v6', 'v7
 export default function UuidGenerator({ recordActivity }: ToolViewProps) {
   const t = useT();
   const clipboard = useClipboard();
-  const [version, setVersion] = useState<UuidVersion>('v7');
-  const [count, setCount] = useState('1');
+  const [options, setOption] = useToolOptions({
+    version: versions,
+    count: (value) => /^\d{1,3}$/.test(value) && Number(value) >= 1 && Number(value) <= MAX_UUID_COUNT,
+  }, { version: 'v7', count: '1' });
+  const version = options.version as UuidVersion;
+  const [count, setCount] = useState(options.count);
   const [namespaceId, setNamespaceId] = useState<NamespaceId>('dns');
   const [customNamespace, setCustomNamespace] = useState('');
   const [name, setName] = useState('');
@@ -50,19 +58,19 @@ export default function UuidGenerator({ recordActivity }: ToolViewProps) {
     }
   }
 
-  return <Paper component="form" className="panel" onSubmit={(event) => void run(event)} autoComplete="off">
-    <p className="hint encoding-note">{t('uuid.scope')}</p>
+  return <Paper component="form" className="panel" onSubmit={(event) => void run(event)} autoComplete="off" noValidate>
+    <ToolNote>{t('uuid.scope')}</ToolNote>
     <div className="segmented tool-mode" role="group" aria-label={t('uuid.version')}>
       {versions.map((item) => <Button key={item} type="button" disabled={busy}
         variant={item === version ? 'filled' : 'subtle'} aria-pressed={item === version}
-        onClick={() => { setVersion(item); setError(''); clipboard.reset(); }}>
+        onClick={() => { setOption('version', item); setError(''); clipboard.reset(); }}>
         {t(('uuid.version.' + item) as MessageKey)}
       </Button>)}
     </div>
     <div className="tool-options">
-      <TextInput label={t('uuid.quantity')} type="number" inputMode="numeric" min={1} max={MAX_UUID_COUNT}
-        value={count} disabled={busy}
-        onChange={(event) => setCount(event.currentTarget.value)} />
+      <TextInput className="quantity-input" label={t('uuid.quantity', { max: MAX_UUID_COUNT })} type="number"
+        inputMode="numeric" min={1} max={MAX_UUID_COUNT} value={count} disabled={busy}
+        onChange={(event) => { setCount(event.currentTarget.value); setOption('count', event.currentTarget.value); }} />
       {needsName && <>
         <Select label={t('uuid.namespace')} value={namespaceId} disabled={busy}
           data={[
@@ -82,21 +90,14 @@ export default function UuidGenerator({ recordActivity }: ToolViewProps) {
           onChange={(event) => setName(event.currentTarget.value)} />
       </>}
     </div>
-    {error && <Alert className="error" color="red">{error}</Alert>}
-    <div className="actions">
-      <Button type="submit" variant="filled" disabled={busy}>
-        {busy ? t('common.working') : t('uuid.generate')}
-      </Button>
-      <Button type="button" disabled={!output || busy} onClick={() => void clipboard.copy(output)}>
-        {t('uuid.copy')}
-      </Button>
-      <Button type="button" disabled={busy} variant="subtle" onClick={() => {
+    {error && <ToolError message={error} />}
+    <ToolActions primary={{ label: t('uuid.generate'), busy }} copyValue={busy ? '' : output} clipboard={clipboard}
+      clearDisabled={busy || (!output && !error)}
+      onClear={() => {
         setOutput('');
         setError('');
         clipboard.reset();
-      }}>{t('common.clear')}</Button>
-      <span role="status">{clipboard.status}</span>
-    </div>
+      }} />
     <Textarea className="compact-editor" label={t('common.output')} readOnly value={output}
       spellCheck={false} placeholder={t('uuid.outputPlaceholder')} minRows={4} />
   </Paper>;

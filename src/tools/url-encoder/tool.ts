@@ -8,7 +8,7 @@ export default {
   descriptionKey: 'urlEncoder.description',
   keywords: [
     'url', 'uri', 'percent', 'encode', 'decode', 'encodeURI', 'encodeURIComponent',
-    'query', 'form-urlencoded', 'mã hóa', 'giải mã',
+    'query', 'form-urlencoded', 'mã hóa', 'giải mã', 'urlencode', 'urldecode', '%20',
   ],
   icon: Link2,
   dataFlow: 'local',
