@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.7.0
 
 - Typing stays responsive with large inputs: auto-convert waits for a 300 ms pause once the input passes 100,000 characters, and large outputs no longer re-measure their height on every keystroke (5 keystrokes with a 2 MB JSON → YAML output went from about 12 s of CPU to 2 s).
 - The Docker image now serves Brotli or gzip copies made at build time, cutting the first page load from about 830 KB to about 260 KB. Lighthouse mobile scores rose from 51–57 to 80–86. The offline cache no longer stores the unused .woff font fallbacks.
