@@ -1,13 +1,19 @@
-import { Alert, Button, Paper, Select, TextInput } from '@mantine/core';
+import { Button, Paper, Select, TextInput } from '@mantine/core';
 import { Copy } from 'lucide-react';
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import type { ToolViewProps } from '../../app/tool.ts';
+import { useToolOptions } from '../../app/url-options.ts';
 import { useT } from '../../i18n/context.tsx';
 import type { MessageKey } from '../../i18n/messages/en.ts';
+import { ToolActions } from '../../shared/tool-actions.tsx';
+import { ToolError, useFieldError } from '../../shared/tool-feedback.tsx';
+import { ToolNote } from '../../shared/tool-note.tsx';
 import { useClipboard } from '../../shared/use-clipboard.ts';
 import {
   convertDateTime,
+  DateTimeError,
   inputFormats,
+  suggestDateFormat,
   type DateInputFormat,
   type DateOutputId,
   type DateTimeParts,
@@ -26,25 +32,32 @@ const outputLabel: Record<DateOutputId, MessageKey> = {
   excel: 'dateTime.out.excel',
 };
 
+const formatLabel = (format: DateInputFormat) => ('dateTime.format.' + format) as MessageKey;
+
 export default function DateTimeConverter({ recordActivity }: ToolViewProps) {
   const t = useT();
   const clipboard = useClipboard();
-  const [input, setInput] = useState(() => String(Date.now()));
-  const [format, setFormat] = useState<DateInputFormat>('unix-ms');
+  const [input, setInput] = useState(() => new Date().toISOString());
+  const [options, setOption] = useToolOptions({ format: inputFormats }, { format: 'auto' });
+  const format = options.format as DateInputFormat;
   const deferredInput = useDeferredValue(input);
   const lastRecorded = useRef('');
 
   const conversion = useMemo(() => {
-    if (!deferredInput.trim()) return { parts: undefined as DateTimeParts | undefined, error: '' };
+    if (!deferredInput.trim()) return { parts: undefined as DateTimeParts | undefined, error: '', suggestion: undefined };
     try {
-      return { parts: convertDateTime(deferredInput, format), error: '' };
+      return { parts: convertDateTime(deferredInput, format), error: '', suggestion: undefined };
     } catch (failure) {
       return {
         parts: undefined,
-        error: failure instanceof Error ? failure.message : t('dateTime.failed'),
+        error: failure instanceof DateTimeError
+          ? t(('dateTime.error.' + failure.code) as MessageKey)
+          : t('dateTime.failed'),
+        suggestion: suggestDateFormat(deferredInput, format),
       };
     }
   }, [deferredInput, format, t]);
+  const field = useFieldError(Boolean(conversion.error));
 
   useEffect(() => {
     const stamp = conversion.parts?.outputs.find((row) => row.id === 'unix-ms')?.value;
@@ -54,45 +67,47 @@ export default function DateTimeConverter({ recordActivity }: ToolViewProps) {
   }, [conversion.parts, recordActivity]);
 
   function useNow() {
-    setInput(String(Date.now()));
-    setFormat('unix-ms');
+    setInput(new Date().toISOString());
     clipboard.reset();
   }
 
   return <Paper component="section" className="panel" aria-label={t('dateTime.name')}>
-    <p className="hint encoding-note">{t('dateTime.note')}</p>
+    <ToolNote>{t('dateTime.note')}</ToolNote>
     <div className="date-time-input-row">
       <TextInput className="date-time-input" label={t('dateTime.input')} value={input} maxLength={200}
-        spellCheck={false} autoCapitalize="off" autoCorrect="off"
+        spellCheck={false} autoCapitalize="off" autoCorrect="off" {...field.inputProps}
+        description={format === 'auto' && conversion.parts
+          ? t('dateTime.detected', { format: t(formatLabel(conversion.parts.detected)) })
+          : undefined}
         placeholder={t('dateTime.placeholder')}
         onChange={(event) => { setInput(event.currentTarget.value); clipboard.reset(); }} />
       <Select className="date-time-format" label={t('dateTime.inputFormat')} value={format}
-        data={inputFormats.map((value) => ({
-          value,
-          label: t(('dateTime.format.' + value) as MessageKey),
-        }))}
+        data={inputFormats.map((value) => ({ value, label: t(formatLabel(value)) }))}
         onChange={(value) => {
           if (value && inputFormats.includes(value as DateInputFormat)) {
-            setFormat(value as DateInputFormat);
+            setOption('format', value);
             clipboard.reset();
           }
         }} />
     </div>
-    <div className="actions">
-      <Button type="button" variant="filled" onClick={useNow}>{t('dateTime.now')}</Button>
-      <Button type="button" variant="subtle" onClick={() => { setInput(''); clipboard.reset(); }}>
-        {t('common.clear')}
-      </Button>
-      <span role="status">{clipboard.status}</span>
-    </div>
-    {conversion.error && <Alert className="error" color="red" role="status">{conversion.error}</Alert>}
+    {conversion.error && <ToolError id={field.errorId} live message={conversion.error}
+      hint={conversion.suggestion
+        ? t('dateTime.suggest', { format: t(formatLabel(conversion.suggestion)) })
+        : format === 'auto' ? t('dateTime.autoHint') : undefined}
+      fix={conversion.suggestion
+        ? { label: t('dateTime.switchAuto'), onClick: () => { setOption('format', 'auto'); clipboard.reset(); } }
+        : undefined} />}
+    <ToolActions auto primary={undefined} clipboard={clipboard}
+      onClear={() => { setInput(''); clipboard.reset(); }} clearDisabled={!input}>
+      <Button type="button" onClick={useNow}>{t('dateTime.now')}</Button>
+    </ToolActions>
     {conversion.parts && <ul className="date-time-results" aria-label={t('dateTime.results')}>
       {conversion.parts.outputs.map(({ id, value }) => <li key={id}>
         <span className="date-time-label">{t(outputLabel[id])}</span>
         <div className="date-time-value">
           <TextInput readOnly value={value} aria-label={t(outputLabel[id])} spellCheck={false} />
-          <Button type="button" variant="subtle" size="compact-sm" className="chrome-icon"
-            aria-label={t('dateTime.copy') + ' ' + t(outputLabel[id])}
+          <Button type="button" variant="subtle" className="chrome-icon copy-icon"
+            aria-label={t('common.copyValue', { label: t(outputLabel[id]) })}
             onClick={() => void clipboard.copy(value)}>
             <Copy size={16} aria-hidden="true" />
           </Button>

@@ -6,7 +6,7 @@ export default {
   nameKey: 'macLookup.name',
   groupKey: 'groups.network',
   descriptionKey: 'macLookup.description',
-  keywords: ['mac', 'oui', 'vendor', 'ieee', 'eui-48'],
+  keywords: ['mac', 'oui', 'vendor', 'ieee', 'eui-48', 'tra cứu', 'nhà sản xuất', 'manufacturer'],
   icon: Network,
   dataFlow: 'local',
   actions: {},

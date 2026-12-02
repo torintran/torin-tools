@@ -37,14 +37,21 @@ try {
   const context = browser.contexts()[0];
   const page = context.pages()[0] ?? await context.waitForEvent('page', { timeout: 10_000 });
   const nav = page.getByRole('navigation');
-  await nav.getByText('Encoding', { exact: true }).click({ timeout: 10_000 });
-  await nav.getByRole('link', { name: 'Base64', exact: true }).click({ timeout: 10_000 });
-  await page.getByRole('heading', { name: 'Base64', exact: true }).waitFor({ timeout: 10_000 });
-  await page.getByLabel('Input').fill('Tiếng Việt 🐉');
-  await page.getByRole('button', { name: 'Encode text' }).click();
-  assert.equal(await page.getByLabel('Output').inputValue(), Buffer.from('Tiếng Việt 🐉').toString('base64'));
-  await nav.getByText('API tools', { exact: true }).click();
-  await nav.getByRole('link', { name: 'Postman Backup' }).click();
+  // Sidebar groups are an accordion: open a group only when its links are hidden.
+  async function openFromNav(group, tool) {
+    await nav.getByRole('button', { name: group }).waitFor({ timeout: 10_000 });
+    const link = nav.getByRole('link', { name: tool, exact: true });
+    if (!await link.isVisible()) await nav.getByRole('button', { name: group }).click();
+    await link.click({ timeout: 10_000 });
+  }
+  await openFromNav('Encoding', 'Base64 Encode / Decode');
+  await page.getByRole('heading', { name: 'Base64 Encode / Decode', exact: true }).waitFor({ timeout: 10_000 });
+  await page.getByRole('textbox', { name: 'Input', exact: true }).fill('Tiếng Việt 🐉');
+  // Auto-convert is on by default, so the output updates without pressing a button.
+  const expected = Buffer.from('Tiếng Việt 🐉').toString('base64');
+  for (let attempt = 0; attempt < 50 && await page.getByLabel('Output').inputValue() !== expected; attempt++) await wait(100);
+  assert.equal(await page.getByLabel('Output').inputValue(), expected);
+  await openFromNav('API tools', 'Postman Backup');
   assert.equal(await page.getByLabel('Connection').count(), 0);
   await page.getByText('Backup requests go to Postman over HTTPS.', { exact: false }).waitFor();
   const result = await page.evaluate(async () => {

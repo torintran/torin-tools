@@ -142,3 +142,79 @@ export function formatJson(
     throw asJsonError(failure);
   }
 }
+
+export type PrecisionLoss = { line: number; source: string; parsed: string };
+
+function significantDigits(numeric: string): string {
+  const mantissa = numeric.replace(/^-/, '').split(/e/i)[0].replace('.', '');
+  return mantissa.replace(/^0+/, '').replace(/0+$/, '');
+}
+
+/**
+ * Find number literals that JSON.parse cannot keep exactly (IEEE-754 doubles):
+ * integers beyond Number.MAX_SAFE_INTEGER, decimals with more than 15 significant digits
+ * that do not round-trip, and values that overflow or underflow. Strings and JSONC comments are skipped.
+ */
+export function findPrecisionLoss(input: string): { count: number; samples: PrecisionLoss[] } {
+  const samples: PrecisionLoss[] = [];
+  let count = 0;
+  let line = 1;
+  let i = 0;
+  const numberPattern = /-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/y;
+  while (i < input.length) {
+    const ch = input[i];
+    if (ch === '\n') { line += 1; i += 1; continue; }
+    if (ch === '"') {
+      i += 1;
+      while (i < input.length && input[i] !== '"') {
+        if (input[i] === '\\') i += 1;
+        else if (input[i] === '\n') line += 1;
+        i += 1;
+      }
+      i += 1;
+      continue;
+    }
+    if (ch === '/' && input[i + 1] === '/') {
+      while (i < input.length && input[i] !== '\n') i += 1;
+      continue;
+    }
+    if (ch === '/' && input[i + 1] === '*') {
+      i += 2;
+      while (i < input.length && !(input[i] === '*' && input[i + 1] === '/')) {
+        if (input[i] === '\n') line += 1;
+        i += 1;
+      }
+      i += 2;
+      continue;
+    }
+    if (ch === '-' || (ch >= '0' && ch <= '9')) {
+      numberPattern.lastIndex = i;
+      const match = numberPattern.exec(input);
+      if (!match) { i += 1; continue; }
+      const source = match[0];
+      const value = Number(source);
+      const digits = significantDigits(source);
+      const lossy = !Number.isFinite(value)
+        || (value === 0 && digits !== '')
+        || (digits.length > 15 && significantDigits(value.toExponential()) !== digits);
+      if (lossy) {
+        count += 1;
+        if (samples.length < 5) samples.push({ line, source, parsed: Number.isFinite(value) ? String(value) : 'null' });
+      }
+      i += source.length;
+      continue;
+    }
+    i += 1;
+  }
+  return { count, samples };
+}
+
+/** True when strict parsing fails but the text parses once comments and trailing commas are allowed. */
+export function parsesAsJsonc(input: string): boolean {
+  try {
+    JSON.parse(stripJsonc(input.trim()));
+    return true;
+  } catch {
+    return false;
+  }
+}

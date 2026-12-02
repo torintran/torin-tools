@@ -6,7 +6,7 @@ export default {
   nameKey: 'base64.name',
   groupKey: 'groups.encoding',
   descriptionKey: 'base64.description',
-  keywords: ['convert', 'encode', 'decode', 'text', 'file', 'utf-8', 'base64url', 'data URL', 'MIME', 'mã hóa', 'giải mã'],
+  keywords: ['convert', 'encode', 'decode', 'text', 'file', 'utf-8', 'base64url', 'data URL', 'MIME', 'mã hóa', 'giải mã', 'b64', 'atob', 'btoa'],
   icon: Binary,
   dataFlow: 'local',
   actions: {

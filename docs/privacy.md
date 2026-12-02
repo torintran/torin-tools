@@ -2,9 +2,11 @@
 
 | Dữ liệu | Xử lý | Lưu trữ |
 | --- | --- | --- |
-| Base64, tệp, JWT, khóa và kết quả | Xử lý cục bộ trong bộ nhớ của trình duyệt hoặc WebView. File Base64 chạy trong Web Worker. Ký và xác minh JWT dùng Web Crypto với khóa người dùng nhập. | Torin không lưu dữ liệu này. Copy ghi vào clipboard hệ điều hành và Download tạo file khi người dùng chọn. |
+| Base64, tệp, JWT, khóa và kết quả | Xử lý cục bộ trong bộ nhớ của trình duyệt hoặc WebView. File Base64 chạy trong Web Worker. Ký và xác minh JWT dùng Web Crypto với khóa người dùng nhập. | Torin không lưu dữ liệu này, kể cả qua reload hay khi đóng trang. Copy ghi vào clipboard hệ điều hành và Download tạo file khi người dùng chọn. |
 | Tệp P12/PFX, mật khẩu và PEM | Web Worker đọc tệp và xác minh MAC cục bộ. Khóa riêng chỉ hiện sau khi người dùng chọn. | Torin không tải lên máy chủ hay lưu hồ sơ. PEM chỉ ra clipboard hoặc thành tệp khi người dùng bấm sao chép hoặc tải. |
 | Ngôn ngữ giao diện | Người dùng chọn EN hoặc VI trên thanh công cụ. Lần đầu theo `navigator.language` mà không ghi storage. | Chỉ khi người dùng đổi ngôn ngữ, Torin ghi `torin.locale.v1` vào localStorage. |
+| Công cụ gần đây và đã ghim | Torin ghi ID công cụ (ví dụ `json-formatter`) khi người dùng mở hoặc ghim một công cụ. | localStorage `torin.tools.v1` chỉ giữ tối đa 6 ID gần đây và 12 ID đã ghim. Không có dữ liệu nhập hay kết quả. Nút Clear trên trang All tools xóa danh sách gần đây. |
+| Tùy chọn trên URL | Một số công cụ ghi cài đặt khác mặc định vào hash, ví dụ `#json-formatter?indent=4` hoặc `#uuid?version=v4&count=10`. | Chỉ các khóa và giá trị trong danh sách cho phép, tối đa 64 ký tự. Không bao giờ ghi dữ liệu nhập, token, khóa hay kết quả vào URL. |
 | API key và workspace Postman | Direct gửi thẳng tới Postman qua HTTPS. Relay tự host đọc key và workspace trong RAM để chuyển tiếp khi người dùng chọn gateway. | Torin không lưu các trường này vào lịch sử, cơ sở dữ liệu, cookie hay cache. Gateway không ghi request, response hoặc header vào log. |
 | JSON và ZIP backup | Dữ liệu trả về từ Postman đi qua kết nối đã chọn. Client tạo ZIP trong Worker. | ZIP chỉ thành file khi người dùng chọn Download hoặc Save. ZIP chưa mã hóa và có thể chứa thông tin bí mật. |
 | Kiểm tra phiên bản | Một GET công khai tới `version.json`. Client so sánh phiên bản tại chỗ. | Không có lịch sử kiểm tra phiên bản trên Torin. |

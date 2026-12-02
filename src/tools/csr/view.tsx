@@ -1,4 +1,6 @@
 import { Alert, Button, Paper, Select, TextInput } from '@mantine/core';
+import { ToolActions } from '../../shared/tool-actions.tsx';
+import { ToolError } from '../../shared/tool-feedback.tsx';
 import { useEffect, useState } from 'react';
 import type { ToolViewProps } from '../../app/tool.ts';
 import { useT } from '../../i18n/context.tsx';
@@ -81,11 +83,9 @@ export default function CsrGenerator({ recordActivity }: ToolViewProps) {
           setBits(size);
           clearResult();
         }} />
-      {error && <Alert color="red">{error}</Alert>}
-      <div className="actions">
-        <Button type="submit" variant="filled" loading={busy}>{t('csr.generate')}</Button>
-        <Button type="button" disabled={busy} onClick={() => { setSubject({}); setSan(''); setBits(rsaKeySizes[0]); clearResult(); }}>{t('common.clear')}</Button>
-      </div>
+      {error && <ToolError message={error} />}
+      <ToolActions primary={{ label: t('csr.generate'), busy }} clearDisabled={busy}
+        onClear={() => { setSubject({}); setSan(''); setBits(rsaKeySizes[0]); clearResult(); }} />
       {result && files && <>
         <TextResultPreview label={t('csr.result')} value={result.csr} copyLabel={t('csr.copy')}>
           <Button component="a" href={files.csr} download="request.csr">{t('csr.download')}</Button>

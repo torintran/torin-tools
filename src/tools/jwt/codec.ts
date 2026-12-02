@@ -2,6 +2,16 @@ import { bytesFromBase64 } from '../../shared/base64-bytes.ts';
 
 const decoder = new TextDecoder('utf-8', { fatal: true });
 
+export type JwtErrorCode = 'parts' | 'segment' | 'jwe' | 'json' | 'alg';
+
+/** Error with a code (and part count) so the UI can explain what is wrong with the token. */
+export class JwtError extends Error {
+  constructor(readonly code: JwtErrorCode, message: string, readonly parts = 0) {
+    super(message);
+    this.name = 'JwtError';
+  }
+}
+
 function jwtBytes(segment: string) {
   return bytesFromBase64(segment.replace(/-/g, '+').replace(/_/g, '/'));
 }
@@ -15,7 +25,7 @@ function jwtObject(segment: string): Record<string, unknown> {
   } catch {
     // Keep token contents out of errors.
   }
-  throw new Error('JWT header and payload must contain valid JSON objects.');
+  throw new JwtError('json', 'JWT header and payload must contain valid JSON objects.');
 }
 
 const authorizationPrefix = /^(?:authorization\s*:\s*)?(?:bearer\s+)?/i;
@@ -29,14 +39,17 @@ export function jwtFromInput(input: string) {
 
 export function decodeJwt(input: string) {
   const segments = jwtFromInput(input).token.split('.');
-  if (segments.length === 5) throw new Error('Encrypted JWT (JWE) is not supported.');
-  if (segments.length !== 3 || segments.some((segment) => !/^[A-Za-z0-9_-]+$/.test(segment))) {
-    throw new Error('Enter a signed JWT with three Base64URL segments.');
+  if (segments.length === 5) throw new JwtError('jwe', 'Encrypted JWT (JWE) is not supported.', 5);
+  if (segments.length !== 3) {
+    throw new JwtError('parts', 'Enter a signed JWT with three Base64URL segments.', segments.length);
+  }
+  if (segments.some((segment) => !/^[A-Za-z0-9_-]+$/.test(segment))) {
+    throw new JwtError('segment', 'Enter a signed JWT with three Base64URL segments.', 3);
   }
   const header = jwtObject(segments[0]);
   const payload = jwtObject(segments[1]);
   if (typeof header.alg !== 'string' || !header.alg || header.alg === 'none') {
-    throw new Error('Enter a signed JWT with a signing algorithm.');
+    throw new JwtError('alg', 'Enter a signed JWT with a signing algorithm.', 3);
   }
   jwtBytes(segments[2]);
   const dates: Record<string, string> = {};

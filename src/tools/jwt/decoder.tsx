@@ -1,11 +1,13 @@
 import { Alert, Button, Code, Paper, Textarea } from '@mantine/core';
-import { ShieldCheck, TriangleAlert } from 'lucide-react';
+import { ShieldCheck } from 'lucide-react';
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import type { ToolViewProps } from '../../app/tool.ts';
 import { useT } from '../../i18n/context.tsx';
 import type { MessageKey } from '../../i18n/messages/en.ts';
 import { useClipboard } from '../../shared/use-clipboard.ts';
-import { decodeJwt, inspectFields, jwtFromInput } from './codec.ts';
+import { ToolActions } from '../../shared/tool-actions.tsx';
+import { ToolError, ToolWarning, useFieldError } from '../../shared/tool-feedback.tsx';
+import { decodeJwt, inspectFields, JwtError, jwtFromInput } from './codec.ts';
 import { JwtKeyFields, selectedKey, type KeyFieldsState } from './key-fields.tsx';
 import { exampleJwt, isJwtAlgorithm, verifyJwtSignature, type JwtAlgorithm } from './signature.ts';
 
@@ -28,16 +30,22 @@ export function JwtDecoder({ recordActivity }: ToolViewProps) {
   const [error, setError] = useState('');
   const [verification, setVerification] = useState<{ weakKey: boolean }>();
   const [busy, setBusy] = useState(false);
+  const [emptyPrompt, setEmptyPrompt] = useState(false);
+  const [verifyError, setVerifyError] = useState('');
   const clipboard = useClipboard();
   const generation = useRef(0);
 
   useEffect(() => () => { generation.current++; }, []);
 
   const deferredToken = useDeferredValue(token);
+  const describe = (failure: unknown) => failure instanceof JwtError
+    ? t(('jwt.error.' + failure.code) as MessageKey, { count: failure.parts })
+    : failure instanceof Error ? failure.message : t('jwt.invalid');
   const inspected = useMemo(() => {
     if (!deferredToken.trim()) return;
     try { return { decoded: decodeJwt(deferredToken), error: '' }; }
-    catch (failure) { return { error: failure instanceof Error ? failure.message : t('jwt.invalid') }; }
+    catch (failure) { return { error: describe(failure) }; }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [deferredToken, t]);
   const result = token === deferredToken ? inspected : undefined;
   const bearerStripped = jwtFromInput(token).stripped;
@@ -47,6 +55,8 @@ export function JwtDecoder({ recordActivity }: ToolViewProps) {
 
   function clearResult() {
     setError('');
+    setVerifyError('');
+    setEmptyPrompt(false);
     setVerification(undefined);
     clipboard.reset();
   }
@@ -54,12 +64,13 @@ export function JwtDecoder({ recordActivity }: ToolViewProps) {
   function run(event: React.FormEvent) {
     event.preventDefault();
     if (busy) return;
+    if (!token.trim()) { setEmptyPrompt(true); return; }
     try {
       decodeJwt(token);
       setError('');
       recordActivity('decode');
     } catch (failure) {
-      setError(failure instanceof Error ? failure.message : t('jwt.invalid'));
+      setError(describe(failure));
     }
   }
 
@@ -75,7 +86,7 @@ export function JwtDecoder({ recordActivity }: ToolViewProps) {
         recordActivity('verify');
       }
     } catch (failure) {
-      if (current === generation.current) setError(failure instanceof Error ? failure.message : t('jwt.verifyFailed'));
+      if (current === generation.current) setVerifyError(failure instanceof Error ? failure.message : t('jwt.verifyFailed'));
     } finally {
       if (current === generation.current) setBusy(false);
     }
@@ -111,27 +122,29 @@ export function JwtDecoder({ recordActivity }: ToolViewProps) {
     return fallback;
   }
 
+  const tokenError = error || result?.error || '';
+  const field = useFieldError(Boolean(tokenError));
+
   return <Paper component="form" className="panel" onSubmit={run} autoComplete="off">
-    {verification
-      ? <Alert className="notice" role="status" icon={<ShieldCheck size={18} aria-hidden="true" />}>
+    <Textarea label={t('jwt.token')} value={token} maxLength={1_000_000} spellCheck={false} autoCapitalize="off" autoCorrect="off"
+      className="compact-editor" disabled={busy} placeholder={t('jwt.tokenPlaceholder')} {...field.inputProps}
+      description={bearerStripped ? t('jwt.bearerStripped') : undefined}
+      onChange={(event) => { setToken(event.target.value); clearResult(); }} />
+    {tokenError && <ToolError id={field.errorId} live={!error} message={tokenError}
+      hint={result?.error ? t('jwt.errorHint') : undefined} />}
+    {emptyPrompt && !token && <p className="hint" role="status">{t('jwt.empty')}</p>}
+    <ToolActions primary={{ label: t('jwt.decode'), busy }} clipboard={clipboard}
+      copyValue={token} copyLabel={t('jwt.copyToken')}
+      onClear={() => {
+        setToken(''); setKey(''); setSelectedAlgorithm(undefined); setSecretFormat('text'); clearResult();
+      }} clearDisabled={busy || (!token && !key)}>
+      <Button type="button" disabled={busy} onClick={() => void generateExample()}>{t('jwt.example')}</Button>
+    </ToolActions>
+    {decoded && (verification
+      ? <Alert className="notice jwt-status" role="status" icon={<ShieldCheck size={18} aria-hidden="true" />}>
         {verification.weakKey ? t('jwt.verifiedWeak') : t('jwt.verified')}
       </Alert>
-      : <Alert className="notice" color="yellow" role="note" icon={<TriangleAlert size={18} aria-hidden="true" />}>
-        {t('jwt.unverified')}
-      </Alert>}
-    <Textarea label={t('jwt.token')} value={token} maxLength={1_000_000} spellCheck={false} autoCapitalize="off" autoCorrect="off"
-      className="compact-editor" disabled={busy} placeholder={t('jwt.tokenPlaceholder')}
-      description={bearerStripped ? t('jwt.bearerStripped') : undefined} onChange={(event) => { setToken(event.target.value); clearResult(); }} />
-    {(error || result?.error) && <Alert className="error" color="red" role={error ? 'alert' : 'status'}>{error || result?.error}</Alert>}
-    <div className="actions">
-      <Button type="submit" variant="filled" disabled={busy}>{t('jwt.decode')}</Button>
-      <Button type="button" disabled={busy} onClick={() => void generateExample()}>{t('jwt.example')}</Button>
-      <Button type="button" disabled={!token || busy} onClick={() => void clipboard.copy(token)}>{t('jwt.copyToken')}</Button>
-      <Button type="button" disabled={busy} onClick={() => {
-        setToken(''); setKey(''); setSelectedAlgorithm(undefined); setSecretFormat('text'); clearResult();
-      }}>{t('common.clear')}</Button>
-      <span role="status">{clipboard.status}</span>
-    </div>
+      : <ToolWarning>{t('jwt.unverified')}</ToolWarning>)}
     {decoded && <>
       <div className="segmented jwt-display" role="group" aria-label={t('jwt.display')}>
         <Button type="button" variant={display === 'json' ? 'filled' : 'subtle'} aria-pressed={display === 'json'} onClick={() => setDisplay('json')}>{t('jwt.json')}</Button>
@@ -170,6 +183,7 @@ export function JwtDecoder({ recordActivity }: ToolViewProps) {
               {busy ? t('common.working') : t('jwt.verify')}
             </Button>
           </div>
+          {verifyError && <ToolError message={verifyError} />}
         </> : <p className="hint">{t('jwt.algInspectOnly')}</p>}
       </section>
     </>}

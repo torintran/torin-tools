@@ -6,7 +6,7 @@ export default {
   nameKey: 'pkcs12.name',
   groupKey: 'groups.converters',
   descriptionKey: 'pkcs12.description',
-  keywords: ['p12', 'pfx', 'pkcs12', 'pkcs#12', 'pem', 'base64', 'certificate', 'tls', 'chứng chỉ', 'keystore'],
+  keywords: ['p12', 'pfx', 'pkcs12', 'pkcs#12', 'pem', 'base64', 'certificate', 'tls', 'chứng chỉ', 'keystore', 'convert', 'chuyển đổi'],
   icon: FileLock,
   dataFlow: 'local',
   actions: { extract: 'pkcs12.extract' },

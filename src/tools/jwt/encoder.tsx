@@ -1,4 +1,6 @@
-import { Alert, Button, Paper, Textarea } from '@mantine/core';
+import { Paper, Textarea } from '@mantine/core';
+import { ToolActions } from '../../shared/tool-actions.tsx';
+import { ToolError } from '../../shared/tool-feedback.tsx';
 import { useEffect, useRef, useState } from 'react';
 import type { ToolViewProps } from '../../app/tool.ts';
 import { useT } from '../../i18n/context.tsx';
@@ -59,22 +61,17 @@ export function JwtEncoder({ recordActivity }: ToolViewProps) {
     <div className="jwt-key-panel">
       <JwtKeyFields fields={fields} onChange={(next) => { setFields(next); clearResult(); }} usage="sign" disabled={busy} />
     </div>
-    {error && <Alert className="error" color="red">{error}</Alert>}
-    <div className="actions">
-      <Button type="submit" variant="filled" disabled={busy}>{busy ? t('jwt.signing') : t('jwt.sign')}</Button>
-      <Button type="button" disabled={busy} onClick={() => {
+    {error && <ToolError message={error} />}
+    <ToolActions primary={{ label: t('jwt.sign'), busy }} copyValue={token} copyLabel={t('jwt.copyToken')}
+      clipboard={clipboard} clearDisabled={busy}
+      onClear={() => {
         setHeader(initialHeader);
         setPayload(initialPayload);
         setFields(initialKey);
         clearResult();
-      }}>{t('common.clear')}</Button>
-    </div>
+      }} />
     {token && <div className="jwt-key-panel">
       <Textarea label={t('jwt.encoded')} className="compact-editor" readOnly value={token} spellCheck={false} />
-      <div className="actions">
-        <Button type="button" onClick={() => void clipboard.copy(token)}>{t('jwt.copyToken')}</Button>
-        <span role="status">{clipboard.status}</span>
-      </div>
     </div>}
   </Paper>;
 }
