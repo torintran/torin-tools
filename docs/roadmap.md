@@ -1,6 +1,6 @@
 # Lộ trình công cụ Torin Tools
 
-Cập nhật 23/11/2026. Đây là backlog nội bộ của Torin: công cụ đã có và ứng viên sẽ xét theo nhu cầu. Danh sách không phải KPI bắt buộc và có thể rút/đổi thứ tự bất kỳ lúc nào.
+Cập nhật 02/12/2026. Đây là backlog nội bộ của Torin: công cụ đã có và ứng viên sẽ xét theo nhu cầu. Danh sách không phải KPI bắt buộc và có thể rút/đổi thứ tự bất kỳ lúc nào.
 
 ## Đã có
 
@@ -13,6 +13,8 @@ Cập nhật 23/11/2026. Đây là backlog nội bộ của Torin: công cụ đ
 | Whitespace remover | [whitespace-remover](../src/tools/whitespace-remover/) | Xóa mọi ký tự khoảng trắng (`\s`) |
 | JWT | [jwt](../src/tools/jwt/) | Đọc, ký và xác minh chữ ký |
 | UUIDs generator | [uuid](../src/tools/uuid/) | RFC 9562: NIL, Max, v1, v3–v7 |
+| CSR Generator | [csr](../src/tools/csr/) | PKCS #10 + khóa RSA 2048/3072/4096 |
+| CSR Decoder | [csr-decoder](../src/tools/csr-decoder/) | Subject, SAN, khóa, phần mở rộng, chữ ký |
 | Postman Backup | [postman](../src/tools/postman/) | Tiện ích riêng Torin |
 
 [Hồ sơ công cụ](tools/README.md) · [Quyền riêng tư](privacy.md) · [Quy chuẩn phát triển](tool-development.md).

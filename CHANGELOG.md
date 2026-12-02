@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Added CSR Decoder: paste or drop a PEM/DER certificate signing request to see its subject, SANs, public key, requested extensions and signature status, all on device.
+
 ## 0.6.0
 
 - Added offline PKCS #12 (.p12 / .pfx) to PEM conversion for certificates and private keys.

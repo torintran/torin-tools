@@ -432,3 +432,19 @@ test('cheat sheets support offline navigation, quick search, references and copy
   await page.getByRole('button', { name: 'VI', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Triển khai và xác minh' })).toBeVisible();
 });
+
+test('CSR decoder inspects a generated CSR and rejects other PEM blocks', async ({ page }) => {
+  await mockClipboard(page);
+  await page.goto('/#csr-decoder');
+  await page.getByRole('button', { name: 'Generate example' }).click();
+  await expect(page.getByText('The CSR signature is valid for its public key.', { exact: false })).toBeVisible();
+  await expect(page.getByText('tools.example.com').first()).toBeVisible();
+  await expect(page.getByText('www.example.com')).toBeVisible();
+  await expect(page.getByText('2048 bit')).toBeVisible();
+  await expect(page.getByText('sha256WithRSAEncryption')).toBeVisible();
+  await page.getByRole('button', { name: 'Copy names' }).click();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('tools.example.com\nwww.example.com');
+  const input = page.getByRole('textbox', { name: 'Certificate signing request' });
+  await input.fill('-----BEGIN PRIVATE KEY-----\nAAAA\n-----END PRIVATE KEY-----');
+  await expect(page.getByRole('alert')).toContainText('PRIVATE KEY');
+});
