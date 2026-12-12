@@ -42,12 +42,6 @@ export const vi: MessageCatalog = {
   'groups.generators': 'Sinh mã',
   'groups.api': 'Công cụ API',
 
-  'history.save': 'Lưu hoạt động trên thiết bị này',
-  'history.clear': 'Xóa lịch sử',
-  'history.hint': 'Giữ tối đa {limit} thao tác công cụ gần đây và thời điểm tại đây. Tắt tùy chọn sẽ xóa lịch sử này.',
-  'history.unavailable': 'Không dùng được bộ nhớ lịch sử cục bộ.',
-  'history.off': 'Lịch sử cục bộ đang tắt.',
-  'history.empty': 'Chưa có hoạt động.',
 
   'downloads.webTitle': 'Cài ứng dụng web',
   'downloads.webAndroid': 'Trên Android hoặc máy tính, mở menu trình duyệt và chọn Cài ứng dụng khi có.',

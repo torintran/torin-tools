@@ -6,28 +6,6 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { brotliCompressSync, gzipSync } from 'node:zlib';
 import { createStaticServer } from '../server/static.ts';
-import { HISTORY_KEY, HISTORY_LIMIT, readHistory, recordActivity } from '../src/app/history-store.ts';
-
-test('history is opt-in, stores only registered actions and caps the number of records', () => {
-  const items = new Map<string, string>();
-  const storage = {
-    getItem: (key: string) => items.get(key) ?? null,
-    setItem: (key: string, value: string) => { items.set(key, value); },
-  };
-  const known = (tool: string, action: string) => tool === 'base64' && action === 'encode';
-
-  assert.equal(recordActivity(storage, known, 'base64', 'encode'), null);
-  assert.equal(items.size, 0);
-  storage.setItem(HISTORY_KEY, JSON.stringify([{ toolId: 'base64', action: 'encode', at: 1, value: 'mock-data' }]));
-  assert.deepEqual(readHistory(storage, known), [{ toolId: 'base64', action: 'encode', at: 1 }]);
-  recordActivity(storage, known, 'base64', 'synthetic-user-credential');
-  for (let i = 0; i <= HISTORY_LIMIT; i++) recordActivity(storage, known, 'base64', 'encode');
-  assert.equal(readHistory(storage, known)?.length, HISTORY_LIMIT);
-  assert.doesNotMatch(items.get(HISTORY_KEY)!, /mock-data|synthetic-user-credential/);
-  assert.deepEqual(Object.keys(JSON.parse(items.get(HISTORY_KEY)!)[0]).sort(), ['action', 'at', 'toolId']);
-  items.delete(HISTORY_KEY);
-  assert.equal(readHistory(storage, known), null);
-});
 
 test('Torin serves static files and rejects old backup endpoints, uploads and credential headers', async (t) => {
   const directory = await mkdtemp(join(tmpdir(), 'torin-static-'));
