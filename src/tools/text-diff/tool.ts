@@ -9,6 +9,6 @@ export default {
   keywords: ['diff', 'compare', 'text', 'lines', 'so sánh', 'khác biệt', 'compare text'],
   icon: FileDiff,
   dataFlow: 'local',
-  actions: {},
+  actions: { compare: 'textDiff.compare' },
   load: () => import('./view.tsx'),
 } satisfies ToolDefinition;

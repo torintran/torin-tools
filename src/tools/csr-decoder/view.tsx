@@ -1,7 +1,7 @@
 import { Alert, Badge, Button, Paper, Textarea } from '@mantine/core';
 import { ShieldAlert, ShieldCheck, ShieldQuestion } from 'lucide-react';
 import { useDeferredValue, useEffect, useRef, useState, type ReactNode } from 'react';
-import type { ToolViewProps } from '../../app/tool.ts';
+import { useIdleHistory, useToolHistory } from '../../app/history/react.ts';
 import { useT } from '../../i18n/context.tsx';
 import type { MessageKey } from '../../i18n/messages/en.ts';
 import { FileDropInput } from '../../shared/file-drop-input.tsx';
@@ -26,7 +26,7 @@ function Row({ name, label, children, critical }: { name: string; label?: string
   </div>;
 }
 
-export default function CsrDecoder({ recordActivity }: ToolViewProps) {
+export default function CsrDecoder() {
   const t = useT();
   const [text, setText] = useState('');
   const [file, setFile] = useState<File>();
@@ -36,8 +36,8 @@ export default function CsrDecoder({ recordActivity }: ToolViewProps) {
   const [notice, setNotice] = useState('');
   const clipboard = useClipboard();
   const generation = useRef(0);
-  const recordRef = useRef(recordActivity);
-  recordRef.current = recordActivity;
+  /** The generated example is not kept in history. */
+  const [isExample, setIsExample] = useState(false);
 
   const deferredSource = useDeferredValue(source);
 
@@ -50,7 +50,6 @@ export default function CsrDecoder({ recordActivity }: ToolViewProps) {
     inspectCsr(deferredSource.value).then((info) => {
       if (current !== generation.current) return;
       setResult({ source: deferredSource, info });
-      recordRef.current('decode');
     }, (failure: unknown) => {
       if (current !== generation.current) return;
       setResult({ source: deferredSource, error: errorMessage(failure) });
@@ -69,6 +68,7 @@ export default function CsrDecoder({ recordActivity }: ToolViewProps) {
 
   function clear() {
     generation.current++;
+    setIsExample(false);
     setText('');
     setFile(undefined);
     setSource(undefined);
@@ -93,6 +93,7 @@ export default function CsrDecoder({ recordActivity }: ToolViewProps) {
     }
     const bytes = new Uint8Array(await next.arrayBuffer());
     setText('');
+    setIsExample(false);
     setSource({ kind: 'file', value: bytes });
   }
 
@@ -109,6 +110,7 @@ export default function CsrDecoder({ recordActivity }: ToolViewProps) {
       setFile(undefined);
       setNotice('');
       setText(csr);
+      setIsExample(true);
       setSource({ kind: 'text', value: csr });
     } catch {
       setNotice(t('csr.failed'));
@@ -137,6 +139,26 @@ export default function CsrDecoder({ recordActivity }: ToolViewProps) {
     return lines.join('\n');
   }
 
+  // Pasted CSR text is kept with the report; a chosen file's bytes never are, only its name.
+  const history = useToolHistory('csr-decoder', {
+    restore(entry) {
+      generation.current++;
+      setBusy(false);
+      setIsExample(false);
+      setFile(undefined);
+      setNotice('');
+      clipboard.reset();
+      setText(entry.input ?? '');
+      setSource(entry.input ? { kind: 'text', value: entry.input } : undefined);
+    },
+  });
+  const reportText = info ? report(info) : '';
+  const draft = () => ({
+    action: 'decode', input: source?.kind === 'text' ? text : undefined, output: reportText,
+    ...(file && source?.kind === 'file' ? { extra: { file: file.name } } : {}),
+  });
+  useIdleHistory(history, () => reportText && !isExample ? draft() : undefined, [reportText]);
+
   function subjectLabel(name: string) {
     return labelledFields.has(name) ? t(('csrDecoder.field.' + name) as MessageKey) : undefined;
   }
@@ -151,6 +173,7 @@ export default function CsrDecoder({ recordActivity }: ToolViewProps) {
       onChange={(event) => {
         const value = event.currentTarget.value;
         setText(value);
+        setIsExample(false);
         setFile(undefined);
         setNotice('');
         clipboard.reset();
@@ -161,7 +184,7 @@ export default function CsrDecoder({ recordActivity }: ToolViewProps) {
     {errorText && <ToolError id={field.errorId} live={!notice} message={errorText}
       hint={current?.error ? t('csrDecoder.errorHint') : undefined} />}
     <ToolActions auto autoLabel={t('csrDecoder.auto')} clipboard={clipboard}
-      copyValue={info ? report(info) : ''} copyLabel={t('csrDecoder.copyReport')}
+      copyValue={reportText} copyLabel={t('csrDecoder.copyReport')} onCopy={() => { if (!isExample) history.commit(draft()); }}
       onClear={clear} clearDisabled={busy || (!text && !file && !notice)}>
       <Button type="button" disabled={busy} onClick={() => void example()}>{busy ? t('common.working') : t('csrDecoder.example')}</Button>
     </ToolActions>

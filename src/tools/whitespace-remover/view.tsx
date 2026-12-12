@@ -1,5 +1,5 @@
 import { Paper, Textarea } from '@mantine/core';
-import type { ToolViewProps } from '../../app/tool.ts';
+import { restoreOptions, useIdleHistory, useToolHistory } from '../../app/history/react.ts';
 import { useToolOptions } from '../../app/url-options.ts';
 import { useT } from '../../i18n/context.tsx';
 import { AutoConvertToggle, ToolActions } from '../../shared/tool-actions.tsx';
@@ -11,7 +11,7 @@ import { useSampleInput } from '../../shared/use-sample-input.ts';
 
 const sampleText = '  Torin   Tools\tremoves   extra   spaces.  \n\n\n  Keep   one   space   between   words.  ';
 
-export default function WhitespaceRemover({ recordActivity }: ToolViewProps) {
+export default function WhitespaceRemover() {
   const t = useT();
   const [options, setOption] = useToolOptions({ auto: ['0', '1'] }, { auto: '1' });
   const sample = useSampleInput('whitespace-remover', sampleText);
@@ -22,11 +22,23 @@ export default function WhitespaceRemover({ recordActivity }: ToolViewProps) {
 
   function clearResult() { conversion.reset(); clipboard.reset(); }
 
+  const history = useToolHistory('whitespace-remover', {
+    restore(entry) {
+      restoreOptions(entry, setOption, ['auto'] as const);
+      if (entry.options?.auto) conversion.setAuto(entry.options.auto === '1');
+      sample.set(entry.input ?? '');
+      clearResult();
+    },
+  });
+  const draft = (text = output) => ({ action: 'strip', input, output: text, options: { auto: conversion.auto ? '1' : '0' } });
+  useIdleHistory(history, () => conversion.auto && output && !sample.isSample ? draft() : undefined, [output]);
+
   function run(event: React.FormEvent) {
     event.preventDefault();
     if (conversion.auto) return;
     clipboard.reset();
-    if (conversion.run() !== undefined) recordActivity('strip');
+    const converted = conversion.run();
+    if (converted) history.commit(draft(converted));
   }
 
   return <Paper component="form" className="panel" onSubmit={run} autoComplete="off">
@@ -45,7 +57,7 @@ export default function WhitespaceRemover({ recordActivity }: ToolViewProps) {
     </div>
     {conversion.emptyPrompt && <p className="hint" role="status">{t('common.emptyInput')}</p>}
     <ToolActions auto={conversion.auto} primary={{ label: t('whitespaceRemover.stripAction') }}
-      copyValue={output} clipboard={clipboard}
+      copyValue={output} clipboard={clipboard} onCopy={() => { if (!sample.isSample) history.commit(draft()); }}
       onClear={() => { sample.clear(); clearResult(); }} clearDisabled={!input} />
   </Paper>;
 }

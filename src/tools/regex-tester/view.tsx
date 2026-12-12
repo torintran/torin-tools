@@ -1,6 +1,6 @@
 import { Button, Checkbox, Paper, Table, Textarea, TextInput } from '@mantine/core';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import type { ToolViewProps } from '../../app/tool.ts';
+import { useEffect, useMemo, useState } from 'react';
+import { restoreOptions, useIdleHistory, useToolHistory } from '../../app/history/react.ts';
 import { useToolOptions } from '../../app/url-options.ts';
 import { useT } from '../../i18n/context.tsx';
 import type { MessageKey } from '../../i18n/messages/en.ts';
@@ -37,7 +37,7 @@ const sample = {
 
 type Outcome = { result: RegexResult; error?: undefined } | { result?: undefined; error: { kind: 'syntax'; detail: string } | { kind: 'timeout' | 'failed' } };
 
-export default function RegexTester({ recordActivity }: ToolViewProps) {
+export default function RegexTester() {
   const t = useT();
   const [options, setOption] = useToolOptions({ mode: ['match', 'replace'], flags: (value: string) => flagPattern.test(value) },
     { mode: 'match', flags: 'g' });
@@ -51,9 +51,6 @@ export default function RegexTester({ recordActivity }: ToolViewProps) {
   const [running, setRunning] = useState(false);
   const clipboard = useClipboard();
   const runner = useMemo(() => createWorkerRunner<RegexJob, RegexResult>(() => new RegexWorker(), timeoutMs), []);
-  const recorded = useRef(false);
-  const recordRef = useRef(recordActivity);
-  recordRef.current = recordActivity;
   const available = useMemo(supportedFlags, []);
   const flags = allFlags.filter((flag) => options.flags.includes(flag) && available.includes(flag)).join('');
   const isReplace = options.mode === 'replace';
@@ -75,7 +72,6 @@ export default function RegexTester({ recordActivity }: ToolViewProps) {
       runner.run(job).then((result) => {
         setOutcome({ result });
         setRunning(false);
-        if (!recorded.current) { recorded.current = true; recordRef.current(options.mode); }
       }, (error: unknown) => {
         if (error instanceof WorkerSupersededError) return;
         setOutcome({ error: { kind: error instanceof WorkerTimeoutError ? 'timeout' : 'failed' } });
@@ -89,6 +85,25 @@ export default function RegexTester({ recordActivity }: ToolViewProps) {
   const patternField = useFieldError(Boolean(syntaxError));
   const output = isReplace ? result?.replaced ?? '' : '';
   const parts = result ? segments(text, result.matches) : [];
+
+  const history = useToolHistory('regex-tester', {
+    restore(entry) {
+      restoreOptions(entry, setOption, ['mode', 'flags'] as const);
+      patternInput.set(entry.extra?.pattern ?? '');
+      replacementInput.set(entry.extra?.replacement ?? '');
+      textInput.set(entry.input ?? '');
+      clipboard.reset();
+    },
+  });
+  const allSample = patternInput.isSample && textInput.isSample && (!isReplace || replacementInput.isSample);
+  /** Replace keeps the new text; Match keeps the matched values, one per line. */
+  const historyOutput = !result ? '' : isReplace ? output : result.matches.map((match) => match.value).join('\n');
+  const draft = () => ({
+    action: options.mode, input: text, output: historyOutput,
+    extra: { pattern, ...(isReplace ? { replacement } : {}) },
+    options: { mode: options.mode, flags },
+  });
+  useIdleHistory(history, () => pattern && result && !allSample ? draft() : undefined, [result]);
 
   function toggleFlag(flag: string, checked: boolean) {
     const next = checked ? flags + flag : flags.replace(flag, '');
@@ -136,7 +151,7 @@ export default function RegexTester({ recordActivity }: ToolViewProps) {
       ? <>
         <Textarea label={t('common.output')} readOnly value={output} spellCheck={false} {...outputRows(output, 3, 14)}
           classNames={{ input: 'mono-input' }} />
-        <ToolActions copyValue={output} clipboard={clipboard} />
+        <ToolActions copyValue={output} clipboard={clipboard} onCopy={() => { if (!allSample) history.commit(draft()); }} />
       </>
       : result && result.matches.length > 0 && <>
         <section className="regex-preview-block" aria-labelledby="regex-preview-title">

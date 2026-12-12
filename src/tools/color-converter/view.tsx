@@ -1,8 +1,8 @@
 import '@mantine/core/styles/ColorPicker.css';
 import '@mantine/core/styles/ColorSwatch.css';
 import { Button, ColorPicker, Paper, TextInput } from '@mantine/core';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import type { ToolViewProps } from '../../app/tool.ts';
+import { useEffect, useMemo, useState } from 'react';
+import { useIdleHistory, useToolHistory } from '../../app/history/react.ts';
 import { useT } from '../../i18n/context.tsx';
 import type { MessageKey } from '../../i18n/messages/en.ts';
 import { randomBytes } from '../../shared/secure-random.ts';
@@ -22,28 +22,32 @@ function randomHex() {
 
 const formats = ['hex', 'rgb', 'hsl', 'hwb', 'oklch', 'cmyk'] as const;
 
-export default function ColorConverter({ recordActivity }: ToolViewProps) {
+export default function ColorConverter() {
   const t = useT();
-  const [input, setInput] = useState('#1E6F5C');
+  const [input, setInputValue] = useState('#1E6F5C');
+  /** The starting color is an example and is not kept until the user changes it. */
+  const [edited, setEdited] = useState(false);
+  const setInput = (value: string) => { setInputValue(value); setEdited(true); };
   const [last, setLast] = useState<ParsedColor>(() => parseColor('#1E6F5C'));
   const clipboard = useClipboard();
-  const recorded = useRef(false);
-  const recordRef = useRef(recordActivity);
-  recordRef.current = recordActivity;
 
   const parsed = useMemo(() => {
     try { return { color: parseColor(input) }; } catch (error) { if (error instanceof ColorInputError) return { error }; throw error; }
   }, [input]);
   const current = parsed.color ?? last;
   useEffect(() => { if (parsed.color) setLast(parsed.color); }, [parsed.color]);
-  useEffect(() => {
-    if (parsed.color && input !== '#1E6F5C' && !recorded.current) { recorded.current = true; recordRef.current('convert'); }
-  }, [parsed.color, input]);
 
   const field = useFieldError(Boolean(parsed.error && parsed.error.code !== 'empty'));
   const output = formatColor(current.color);
   const rows = formats.map((format) => ({ id: format, label: t(('color.format.' + format) as MessageKey), value: parsed.color ? output[format] : '' }));
   const css = parsed.color ? formats.filter((format) => format !== 'cmyk').map((format) => 'color: ' + output[format] + ';').join('\n') : '';
+  const history = useToolHistory('color-converter', {
+    restore(entry) { setInput(entry.input ?? ''); clipboard.reset(); },
+  });
+  const historyOutput = rows.filter((row) => row.value).map((row) => row.label + ': ' + row.value).join('\n');
+  const draft = () => ({ action: 'convert', input: input.trim(), output: historyOutput });
+  const keep = () => { if (edited && historyOutput) history.commit(draft()); };
+  useIdleHistory(history, () => edited && historyOutput ? draft() : undefined, [historyOutput]);
   const contrasts = [
     { id: 'white', background: '#FFFFFF', ratio: contrastRatio(current.color, white) },
     { id: 'black', background: '#000000', ratio: contrastRatio(current.color, black) },
@@ -66,7 +70,7 @@ export default function ColorConverter({ recordActivity }: ToolViewProps) {
       <div className="color-preview" style={{ background: output.hex }} role="img" aria-label={t('color.preview', { color: output.hex })} />
     </div>
     {parsed.color?.clipped && <ToolWarning>{t('color.clipped')}</ToolWarning>}
-    <ValueRows rows={rows} label={t('color.results')} clipboard={clipboard} />
+    <ValueRows rows={rows} label={t('color.results')} clipboard={clipboard} onCopy={keep} />
     <section aria-labelledby="color-contrast-title">
       <h2 id="color-contrast-title" className="section-label">{t('color.contrast')}</h2>
       <ul className="color-contrast">
@@ -84,7 +88,7 @@ export default function ColorConverter({ recordActivity }: ToolViewProps) {
       </ul>
       {current.color.alpha < 1 && <p className="hint">{t('color.alphaContrast')}</p>}
     </section>
-    <ToolActions copyValue={css} copyLabel={t('color.copyCss')} clipboard={clipboard}
+    <ToolActions copyValue={css} copyLabel={t('color.copyCss')} clipboard={clipboard} onCopy={keep}
       onClear={() => { setInput(''); clipboard.reset(); }} clearDisabled={!input}>
       <Button type="button" onClick={() => { setInput(randomHex()); clipboard.reset(); }}>{t('color.random')}</Button>
     </ToolActions>

@@ -1,7 +1,7 @@
 import { Button, Paper, Select, TextInput } from '@mantine/core';
 import { Copy } from 'lucide-react';
-import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
-import type { ToolViewProps } from '../../app/tool.ts';
+import { useDeferredValue, useMemo, useState } from 'react';
+import { restoreOptions, useIdleHistory, useToolHistory } from '../../app/history/react.ts';
 import { useToolOptions } from '../../app/url-options.ts';
 import { useT } from '../../i18n/context.tsx';
 import type { MessageKey } from '../../i18n/messages/en.ts';
@@ -34,14 +34,16 @@ const outputLabel: Record<DateOutputId, MessageKey> = {
 
 const formatLabel = (format: DateInputFormat) => ('dateTime.format.' + format) as MessageKey;
 
-export default function DateTimeConverter({ recordActivity }: ToolViewProps) {
+export default function DateTimeConverter() {
   const t = useT();
   const clipboard = useClipboard();
-  const [input, setInput] = useState(() => new Date().toISOString());
+  const [input, setInputValue] = useState(() => new Date().toISOString());
+  /** The time shown on arrival is not kept until the user changes it. */
+  const [edited, setEdited] = useState(false);
+  const setInput = (value: string) => { setInputValue(value); setEdited(true); };
   const [options, setOption] = useToolOptions({ format: inputFormats }, { format: 'auto' });
   const format = options.format as DateInputFormat;
   const deferredInput = useDeferredValue(input);
-  const lastRecorded = useRef('');
 
   const conversion = useMemo(() => {
     if (!deferredInput.trim()) return { parts: undefined as DateTimeParts | undefined, error: '', suggestion: undefined };
@@ -59,12 +61,16 @@ export default function DateTimeConverter({ recordActivity }: ToolViewProps) {
   }, [deferredInput, format, t]);
   const field = useFieldError(Boolean(conversion.error));
 
-  useEffect(() => {
-    const stamp = conversion.parts?.outputs.find((row) => row.id === 'unix-ms')?.value;
-    if (!stamp || stamp === lastRecorded.current) return;
-    lastRecorded.current = stamp;
-    recordActivity('convert');
-  }, [conversion.parts, recordActivity]);
+  const history = useToolHistory('date-time-converter', {
+    restore(entry) {
+      restoreOptions(entry, setOption, ['format'] as const);
+      setInput(entry.input ?? '');
+      clipboard.reset();
+    },
+  });
+  const historyOutput = conversion.parts?.outputs.map(({ id, value }) => t(outputLabel[id]) + ': ' + value).join('\n') ?? '';
+  const draft = () => ({ action: 'convert', input: deferredInput, output: historyOutput, options: { format } });
+  useIdleHistory(history, () => edited && historyOutput ? draft() : undefined, [historyOutput]);
 
   function useNow() {
     setInput(new Date().toISOString());
@@ -108,7 +114,7 @@ export default function DateTimeConverter({ recordActivity }: ToolViewProps) {
           <TextInput readOnly value={value} aria-label={t(outputLabel[id])} spellCheck={false} />
           <Button type="button" variant="subtle" className="chrome-icon copy-icon"
             aria-label={t('common.copyValue', { label: t(outputLabel[id]) })}
-            onClick={() => void clipboard.copy(value)}>
+            onClick={() => { void clipboard.copy(value); if (edited) history.commit(draft()); }}>
             <Copy size={16} aria-hidden="true" />
           </Button>
         </div>

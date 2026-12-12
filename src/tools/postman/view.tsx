@@ -2,7 +2,7 @@ import { Alert, Button, Loader, Paper, Progress as ProgressBar, Select, TextInpu
 import { TriangleAlert } from 'lucide-react';
 import { invoke, isTauri } from '@tauri-apps/api/core';
 import { useEffect, useRef, useState } from 'react';
-import type { ToolViewProps } from '../../app/tool.ts';
+import { useToolHistory } from '../../app/history/react.ts';
 import { useT } from '../../i18n/context.tsx';
 import type { Progress } from './backup.ts';
 import { GATEWAY_PREFIX, parseWorkspace, validApiKey } from './routes.ts';
@@ -12,7 +12,7 @@ type WorkerUpdate = { kind: 'progress'; progress: Progress } |
   { kind: 'complete'; buffer: ArrayBuffer } | { kind: 'failed'; error: string } |
   { kind: 'request'; id: number; route: string };
 
-export default function Postman({ recordActivity }: ToolViewProps) {
+export default function Postman() {
   const t = useT();
   const desktop = isTauri();
   const [workspace, setWorkspace] = useState('');
@@ -26,6 +26,22 @@ export default function Postman({ recordActivity }: ToolViewProps) {
   const [status, setStatus] = useState('');
   const [archive, setArchive] = useState<{ buffer: ArrayBuffer; url: string; name: string }>();
   const active = useRef<{ worker: Worker; job: string } | null>(null);
+  const progressRef = useRef<Progress[]>([]);
+  progressRef.current = progress;
+
+  /** Keeps the workspace, the API key and a summary of each backup; never the ZIP itself. */
+  const history = useToolHistory('postman', {
+    restore(entry) {
+      if (active.current) return;
+      setWorkspace(entry.input ?? '');
+      setApiKey(entry.extra?.apiKey ?? '');
+      if (entry.options?.mode === 'direct' || (entry.options?.mode === 'gateway' && gateway)) setMode(entry.options.mode);
+      setArchive(undefined);
+      setProgress([]);
+      setError('');
+      setStatus('');
+    },
+  });
 
   useEffect(() => {
     if (desktop) return;
@@ -107,7 +123,12 @@ export default function Postman({ recordActivity }: ToolViewProps) {
         const name = 'torin-postman-' + id + '-' + new Date().toISOString().slice(0, 10) + '.zip';
         const url = desktop ? '' : URL.createObjectURL(new Blob([data.buffer], { type: 'application/zip' }));
         setArchive({ buffer: data.buffer, name, url });
-        recordActivity('backup');
+        const summary = progressRef.current.map((item) => item.group + ': ' + item.done + '/' + item.total
+          + (item.failed ? ' (' + t('postman.failedOverall', { count: item.failed }) + ')' : ''));
+        history.commit({
+          action: 'backup', input: workspace.trim(), output: [name, ...summary].join('\n'),
+          extra: { apiKey: key }, ...(desktop ? {} : { options: { mode } }),
+        });
         setStatus('');
       } else if (data.kind === 'failed') {
         finish();

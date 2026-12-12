@@ -1,6 +1,7 @@
 import { Button, Paper, Select, TextInput } from '@mantine/core';
 import { Copy } from 'lucide-react';
 import { useState } from 'react';
+import { restoreOptions, useIdleHistory, useToolHistory } from '../../app/history/react.ts';
 import { useToolOptions } from '../../app/url-options.ts';
 import { useT } from '../../i18n/context.tsx';
 import { ToolActions } from '../../shared/tool-actions.tsx';
@@ -13,12 +14,26 @@ const labels = { C: '°C', F: '°F', K: 'K' };
 export default function TemperatureConverter() {
   const t = useT();
   const clipboard = useClipboard();
-  const [input, setInput] = useState('0');
+  const [input, setInputValue] = useState('0');
+  /** The starting 0 is not kept until the user changes it. */
+  const [edited, setEdited] = useState(false);
+  const setInput = (value: string) => { setInputValue(value); setEdited(true); };
   const [options, setOption] = useToolOptions({ unit: units }, { unit: 'C' });
   const unit = options.unit as TemperatureUnit;
   const result = convertTemperature(input, unit);
   const invalid = !result && Boolean(input.trim());
   const field = useFieldError(invalid);
+  const format = (value: TemperatureUnit) => result ? String(Number(result[value].toPrecision(12))) : '';
+  const history = useToolHistory('temperature-converter', {
+    restore(entry) {
+      restoreOptions(entry, setOption, ['unit'] as const);
+      setInput(entry.input ?? '');
+      clipboard.reset();
+    },
+  });
+  const historyOutput = result ? units.map((value) => format(value) + ' ' + labels[value]).join('\n') : '';
+  const draft = () => ({ action: 'convert', input: input.trim(), output: historyOutput, options: { unit } });
+  useIdleHistory(history, () => edited && historyOutput ? draft() : undefined, [historyOutput]);
 
   return <Paper className="panel">
     <div className="tool-options">
@@ -32,14 +47,14 @@ export default function TemperatureConverter() {
     {invalid && <ToolError id={field.errorId} live message={t('temperature.invalid')} hint={t('temperature.hint')} />}
     <ul className="date-time-results" aria-label={t('temperature.results')}>
       {units.map((value) => {
-        const text = result ? String(Number(result[value].toPrecision(12))) : '';
+        const text = format(value);
         return <li key={value}>
           <span className="date-time-label">{labels[value]}</span>
           <div className="date-time-value">
             <TextInput readOnly value={text} aria-label={labels[value]} />
             <Button type="button" variant="subtle" className="chrome-icon copy-icon" disabled={!text}
               aria-label={t('common.copyValue', { label: labels[value] })}
-              onClick={() => void clipboard.copy(text)}>
+              onClick={() => { void clipboard.copy(text); if (edited) history.commit(draft()); }}>
               <Copy size={16} aria-hidden="true" />
             </Button>
           </div>

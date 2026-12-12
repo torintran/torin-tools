@@ -9,6 +9,6 @@ export default {
   keywords: ['mac', 'oui', 'vendor', 'ieee', 'eui-48', 'tra cứu', 'nhà sản xuất', 'manufacturer'],
   icon: Network,
   dataFlow: 'local',
-  actions: {},
+  actions: { lookup: 'macLookup.action' },
   load: () => import('./view.tsx'),
 } satisfies ToolDefinition;

@@ -1,6 +1,5 @@
 import { Button, Paper, Select, Textarea, TextInput } from '@mantine/core';
 import { useEffect, useRef, useState } from 'react';
-import type { ToolViewProps } from '../../app/tool.ts';
 import { useToolHistory } from '../../app/history/react.ts';
 import { useToolOptions } from '../../app/url-options.ts';
 import { useT } from '../../i18n/context.tsx';
@@ -20,7 +19,7 @@ import {
 
 const versions: UuidVersion[] = ['nil', 'max', 'v1', 'v3', 'v4', 'v5', 'v6', 'v7'];
 
-export default function UuidGenerator({ recordActivity }: ToolViewProps) {
+export default function UuidGenerator() {
   const t = useT();
   const clipboard = useClipboard();
   const [options, setOption] = useToolOptions({
@@ -82,7 +81,6 @@ export default function UuidGenerator({ recordActivity }: ToolViewProps) {
       const text = values.join('\n');
       setOutput(text);
       if (record) {
-        recordActivity('generate');
         save(nextVersion, text);
       }
     } catch (failure) {

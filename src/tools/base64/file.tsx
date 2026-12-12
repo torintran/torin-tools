@@ -2,7 +2,6 @@ import { Button, Paper } from '@mantine/core';
 import { ToolActions } from '../../shared/tool-actions.tsx';
 import { ToolError } from '../../shared/tool-feedback.tsx';
 import { useEffect, useRef, useState } from 'react';
-import type { ToolViewProps } from '../../app/tool.ts';
 import { useT } from '../../i18n/context.tsx';
 import { TextResultPreview } from '../../shared/text-result-preview.tsx';
 import { FileDropInput } from '../../shared/file-drop-input.tsx';
@@ -11,7 +10,8 @@ import { MAX_BASE64_FILE_BYTES, type FileOptions } from './convert.ts';
 import type { FileWorkerResult } from './file-worker.ts';
 import FileWorker from './file-worker.ts?worker';
 
-export function Base64File({ recordActivity }: ToolViewProps) {
+/** File bytes are never kept in history: only text input and results are. */
+export function Base64File() {
   const t = useT();
   const [options, setOptions] = useState<FileOptions>(defaultBase64Options);
   const [file, setFile] = useState<File>();
@@ -65,7 +65,6 @@ export function Base64File({ recordActivity }: ToolViewProps) {
       const name = options.mode === 'encode' ? file.name + '.base64'
         : file.name.replace(/\.(?:base64|b64|txt)$/i, '') + '.bin';
       setDownload({ url: URL.createObjectURL(data.result), name, preview: data.preview });
-      recordActivity(options.mode === 'encode' ? 'encode-file' : 'decode-file');
     };
     current.onerror = () => {
       if (worker.current !== current) return;

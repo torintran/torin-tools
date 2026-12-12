@@ -15,11 +15,13 @@ export type ValueRow = {
 };
 
 /** Read-only label → value rows, each with its own copy button. */
-export function ValueRows({ rows, label, clipboard, className }: {
+export function ValueRows({ rows, label, clipboard, className, onCopy }: {
   rows: readonly ValueRow[];
   label: string;
   clipboard: ReturnType<typeof useClipboard>;
   className?: string;
+  /** Called after a row is copied, for example to keep the result in history. */
+  onCopy?: (row: ValueRow) => void;
 }) {
   const t = useT();
   return <ul className={'date-time-results value-rows' + (className ? ' ' + className : '')} aria-label={label}>
@@ -29,7 +31,7 @@ export function ValueRows({ rows, label, clipboard, className }: {
         <TextInput readOnly value={row.value} aria-label={row.label} classNames={{ input: 'mono-input' }} />
         <Button type="button" variant="subtle" className="chrome-icon copy-icon" disabled={!row.value}
           aria-label={t('common.copyValue', { label: row.label })}
-          onClick={() => void clipboard.copy(row.value)}>
+          onClick={() => { void clipboard.copy(row.value); onCopy?.(row); }}>
           <Copy size={16} aria-hidden="true" />
         </Button>
       </div>

@@ -1,6 +1,6 @@
 import { Button, Checkbox, Paper, Select, Textarea, TextInput } from '@mantine/core';
-import { useEffect, useState } from 'react';
-import type { ToolViewProps } from '../../app/tool.ts';
+import { useEffect, useRef, useState } from 'react';
+import { useToolHistory } from '../../app/history/react.ts';
 import { useToolOptions } from '../../app/url-options.ts';
 import { useT } from '../../i18n/context.tsx';
 import type { MessageKey } from '../../i18n/messages/en.ts';
@@ -19,13 +19,21 @@ const formats = ['hex', 'base64url', 'alphanumeric'] as const;
 const minSize = 8;
 const maxSize = 256;
 
-export default function PasswordGenerator({ recordActivity }: ToolViewProps) {
+const schema = {
+  mode: ['password', 'token'], length: inRange(minLength, maxLength), count: inRange(1, maxCount),
+  lower: flag, upper: flag, digits: flag, symbols: flag, ambiguous: flag, each: flag,
+  format: formats, size: inRange(minSize, maxSize),
+} as const;
+type OptionKey = keyof typeof schema;
+const optionKeys = Object.keys(schema) as OptionKey[];
+const accepted = (key: OptionKey, value: string | undefined) => {
+  const rule: readonly string[] | ((value: string) => boolean) = schema[key];
+  return value !== undefined && (typeof rule === 'function' ? rule(value) : rule.includes(value));
+};
+
+export default function PasswordGenerator() {
   const t = useT();
-  const [options, setOption] = useToolOptions({
-    mode: ['password', 'token'], length: inRange(minLength, maxLength), count: inRange(1, maxCount),
-    lower: flag, upper: flag, digits: flag, symbols: flag, ambiguous: flag, each: flag,
-    format: formats, size: inRange(minSize, maxSize),
-  }, {
+  const [options, setOption] = useToolOptions(schema, {
     mode: 'password', length: '20', count: '1', lower: '1', upper: '1', digits: '1', symbols: '1', ambiguous: '0', each: '1',
     format: 'hex', size: '32',
   });
@@ -54,6 +62,22 @@ export default function PasswordGenerator({ recordActivity }: ToolViewProps) {
   const countField = useFieldError(!countValid);
   const sizeField = useFieldError(!sizeValid);
 
+  /** Current settings, with the typed length, count and size. */
+  const settings = (): Record<OptionKey, string> => ({ ...options, length, count, size });
+  const settingsKey = (values: Record<OptionKey, string>, chars: string) => JSON.stringify([optionKeys.map((key) => values[key]), chars]);
+  /** The settings the shown output belongs to; new settings generate new values. */
+  const shownFor = useRef<string | undefined>(undefined);
+
+  /** Keeps what the user generated or copied; values made on arrival or by a settings change are kept once copied. */
+  function save(text: string) {
+    if (!text) return;
+    history.commit({
+      action: options.mode, output: text,
+      options: settings(),
+      ...(isPassword && options.symbols === '1' ? { extra: { symbols } } : {}),
+    });
+  }
+
   function generate(record = false) {
     clipboard.reset();
     if (!countValid || (isPassword ? !lengthValid : !sizeValid)) { setOutput(''); setError(undefined); return; }
@@ -61,9 +85,10 @@ export default function PasswordGenerator({ recordActivity }: ToolViewProps) {
       const list = Array.from({ length: Number(count) }, () => isPassword
         ? generatePassword(passwordOptions)
         : generateToken(format, Number(size)));
-      setOutput(list.join('\n'));
+      const text = list.join('\n');
+      setOutput(text);
       setError(undefined);
-      if (record) recordActivity(options.mode);
+      if (record) save(text);
     } catch (failure) {
       setOutput('');
       setError(failure instanceof PasswordError ? `password.error.${failure.code}` as MessageKey : 'password.failed');
@@ -71,8 +96,33 @@ export default function PasswordGenerator({ recordActivity }: ToolViewProps) {
   }
 
   // New settings give new values right away, like most generators; nothing is kept after leaving the page.
-  useEffect(() => { generate(); }, [options.mode, length, count, size, symbols, options.lower, options.upper, // eslint-disable-line react-hooks/exhaustive-deps
-    options.digits, options.symbols, options.ambiguous, options.each, options.format]);
+  const currentKey = settingsKey(settings(), symbols);
+  useEffect(() => {
+    if (shownFor.current === currentKey) return;
+    shownFor.current = currentKey;
+    generate();
+  }, [currentKey]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // After the effect above, so a restore on arrival replaces the values generated on arrival.
+  const history = useToolHistory('password-generator', {
+    restore(entry) {
+      const restored = settings();
+      for (const key of optionKeys) {
+        const value = entry.options?.[key];
+        if (accepted(key, value)) { restored[key] = value!; setOption(key, value!); }
+      }
+      setLength(restored.length);
+      setCount(restored.count);
+      setSize(restored.size);
+      const chars = entry.extra?.symbols ?? symbols;
+      setSymbols(chars);
+      // The restored settings show the saved values instead of generating new ones.
+      shownFor.current = settingsKey(restored, chars);
+      setOutput(entry.output ?? '');
+      setError(undefined);
+      clipboard.reset();
+    },
+  });
 
   const level = strength(bits);
 
@@ -132,6 +182,6 @@ export default function PasswordGenerator({ recordActivity }: ToolViewProps) {
     <Textarea label={t('common.output')} readOnly value={output} spellCheck={false} autosize minRows={2} maxRows={12}
       classNames={{ input: 'mono-input' }} />
     <ToolActions primary={{ label: isPassword ? t('password.action.password') : t('password.action.token') }}
-      copyValue={output} clipboard={clipboard} />
+      copyValue={output} clipboard={clipboard} onCopy={() => save(output)} />
   </Paper>;
 }

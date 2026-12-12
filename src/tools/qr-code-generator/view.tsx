@@ -1,7 +1,7 @@
 import { Button, Paper, Select, Textarea, TextInput } from '@mantine/core';
 import { Download } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { ToolViewProps } from '../../app/tool.ts';
+import { restoreOptions, useIdleHistory, useToolHistory } from '../../app/history/react.ts';
 import { useToolOptions } from '../../app/url-options.ts';
 import { useT } from '../../i18n/context.tsx';
 import type { MessageKey } from '../../i18n/messages/en.ts';
@@ -27,7 +27,7 @@ function solidHex(value: string) {
   }
 }
 
-export default function QrCodeGenerator({ recordActivity }: ToolViewProps) {
+export default function QrCodeGenerator() {
   const t = useT();
   const [options, setOption] = useToolOptions({ ecc: eccLevels, size: sizeValid, margin: marginValid }, { ecc: 'M', size: '512', margin: '4' });
   const sample = useSampleInput('qr-code-generator', sampleUrl);
@@ -38,7 +38,6 @@ export default function QrCodeGenerator({ recordActivity }: ToolViewProps) {
   const [backgroundText, setBackground] = useState('#FFFFFF');
   const [status, setStatus] = useState('');
   const canvas = useRef<HTMLCanvasElement>(null);
-  const recorded = useRef(false);
   const ecc = options.ecc as Ecc;
   const foreground = solidHex(foregroundText);
   const background = solidHex(backgroundText);
@@ -58,9 +57,26 @@ export default function QrCodeGenerator({ recordActivity }: ToolViewProps) {
   useEffect(() => {
     if (qr && render && canvas.current) drawQr(canvas.current, qr, render);
   });
-  useEffect(() => {
-    if (qr && !recorded.current) { recorded.current = true; recordActivity('generate'); }
-  }, [qr, recordActivity]);
+
+  const history = useToolHistory('qr-code-generator', {
+    restore(entry) {
+      restoreOptions(entry, setOption, ['ecc', 'size', 'margin'] as const);
+      if (entry.options?.size && sizeValid(entry.options.size)) setSize(entry.options.size);
+      if (entry.options?.margin && marginValid(entry.options.margin)) setMargin(entry.options.margin);
+      if (entry.extra?.foreground) setForeground(entry.extra.foreground);
+      if (entry.extra?.background) setBackground(entry.extra.background);
+      sample.set(entry.input ?? '');
+      setStatus('');
+    },
+  });
+  /** The content, colors and the QR code as SVG, so it can be copied again from history. */
+  const svg = qr && render ? qrSvg(qr, render) : '';
+  const draft = () => ({
+    action: 'generate', input: text, output: svg,
+    extra: { foreground: foregroundText, background: backgroundText }, options: { ecc, size, margin },
+  });
+  const keep = () => { if (svg && !sample.isSample) history.commit(draft()); };
+  useIdleHistory(history, () => svg && !sample.isSample ? draft() : undefined, [svg]);
 
   function download(blob: Blob, name: string) {
     const url = URL.createObjectURL(blob);
@@ -124,10 +140,10 @@ export default function QrCodeGenerator({ recordActivity }: ToolViewProps) {
     </figure>}
     <ToolActions clipboard={undefined} onClear={() => { sample.clear(); setStatus(''); }} clearDisabled={!text}>
       <Button type="button" variant="filled" disabled={!render} leftSection={<Download size={16} aria-hidden="true" />}
-        onClick={() => void pngBlob().then((blob) => { if (blob) download(blob, 'qr-code.png'); })}>{t('qr.downloadPng')}</Button>
+        onClick={() => { keep(); void pngBlob().then((blob) => { if (blob) download(blob, 'qr-code.png'); }); }}>{t('qr.downloadPng')}</Button>
       <Button type="button" variant="default" disabled={!render} leftSection={<Download size={16} aria-hidden="true" />}
-        onClick={() => { if (qr && render) download(new Blob([qrSvg(qr, render)], { type: 'image/svg+xml' }), 'qr-code.svg'); }}>{t('qr.downloadSvg')}</Button>
-      <Button type="button" variant="default" disabled={!render} onClick={() => void copyImage()}>{t('qr.copyImage')}</Button>
+        onClick={() => { if (svg) { keep(); download(new Blob([svg], { type: 'image/svg+xml' }), 'qr-code.svg'); } }}>{t('qr.downloadSvg')}</Button>
+      <Button type="button" variant="default" disabled={!render} onClick={() => { keep(); void copyImage(); }}>{t('qr.copyImage')}</Button>
       <span role="status" className="clipboard-status">{status}</span>
     </ToolActions>
   </Paper>;

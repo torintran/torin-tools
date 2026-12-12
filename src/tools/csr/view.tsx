@@ -2,12 +2,12 @@ import { Alert, Button, Paper, Select, TextInput } from '@mantine/core';
 import { ToolActions } from '../../shared/tool-actions.tsx';
 import { ToolError } from '../../shared/tool-feedback.tsx';
 import { useEffect, useState } from 'react';
-import type { ToolViewProps } from '../../app/tool.ts';
+import { useToolHistory } from '../../app/history/react.ts';
 import { useT } from '../../i18n/context.tsx';
 import { TextResultPreview } from '../../shared/text-result-preview.tsx';
 import { dnsName, generateCsr, rsaKeySizes, subjectFields, type RsaKeySize, type Subject } from './generate.ts';
 
-export default function CsrGenerator({ recordActivity }: ToolViewProps) {
+export default function CsrGenerator() {
   const t = useT();
   const [subject, setSubject] = useState<Subject>({});
   const [san, setSan] = useState('');
@@ -27,6 +27,23 @@ export default function CsrGenerator({ recordActivity }: ToolViewProps) {
     setFiles({ csr, key });
     return () => { URL.revokeObjectURL(csr); URL.revokeObjectURL(key); };
   }, [result]);
+
+  // The private key is kept with the CSR: history is opt-in and stays in this browser.
+  const history = useToolHistory('csr', {
+    restore(entry) {
+      const saved: Subject = {};
+      for (const field of subjectFields) {
+        const value = entry.extra?.[field];
+        if (value) saved[field] = value;
+      }
+      setSubject(saved);
+      setSan(entry.extra?.san ?? '');
+      setBits(rsaKeySizes.find((size) => String(size) === entry.options?.bits) ?? rsaKeySizes[0]);
+      setError('');
+      setBusy(false);
+      setResult(entry.output && entry.extra?.privateKey ? { csr: entry.output, privateKey: entry.extra.privateKey } : undefined);
+    },
+  });
 
   function clearResult() {
     setResult(undefined);
@@ -56,8 +73,13 @@ export default function CsrGenerator({ recordActivity }: ToolViewProps) {
     setBusy(true);
     try {
       const dnsNames = [...new Set([cn, ...names.filter((name): name is string => Boolean(name))])];
-      setResult(await generateCsr({ ...subject, CN: cn, C: country }, dnsNames, bits));
-      recordActivity('generate');
+      const generated = await generateCsr({ ...subject, CN: cn, C: country }, dnsNames, bits);
+      setResult(generated);
+      history.commit({
+        action: 'generate', output: generated.csr,
+        extra: { ...Object.fromEntries(subjectFields.flatMap((field) => subject[field] ? [[field, subject[field]!]] : [])), san, privateKey: generated.privateKey },
+        options: { bits: String(bits) },
+      });
     } catch {
       setError(t('csr.failed'));
     } finally {

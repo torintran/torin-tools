@@ -1,6 +1,6 @@
 import { Button, Paper, Select, Table, TextInput } from '@mantine/core';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import type { ToolViewProps } from '../../app/tool.ts';
+import { useMemo, useState } from 'react';
+import { restoreOptions, useIdleHistory, useToolHistory } from '../../app/history/react.ts';
 import { useToolOptions } from '../../app/url-options.ts';
 import { useLocale, useT } from '../../i18n/context.tsx';
 import type { MessageKey } from '../../i18n/messages/en.ts';
@@ -29,13 +29,16 @@ function parse(input: string): Parsed | undefined {
   }
 }
 
-export default function CronExpressionParser({ recordActivity }: ToolViewProps) {
+export default function CronExpressionParser() {
   const t = useT();
   const { locale } = useLocale();
   const [options, setOption] = useToolOptions({
     zone: (value: string) => value === 'local' || isTimeZone(value), count: ['5', '10'], days: ['or', 'and'],
   }, { zone: 'local', count: '5', days: 'or' });
-  const [input, setInput] = useState('*/15 9-17 * * 1-5');
+  const [input, setInputValue] = useState('*/15 9-17 * * 1-5');
+  /** The starting expression is an example and is not kept until the user changes it. */
+  const [edited, setEdited] = useState(false);
+  const setInput = (value: string) => { setInputValue(value); setEdited(true); };
   const [now] = useState(() => new Date());
   const zones = useMemo(zoneList, []);
   const localZone = useMemo(() => Intl.DateTimeFormat().resolvedOptions().timeZone, []);
@@ -43,18 +46,12 @@ export default function CronExpressionParser({ recordActivity }: ToolViewProps) 
   const parsed = useMemo(() => parse(input), [input]);
   const info = parsed?.info;
   const field = useFieldError(Boolean(parsed?.error));
-  const recorded = useRef(false);
-  const recordRef = useRef(recordActivity);
-  recordRef.current = recordActivity;
 
   const runs = useMemo(() => info ? nextRuns(info.expanded, Number(options.count), now, timezone, options.days === 'and') : [],
     [info, options.count, options.days, timezone, now]);
   const description = info ? describeCron(info.expanded, locale === 'vi' ? 'vi' : 'en') : undefined;
   const dst = info && observesDst(timezone, now.getFullYear()) && !/^\*/.test(info.fields.find(({ name }) => name === 'hour')!.value);
 
-  useEffect(() => {
-    if (info && !recorded.current) { recorded.current = true; recordRef.current('parse'); }
-  }, [info]);
 
   const dateFormat = useMemo(() => new Intl.DateTimeFormat(locale, {
     weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit',
@@ -68,6 +65,19 @@ export default function CronExpressionParser({ recordActivity }: ToolViewProps) 
     for (const [unit, size] of units) if (Math.abs(seconds) >= size) return relative.format(Math.round(seconds / size), unit);
     return relative.format(Math.round(seconds), 'second');
   }
+
+  const history = useToolHistory('cron-expression-parser', {
+    restore(entry) {
+      restoreOptions(entry, setOption, ['zone', 'count', 'days'] as const);
+      setInput(entry.input ?? '');
+    },
+  });
+  /** The description and the next run times in UTC, so the entry reads the same in any time zone. */
+  const historyOutput = info ? [description ?? '', ...runs.map((run) => run.toISOString())].filter(Boolean).join('\n') : '';
+  useIdleHistory(history, () => edited && historyOutput ? {
+    action: 'parse', input: input.trim(), output: historyOutput,
+    options: { zone: options.zone, count: options.count, days: options.days },
+  } : undefined, [historyOutput]);
 
   const zoneData = useMemo(() => [
     { value: 'local', label: t('cron.zone.local', { zone: localZone }) },

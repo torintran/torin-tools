@@ -2,17 +2,17 @@ import { Paper, Textarea } from '@mantine/core';
 import { ToolActions } from '../../shared/tool-actions.tsx';
 import { ToolError } from '../../shared/tool-feedback.tsx';
 import { useEffect, useRef, useState } from 'react';
-import type { ToolViewProps } from '../../app/tool.ts';
+import { useToolHistory } from '../../app/history/react.ts';
 import { useT } from '../../i18n/context.tsx';
 import { useClipboard } from '../../shared/use-clipboard.ts';
 import { JwtKeyFields, selectedKey, type KeyFieldsState } from './key-fields.tsx';
-import { signJwt } from './signature.ts';
+import { isJwtAlgorithm, signJwt } from './signature.ts';
 
 const initialHeader = '{\n  "typ": "JWT"\n}';
 const initialPayload = '{\n  "sub": "example-user"\n}';
 const initialKey: KeyFieldsState = { algorithm: 'HS256', key: '', secretFormat: 'text' };
 
-export function JwtEncoder({ recordActivity }: ToolViewProps) {
+export function JwtEncoder() {
   const t = useT();
   const [header, setHeader] = useState(initialHeader);
   const [payload, setPayload] = useState(initialPayload);
@@ -24,6 +24,26 @@ export function JwtEncoder({ recordActivity }: ToolViewProps) {
   const generation = useRef(0);
 
   useEffect(() => () => { generation.current++; }, []);
+
+  // The signing key is kept too: history is opt-in and stays in this browser.
+  const history = useToolHistory('jwt', {
+    accepts: (entry) => entry.action === 'sign',
+    restore(entry) {
+      generation.current++;
+      setBusy(false);
+      setHeader(entry.extra?.header ?? initialHeader);
+      setPayload(entry.extra?.payload ?? initialPayload);
+      const algorithm = entry.options?.algorithm;
+      setFields({
+        algorithm: isJwtAlgorithm(algorithm) ? algorithm : initialKey.algorithm,
+        key: entry.extra?.key ?? '',
+        secretFormat: entry.options?.secretFormat === 'base64url' ? 'base64url' : 'text',
+      });
+      setError('');
+      clipboard.reset();
+      setToken(entry.output ?? '');
+    },
+  });
 
   function clearResult() {
     setToken('');
@@ -41,7 +61,11 @@ export function JwtEncoder({ recordActivity }: ToolViewProps) {
       const signed = await signJwt(header, payload, fields.algorithm, selectedKey(fields));
       if (current === generation.current) {
         setToken(signed);
-        recordActivity('sign');
+        history.commit({
+          action: 'sign', output: signed,
+          extra: { header, payload, key: fields.key },
+          options: { algorithm: fields.algorithm, secretFormat: fields.secretFormat },
+        });
       }
     } catch (failure) {
       if (current === generation.current) setError(failure instanceof Error ? failure.message : t('jwt.signFailed'));

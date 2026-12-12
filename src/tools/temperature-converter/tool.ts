@@ -9,6 +9,6 @@ export default {
   keywords: ['temperature', 'celsius', 'fahrenheit', 'kelvin', 'nhiệt độ', 'chuyển đổi', 'độ c', 'độ f'],
   icon: Thermometer,
   dataFlow: 'local',
-  actions: {},
+  actions: { convert: 'temperature.action' },
   load: () => import('./view.tsx'),
 } satisfies ToolDefinition;

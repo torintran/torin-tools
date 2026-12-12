@@ -1,6 +1,7 @@
 import { Paper, Textarea } from '@mantine/core';
 import { diffLines, type Change } from 'diff';
 import { useState } from 'react';
+import { useToolHistory } from '../../app/history/react.ts';
 import { useT } from '../../i18n/context.tsx';
 import { ToolActions } from '../../shared/tool-actions.tsx';
 import { ToolError } from '../../shared/tool-feedback.tsx';
@@ -33,6 +34,16 @@ export default function TextDiff() {
 
   function reset() { setResult(undefined); setFailed(false); setEmptyPrompt(false); }
 
+  const history = useToolHistory('text-diff', {
+    restore(entry) {
+      beforeInput.set(entry.input ?? '');
+      afterInput.set(entry.extra?.after ?? '');
+      reset();
+      const changes = diff(entry.input ?? '', entry.extra?.after ?? '');
+      if (changes) setResult(changes);
+    },
+  });
+
   function compare(event: React.FormEvent) {
     event.preventDefault();
     reset();
@@ -45,8 +56,12 @@ export default function TextDiff() {
       return;
     }
     const changes = diff(before, after);
-    if (changes) setResult(changes);
-    else setFailed(true);
+    if (!changes) { setFailed(true); return; }
+    setResult(changes);
+    // The changes as a unified-style listing: "+" added, "-" removed, " " unchanged.
+    const listing = changes.flatMap((change) => change.value.replace(/\r?\n$/, '').split(/\r?\n/)
+      .map((line) => (change.added ? '+ ' : change.removed ? '- ' : '  ') + line)).join('\n');
+    if (!beforeInput.isSample || !afterInput.isSample) history.commit({ action: 'compare', input: before, output: listing, extra: { after } });
   }
 
   return <Paper component="form" className="panel" onSubmit={compare} autoComplete="off">

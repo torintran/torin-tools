@@ -1,7 +1,7 @@
 import { Alert, Badge, Button, Paper, Textarea } from '@mantine/core';
 import { Link2, Link2Off, ShieldAlert, ShieldCheck } from 'lucide-react';
-import { useDeferredValue, useEffect, useRef, useState, type ReactNode } from 'react';
-import type { ToolViewProps } from '../../app/tool.ts';
+import { useDeferredValue, useEffect, useState, type ReactNode } from 'react';
+import { useIdleHistory, useToolHistory } from '../../app/history/react.ts';
 import { useLocale, useT } from '../../i18n/context.tsx';
 import type { MessageKey } from '../../i18n/messages/en.ts';
 import { FileDropInput } from '../../shared/file-drop-input.tsx';
@@ -112,7 +112,7 @@ function Certificate({ cert, index, total }: { cert: CertInfo; index: number; to
   </Paper>;
 }
 
-export default function CertificateDecoder({ recordActivity }: ToolViewProps) {
+export default function CertificateDecoder() {
   const t = useT();
   const [text, setText] = useState('');
   const [file, setFile] = useState<File>();
@@ -121,7 +121,8 @@ export default function CertificateDecoder({ recordActivity }: ToolViewProps) {
   const [notice, setNotice] = useState('');
   const clipboard = useClipboard();
   const deferred = useDeferredValue(source);
-  const recorded = useRef(false);
+  /** The example certificate is not kept in history. */
+  const [isExample, setIsExample] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -129,7 +130,6 @@ export default function CertificateDecoder({ recordActivity }: ToolViewProps) {
     inspectCertificates(deferred.value).then((certs) => {
       if (cancelled) return;
       setResult({ source: deferred, certs });
-      if (!recorded.current) { recorded.current = true; recordActivity('decode'); }
     }, (failure) => {
       if (cancelled) return;
       const code = failure instanceof CertInputError ? failure.code : 'invalid';
@@ -151,6 +151,7 @@ export default function CertificateDecoder({ recordActivity }: ToolViewProps) {
       const bytes = new Uint8Array(await next.arrayBuffer());
       setFile(next);
       setText('');
+      setIsExample(false);
       setSource({ kind: 'file', value: bytes });
     } catch {
       setNotice(t('cert.fileUnreadable'));
@@ -160,6 +161,7 @@ export default function CertificateDecoder({ recordActivity }: ToolViewProps) {
   async function loadExample() {
     const { sampleCertificate } = await import('./sample.ts');
     setText(sampleCertificate);
+    setIsExample(true);
     setFile(undefined);
     setNotice('');
     clipboard.reset();
@@ -167,6 +169,7 @@ export default function CertificateDecoder({ recordActivity }: ToolViewProps) {
   }
 
   function clear() {
+    setIsExample(false);
     setText('');
     setFile(undefined);
     setNotice('');
@@ -193,6 +196,24 @@ export default function CertificateDecoder({ recordActivity }: ToolViewProps) {
     ].filter(Boolean).join('\n')).join('\n\n');
   }
 
+  // Pasted PEM text is kept with the report; a chosen file's bytes never are, only its name.
+  const history = useToolHistory('certificate-decoder', {
+    restore(entry) {
+      setText(entry.input ?? '');
+      setIsExample(false);
+      setFile(undefined);
+      setNotice('');
+      clipboard.reset();
+      setSource({ kind: 'text', value: entry.input ?? '' });
+    },
+  });
+  const reportText = certs ? report(certs) : '';
+  const draft = () => ({
+    action: 'decode', input: source.kind === 'text' ? text : undefined, output: reportText,
+    ...(file && source.kind === 'file' ? { extra: { file: file.name } } : {}),
+  });
+  useIdleHistory(history, () => reportText && !isExample ? draft() : undefined, [reportText]);
+
   return <>
     <Paper className="panel">
       <ToolNote>{t('cert.note')}</ToolNote>
@@ -203,6 +224,7 @@ export default function CertificateDecoder({ recordActivity }: ToolViewProps) {
         onChange={(event) => {
           const value = event.currentTarget.value;
           setText(value);
+          setIsExample(false);
           setFile(undefined);
           setNotice('');
           clipboard.reset();
@@ -214,7 +236,7 @@ export default function CertificateDecoder({ recordActivity }: ToolViewProps) {
         hint={current?.errorCode === 'invalid' ? t('cert.errorHint') : undefined} />}
       {certs && certs.length > 1 && <p className="hint" role="status">{t('cert.chainCount', { count: certs.length })}</p>}
       <ToolActions auto autoLabel={t('cert.auto')} clipboard={clipboard}
-        copyValue={certs ? report(certs) : ''} copyLabel={t('csrDecoder.copyReport')}
+        copyValue={reportText} copyLabel={t('csrDecoder.copyReport')} onCopy={() => { if (!isExample) history.commit(draft()); }}
         onClear={clear} clearDisabled={!text && !file && !notice}>
         <Button type="button" onClick={() => void loadExample()}>{t('cert.example')}</Button>
       </ToolActions>

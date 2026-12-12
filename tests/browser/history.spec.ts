@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { savedEntries } from './history-helpers.ts';
 
 const enableHistory = (page: Page) => page.addInitScript(() => {
   if (!localStorage.getItem('torin.history.v1')) localStorage.setItem('torin.history.v1', '{"enabled":true,"asked":true}');
@@ -53,11 +54,12 @@ test('history keeps generated and converted results, restores, filters, deletes 
   await page.getByRole('button', { name: 'Generate UUIDs' }).click();
   await expect(page.getByLabel('Output')).not.toHaveValue(arrival);
   const generated = await page.getByLabel('Output').inputValue();
+  await savedEntries(page, 1);
 
   await page.goto('/json-formatter/');
   await pasteInto(page, 'Input', '{"city":"Huế","n":2}');
   await expect(page.getByLabel('Output')).toHaveValue(/"city": "Huế"/);
-  await page.waitForTimeout(2500); // idle save after typing pauses
+  await savedEntries(page, 2); // idle save after typing pauses
 
   await page.getByRole('button', { name: 'Show history for this tool' }).click();
   const panel = drawer(page);
