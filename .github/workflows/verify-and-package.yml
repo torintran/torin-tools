@@ -19,6 +19,26 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  # PRs build the Windows app only when they touch what it is made of; main and tags always do.
+  # Frontend-only PRs then finish in ~2 min instead of waiting on a 3–6 min Tauri build.
+  changes:
+    runs-on: ubuntu-24.04
+    permissions:
+      pull-requests: read
+    outputs:
+      desktop: ${{ steps.filter.outputs.desktop }}
+    steps:
+      - id: filter
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          if [ -z "$PR" ]; then echo desktop=true >> "$GITHUB_OUTPUT"; exit 0; fi
+          files=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/files?per_page=100" --jq '.[].filename')
+          pattern='^(src-tauri/|\.github/workflows/|scripts/(smoke-windows|checksums)\.mjs$|package(-lock)?\.json$|\.nvmrc$|vite\.config\.|index\.html$|src/main\.tsx$|src/app/(router\.ts|updates\.tsx)$|src/tools/postman/)'
+          if grep -qE "$pattern" <<< "$files"; then echo desktop=true; else echo desktop=false; fi >> "$GITHUB_OUTPUT"
+          grep -E "$pattern" <<< "$files" || echo 'No desktop-related files changed; skipping the Windows build.'
+
   web:
     runs-on: ubuntu-24.04
     steps:
@@ -30,16 +50,6 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
-      # The runner image already has Chromium's system libraries; --with-deps only pulled
-      # optional fonts from a slow apt mirror (~3 min). Browsers are cached per Playwright version.
-      - id: playwright
-        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@v6.1.0
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
-      - run: npx playwright install chromium
-      - run: npm run test:browser
       - run: |
           mkdir artifacts
           cp LICENSE NOTICE dist/
@@ -54,7 +64,44 @@ jobs:
           path: artifacts/
           if-no-files-found: error
 
+  # Browser tests are ~2/3 of the web job, so they run as two shards beside it.
+  browser:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    name: browser (${{ matrix.shard }}/2)
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version-file: '.nvmrc'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      # The runner image already has Chromium's system libraries; --with-deps only pulled
+      # optional fonts from a slow apt mirror (~3 min). Browsers are cached per Playwright version.
+      - id: playwright
+        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+      - id: playwright-cache
+        uses: actions/cache@v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+      - if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: npx playwright install chromium
+      - run: npm run test:browser -- --shard=${{ matrix.shard }}/2
+      - if: failure()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: playwright-results-${{ matrix.shard }}
+          path: test-results/
+          retention-days: 7
+
   windows:
+    needs: changes
+    if: needs.changes.outputs.desktop == 'true'
     runs-on: windows-2022
     steps:
       - uses: actions/checkout@v7.0.1
@@ -94,7 +141,7 @@ jobs:
 
   release:
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
-    needs: [web, windows]
+    needs: [web, browser, windows]
     runs-on: ubuntu-24.04
     concurrency:
       group: release-${{ github.ref }}
