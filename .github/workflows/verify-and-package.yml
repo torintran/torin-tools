@@ -19,6 +19,26 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  # PRs build the Windows app only when they touch what it is made of; main and tags always do.
+  # Frontend-only PRs then finish in ~2 min instead of waiting on a 3–6 min Tauri build.
+  changes:
+    runs-on: ubuntu-24.04
+    permissions:
+      pull-requests: read
+    outputs:
+      desktop: ${{ steps.filter.outputs.desktop }}
+    steps:
+      - id: filter
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          if [ -z "$PR" ]; then echo desktop=true >> "$GITHUB_OUTPUT"; exit 0; fi
+          files=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/files?per_page=100" --jq '.[].filename')
+          pattern='^(src-tauri/|\.github/workflows/|scripts/(smoke-windows|checksums)\.mjs$|package(-lock)?\.json$|\.nvmrc$|vite\.config\.|index\.html$|src/main\.tsx$|src/app/(router\.ts|updates\.tsx)$|src/tools/postman/)'
+          if grep -qE "$pattern" <<< "$files"; then echo desktop=true; else echo desktop=false; fi >> "$GITHUB_OUTPUT"
+          grep -E "$pattern" <<< "$files" || echo 'No desktop-related files changed; skipping the Windows build.'
+
   web:
     runs-on: ubuntu-24.04
     steps:
@@ -34,11 +54,13 @@ jobs:
       # optional fonts from a slow apt mirror (~3 min). Browsers are cached per Playwright version.
       - id: playwright
         run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@v6.1.0
+      - id: playwright-cache
+        uses: actions/cache@v6.1.0
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
-      - run: npx playwright install chromium
+      - if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: npx playwright install chromium
       - run: npm run test:browser
       - run: |
           mkdir artifacts
@@ -55,6 +77,8 @@ jobs:
           if-no-files-found: error
 
   windows:
+    needs: changes
+    if: needs.changes.outputs.desktop == 'true'
     runs-on: windows-2022
     steps:
       - uses: actions/checkout@v7.0.1
