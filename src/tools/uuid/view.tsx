@@ -1,6 +1,7 @@
 import { Button, Paper, Select, Textarea, TextInput } from '@mantine/core';
 import { useEffect, useRef, useState } from 'react';
 import type { ToolViewProps } from '../../app/tool.ts';
+import { useToolHistory } from '../../app/history/react.ts';
 import { useToolOptions } from '../../app/url-options.ts';
 import { useT } from '../../i18n/context.tsx';
 import type { MessageKey } from '../../i18n/messages/en.ts';
@@ -43,6 +44,22 @@ export default function UuidGenerator({ recordActivity }: ToolViewProps) {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const generation = useRef(0);
+  const history = useToolHistory('uuid', {
+    restore(entry) {
+      const restoredVersion = entry.options?.version;
+      if (restoredVersion && (versions as string[]).includes(restoredVersion)) setOption('version', restoredVersion);
+      if (entry.options?.count) { setCount(entry.options.count); setOption('count', entry.options.count); }
+      const restoredNamespace = entry.extra?.namespace;
+      if (restoredNamespace) setNamespaceId(restoredNamespace as NamespaceId);
+      if (entry.extra?.customNamespace !== undefined) setCustomNamespace(entry.extra.customNamespace);
+      if (entry.extra?.name !== undefined) nameInput.set(entry.extra.name);
+      generation.current++;
+      setBusy(false);
+      setError('');
+      clipboard.reset();
+      setOutput(entry.output ?? '');
+    },
+  });
   const needsName = version === 'v3' || version === 'v5';
 
   // v5 needs async Web Crypto, so it fills in just after the first render.
@@ -62,8 +79,12 @@ export default function UuidGenerator({ recordActivity }: ToolViewProps) {
         name,
       });
       if (current !== generation.current) return;
-      setOutput(values.join('\n'));
-      if (record) recordActivity('generate');
+      const text = values.join('\n');
+      setOutput(text);
+      if (record) {
+        recordActivity('generate');
+        save(nextVersion, text);
+      }
     } catch (failure) {
       if (current !== generation.current) return;
       setOutput('');
@@ -71,6 +92,16 @@ export default function UuidGenerator({ recordActivity }: ToolViewProps) {
     } finally {
       if (current === generation.current) setBusy(false);
     }
+  }
+
+  /** Keeps a result the user generated or copied (never the one made on arrival unless it is copied). */
+  function save(savedVersion: UuidVersion, text: string) {
+    if (!text) return;
+    const named = savedVersion === 'v3' || savedVersion === 'v5';
+    history.commit({
+      action: 'generate', output: text, options: { version: savedVersion, count: String(Number(count)) },
+      extra: named ? { namespace: namespaceId, ...(namespaceId === 'custom' ? { customNamespace } : {}), name } : undefined,
+    });
   }
 
   function run(event: React.FormEvent) {
@@ -111,7 +142,7 @@ export default function UuidGenerator({ recordActivity }: ToolViewProps) {
       </>}
     </div>
     {error && <ToolError message={error} />}
-    <ToolActions primary={{ label: t('uuid.generate'), busy }} copyValue={busy ? '' : output} clipboard={clipboard}
+    <ToolActions primary={{ label: t('uuid.generate'), busy }} copyValue={busy ? '' : output} clipboard={clipboard} onCopy={() => save(version, output)}
       clearDisabled={busy || (!output && !error)}
       onClear={() => {
         setOutput('');

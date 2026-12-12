@@ -1,6 +1,7 @@
 import { Paper, Select, Textarea } from '@mantine/core';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { ToolViewProps } from '../../app/tool.ts';
+import { useToolHistory } from '../../app/history/react.ts';
 import { useToolOptions } from '../../app/url-options.ts';
 import { useT } from '../../i18n/context.tsx';
 import { AutoConvertToggle, ToolActions } from '../../shared/tool-actions.tsx';
@@ -43,12 +44,32 @@ export function Base64Text({ recordActivity }: ToolViewProps) {
 
   function clearResult() { conversion.reset(); clipboard.reset(); }
 
+  const history = useToolHistory('base64', {
+    restore(entry) {
+      const mode = entry.options?.mode === 'decode' ? 'decode' : 'encode';
+      setOption('mode', mode);
+      setSettings(mode === 'decode' ? { ...defaultBase64Options, mode: 'decode', alphabet: 'auto' } : defaultBase64Options);
+      sample.set(entry.input ?? '');
+      clearResult();
+    },
+  });
+  const draft = () => ({ action: settings.mode, input, output, options: { mode: settings.mode } });
+
+  // Auto-convert: keep the result once typing pauses (one entry per editing session). Examples are never kept.
+  useEffect(() => {
+    if (conversion.auto && output && !sample.isSample) history.commitIdle(draft());
+    else history.cancelIdle();
+  }, [output]); // eslint-disable-line react-hooks/exhaustive-deps
+
   function run(event: React.FormEvent) {
     event.preventDefault();
     if (conversion.auto) return;
     clipboard.reset();
     const converted = conversion.run();
-    if (converted && !converted.error) recordActivity(settings.mode);
+    if (converted && !converted.error) {
+      recordActivity(settings.mode);
+      history.commit({ ...draft(), output: converted.text });
+    }
   }
 
   const charsetOptions = charsets.map(([value, label]) => ({
@@ -89,7 +110,7 @@ export function Base64Text({ recordActivity }: ToolViewProps) {
     })}</p>}
     <ToolActions auto={conversion.auto}
       primary={{ label: settings.mode === 'encode' ? t('base64.encodeText') : t('base64.decodeText') }}
-      copyValue={output} clipboard={clipboard}
+      copyValue={output} clipboard={clipboard} onCopy={() => { if (!sample.isSample) history.commit(draft()); }}
       onClear={() => { sample.clear(); clearResult(); }} clearDisabled={!input} />
   </Paper>;
 }

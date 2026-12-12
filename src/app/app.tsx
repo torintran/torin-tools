@@ -1,7 +1,7 @@
-import { Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Alert, Button, Drawer, NavLink } from '@mantine/core';
 import { useMediaQuery } from '@mantine/hooks';
-import { ChevronDown, ShieldCheck, Coffee, Info, Menu, Pin, PinOff, Search, Send, type LucideIcon } from 'lucide-react';
+import { ChevronDown, ShieldCheck, Coffee, History, Info, Menu, Pin, PinOff, Search, Send, type LucideIcon } from 'lucide-react';
 import { cheatSheetForRoute, cheatSheets, cheatSheetsRoute } from '../cheat-sheets/index.ts';
 import { CheatSheets } from '../cheat-sheets/view.tsx';
 import { useLocale, useT, type Locale } from '../i18n/context.tsx';
@@ -16,6 +16,11 @@ import { useToolLists } from './recent-tools.ts';
 import { appPageMeta, isKnownPage } from './pages.ts';
 import { assetUrl, currentRoute, internalHref, navigate, routeHref, ROUTE_EVENT } from './router.ts';
 import { donate, hasDonate, socialLinks } from './support-config.ts';
+import { HistoryConsent } from './history/consent.tsx';
+import { onOpenHistory, openHistory } from './history/events.ts';
+import { useHistorySettings } from './history/react.ts';
+
+const HistoryPanel = lazy(() => import('./history/panel.tsx'));
 
 type InstallEvent = Event & { prompt: () => Promise<void> };
 
@@ -41,9 +46,17 @@ export function App() {
   const [install, setInstall] = useState<InstallEvent>();
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [history, setHistory] = useState<{ open: boolean; tool?: string }>({ open: false });
+  const historySettings = useHistorySettings();
   const lists = useToolLists(isToolId);
   const isMobile = useMediaQuery('(max-width: 760px)') === true;
   const isCatalog = selected === 'tools';
+
+  useEffect(() => onOpenHistory((toolId) => {
+    setMenuOpen(false);
+    setSearchOpen(false);
+    setHistory({ open: true, tool: toolId });
+  }), []);
 
   useEffect(() => {
     const change = () => {
@@ -168,6 +181,11 @@ export function App() {
             onClick={() => setSearchOpen(true)}>
             <Search size={20} aria-hidden="true" />
           </Button>
+          <Button type="button" variant="subtle" className="chrome-icon menu-button"
+            aria-label={t('history.title')} aria-expanded={history.open} aria-controls="history-drawer"
+            onClick={() => openHistory()}>
+            <History size={20} aria-hidden="true" />
+          </Button>
           <div className="lang-switch" role="group" aria-label={t('app.lang')}>
             {(['en', 'vi'] as const).map((code: Locale) => <Button key={code} type="button" size="compact-sm"
               variant={locale === code ? 'filled' : 'subtle'} aria-pressed={locale === code}
@@ -187,6 +205,11 @@ export function App() {
               onClick={() => lists.togglePin(tool.id)}>
               {lists.pinned.includes(tool.id) ? t('app.unpin') : t('app.pin')}
             </Button>}
+            {tool && <Button type="button" variant="subtle" size="compact-sm" className="pin-button"
+              aria-label={t('history.forTool')} aria-controls="history-drawer"
+              leftSection={<History size={16} aria-hidden="true" />} onClick={() => openHistory(tool.id)}>
+              {t('history.button')}
+            </Button>}
           </div>
           <p className={tool ? 'page-description tool-description' : 'page-description'}>{pageDescription}</p>
         </header>
@@ -200,8 +223,8 @@ export function App() {
         {tool && <>
           <Alert className="privacy-note" variant="light" role="note" icon={<ShieldCheck size={18} aria-hidden="true" />}>
             {tool.dataFlow === 'local'
-              ? <><span className="privacy-full">{t('app.privacy.local')}</span>
-                <span className="privacy-short">{t('app.privacy.localShort')}</span></>
+              ? <><span className="privacy-full">{t(historySettings.enabled ? 'app.privacy.localHistory' : 'app.privacy.local')}</span>
+                <span className="privacy-short">{t(historySettings.enabled ? 'app.privacy.localHistoryShort' : 'app.privacy.localShort')}</span></>
               : t('app.privacy.postman')}
           </Alert>
           <Suspense fallback={<p role="status">{t('app.loadingTool')}</p>}>
@@ -243,6 +266,14 @@ export function App() {
         </Button>}
       </div>
     </Drawer>
+    <Drawer id="history-drawer" className="history-drawer" opened={history.open}
+      onClose={() => setHistory((current) => ({ ...current, open: false }))}
+      position="right" size={isMobile ? '100%' : 460} title={t('history.title')} padding="md" zIndex={405}>
+      {history.open && <Suspense fallback={<p role="status">{t('app.loadingTool')}</p>}>
+        <HistoryPanel initialTool={history.tool} onClose={() => setHistory((current) => ({ ...current, open: false }))} />
+      </Suspense>}
+    </Drawer>
+    <HistoryConsent />
     <Drawer id="mobile-search" className="mobile-search" opened={searchOpen} onClose={() => setSearchOpen(false)}
       position="top" size="100%" title={t('app.search.aria')} padding="md" zIndex={410}>
       {searchOpen && <QuickSearch autoFocus onNavigate={() => setSearchOpen(false)} />}

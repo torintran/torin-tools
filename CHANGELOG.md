@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- New **History & data** drawer (clock icon in the header, and a History button on every tool page). History is off until you turn it on; on first visit Torin asks once. When on, what you create is kept only in this browser (IndexedDB, newest 100 items within 2 MB) and is never sent to a server. Search, filter by tool, restore an item into its tool, copy its input or output, delete one item or a tool's history, see the storage used, or clear all local data. UUID Generator, JSON Formatter and Base64 save to history in this release.
+- About now has a Privacy section, and the privacy note on each tool says when history is on.
 - Tools now open ready to use. UUID Generator shows a fresh UUID on arrival and makes a new one when you switch versions. JSON Formatter, JSON ↔ YAML ↔ CSV, Base64, URL, HTML entities, JWT Decoder, Regex Tester, Hash, QR Code, SQL, Case Converter, Number Base, Whitespace Remover and Text Diff start with a working example. Pasting replaces the example in one step, and Clear keeps the field empty for the rest of your visit. Examples are never stored.
 - X.509 Certificate Decoder has a **Load example** button, and Color Converter has **Random color**.
 - Text Diff's added/removed counts now meet WCAG contrast.

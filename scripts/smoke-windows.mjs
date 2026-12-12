@@ -37,6 +37,11 @@ try {
   const context = browser.contexts()[0];
   const page = context.pages()[0] ?? await context.waitForEvent('page', { timeout: 10_000 });
   const nav = page.getByRole('navigation');
+  // A fresh profile shows the first-visit history question once; answer it like a new user would.
+  const consent = page.getByRole('dialog', { name: 'Save your history on this device?' });
+  await consent.waitFor({ timeout: 15_000 });
+  await consent.getByRole('button', { name: 'Not now' }).click();
+  await consent.waitFor({ state: 'hidden', timeout: 5_000 });
   // Sidebar groups are an accordion: open a group only when its links are hidden.
   async function openFromNav(group, tool) {
     await nav.getByRole('button', { name: group }).waitFor({ timeout: 10_000 });

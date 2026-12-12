@@ -15,6 +15,16 @@ export function About() {
       <p>{t('about.credit')}</p>
     </Paper>
 
+    <Paper component="section" className="panel downloads" aria-labelledby="about-privacy">
+      <h2 id="about-privacy">{t('about.privacyTitle')}</h2>
+      <ul className="privacy-points">
+        <li>{t('about.privacyLocal')}</li>
+        <li>{t('about.privacyHistory')}</li>
+        <li>{t('about.privacyClear')}</li>
+      </ul>
+      <p><a href="https://github.com/torintran/torin-tools/blob/main/docs/privacy.md" target="_blank" rel="noopener noreferrer">{t('about.privacyFull')}</a></p>
+    </Paper>
+
     {hasSocial() && <Paper component="section" className="panel downloads" aria-labelledby="about-social">
       <h2 id="about-social">{t('about.socialTitle')}</h2>
       <div className="actions support-social">

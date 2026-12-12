@@ -1,7 +1,8 @@
 import { Button } from '@mantine/core';
-import { Coffee, Info, Send } from 'lucide-react';
+import { Coffee, History, Info, Send } from 'lucide-react';
 import { useLocale, useT, type Locale } from '../i18n/context.tsx';
 import { BrandIcon } from './brand-icons.tsx';
+import { openHistory } from './history/events.ts';
 import { QuickSearch } from './quick-search.tsx';
 import { routeHref } from './router.ts';
 import { donate, hasDonate, socialLinks } from './support-config.ts';
@@ -41,6 +42,10 @@ export function AppChrome({ showQuickSearch }: { showQuickSearch: boolean }) {
           {icon}
         </Button>;
       })}
+      <Button type="button" variant="subtle" size="compact-sm" className="chrome-icon" aria-controls="history-drawer"
+        aria-label={t('history.title')} title={t('history.title')} onClick={() => openHistory()}>
+        <History size={18} aria-hidden="true" />
+      </Button>
       <Button component="a" href={aboutHref} variant="subtle" size="compact-sm" className="chrome-icon"
         aria-label={t('app.nav.about')} title={t('app.nav.about')}>
         <Info size={18} aria-hidden="true" />

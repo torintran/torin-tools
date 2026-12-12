@@ -1,5 +1,7 @@
 import { Button, Checkbox, Paper, Select, Textarea } from '@mantine/core';
+import { useEffect } from 'react';
 import type { ToolViewProps } from '../../app/tool.ts';
+import { useToolHistory } from '../../app/history/react.ts';
 import { useToolOptions } from '../../app/url-options.ts';
 import { useT } from '../../i18n/context.tsx';
 import type { MessageKey } from '../../i18n/messages/en.ts';
@@ -53,12 +55,34 @@ export default function JsonFormatter({ recordActivity }: ToolViewProps) {
 
   function clearResult() { conversion.reset(); clipboard.reset(); }
 
+  const history = useToolHistory('json-formatter', {
+    restore(entry) {
+      for (const key of ['mode', 'indent', 'jsonc', 'auto'] as const) {
+        const value = entry.options?.[key];
+        if (value && (jsonOptions[key] as readonly string[]).includes(value)) setOption(key, value);
+      }
+      if (entry.options?.auto) conversion.setAuto(entry.options.auto === '1');
+      sample.set(entry.input ?? '');
+      clearResult();
+    },
+  });
+  const draft = () => ({ action: mode, input, output, options: { mode, indent, jsonc: jsonc ? '1' : '0' } });
+
+  // Auto-convert: keep the result once typing pauses (one entry per editing session). Examples are never kept.
+  useEffect(() => {
+    if (conversion.auto && output && !sample.isSample) history.commitIdle(draft());
+    else history.cancelIdle();
+  }, [output]); // eslint-disable-line react-hooks/exhaustive-deps
+
   function run(event: React.FormEvent) {
     event.preventDefault();
     if (conversion.auto) return;
     clipboard.reset();
     const converted = conversion.run();
-    if (converted && !converted.error) recordActivity(mode);
+    if (converted && !converted.error) {
+      recordActivity(mode);
+      history.commit({ ...draft(), output: converted.text });
+    }
   }
 
   function enableJsonc() {
@@ -119,7 +143,7 @@ export default function JsonFormatter({ recordActivity }: ToolViewProps) {
     {conversion.emptyPrompt && <p className="hint" role="status">{t('jsonFormatter.empty')}</p>}
     <ToolActions auto={conversion.auto}
       primary={{ label: mode === 'format' ? t('jsonFormatter.formatAction') : t('jsonFormatter.minifyAction') }}
-      copyValue={output} clipboard={clipboard}
+      copyValue={output} clipboard={clipboard} onCopy={() => { if (!sample.isSample) history.commit(draft()); }}
       onClear={() => { sample.clear(); clearResult(); }} clearDisabled={!input} />
   </Paper>;
 }
