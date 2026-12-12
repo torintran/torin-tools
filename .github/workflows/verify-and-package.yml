@@ -50,18 +50,6 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
-      # The runner image already has Chromium's system libraries; --with-deps only pulled
-      # optional fonts from a slow apt mirror (~3 min). Browsers are cached per Playwright version.
-      - id: playwright
-        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
-      - id: playwright-cache
-        uses: actions/cache@v6.1.0
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
-      - if: steps.playwright-cache.outputs.cache-hit != 'true'
-        run: npx playwright install chromium
-      - run: npm run test:browser
       - run: |
           mkdir artifacts
           cp LICENSE NOTICE dist/
@@ -75,6 +63,35 @@ jobs:
           name: torin-web
           path: artifacts/
           if-no-files-found: error
+
+  # Browser tests are ~2/3 of the web job, so they run as two shards beside it.
+  browser:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    name: browser (${{ matrix.shard }}/2)
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version-file: '.nvmrc'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      # The runner image already has Chromium's system libraries; --with-deps only pulled
+      # optional fonts from a slow apt mirror (~3 min). Browsers are cached per Playwright version.
+      - id: playwright
+        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+      - id: playwright-cache
+        uses: actions/cache@v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+      - if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: npx playwright install chromium
+      - run: npm run test:browser -- --shard=${{ matrix.shard }}/2
 
   windows:
     needs: changes
@@ -118,7 +135,7 @@ jobs:
 
   release:
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
-    needs: [web, windows]
+    needs: [web, browser, windows]
     runs-on: ubuntu-24.04
     concurrency:
       group: release-${{ github.ref }}
