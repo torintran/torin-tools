@@ -151,7 +151,11 @@ export type GenerateOptions = {
   name: string;
 };
 
-export async function generateUuids(options: GenerateOptions): Promise<string[]> {
+/**
+ * Every version except v5 (which needs Web Crypto's async SHA-1) can be generated synchronously,
+ * so the tool can show a value on its first render. Returns undefined for v5.
+ */
+export function generateUuidsSync(options: GenerateOptions): string[] | undefined {
   const count = Math.trunc(options.count);
   if (!Number.isInteger(count) || count < 1 || count > MAX_UUID_COUNT) {
     throw new Error('Choose a quantity between 1 and ' + MAX_UUID_COUNT + '.');
@@ -172,7 +176,14 @@ export async function generateUuids(options: GenerateOptions): Promise<string[]>
   if (options.version === 'v3') {
     return Array.from({ length: count }, () => generateV3(options.name, namespace));
   }
-  const values: string[] = [];
-  for (let i = 0; i < count; i++) values.push(await generateV5(options.name, namespace));
-  return values;
+  return undefined;
+}
+
+export async function generateUuids(options: GenerateOptions): Promise<string[]> {
+  const values = generateUuidsSync(options);
+  if (values) return values;
+  const namespace = resolveNamespace(options.namespaceId, options.customNamespace);
+  const v5: string[] = [];
+  for (let i = 0; i < Math.trunc(options.count); i++) v5.push(await generateV5(options.name, namespace));
+  return v5;
 }

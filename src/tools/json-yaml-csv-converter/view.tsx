@@ -16,6 +16,14 @@ import { delimiters, formats, maxInputLength, type ConvertOptions, type ConvertW
 import { directionPages } from './tool.ts';
 import type { ConvertJob, ConvertReply } from './worker.ts';
 import ConvertWorker from './worker.ts?worker';
+import { useSampleInput } from '../../shared/use-sample-input.ts';
+
+/** The same three rows in each source format, so every direction page starts with a result. */
+const sampleData: Record<DataFormat, string> = {
+  json: "[\n  {\n    \"id\": 1,\n    \"name\": \"Alice\",\n    \"city\": \"Hà Nội\"\n  },\n  {\n    \"id\": 2,\n    \"name\": \"Bob\",\n    \"city\": \"Đà Nẵng\"\n  },\n  {\n    \"id\": 3,\n    \"name\": \"Chi\",\n    \"city\": \"Huế\"\n  }\n]",
+  yaml: "- id: 1\n  name: Alice\n  city: Hà Nội\n- id: 2\n  name: Bob\n  city: Đà Nẵng\n- id: 3\n  name: Chi\n  city: Huế\n",
+  csv: "id,name,city\n1,Alice,Hà Nội\n2,Bob,Đà Nẵng\n3,Chi,Huế\n",
+};
 
 const timeoutMs = 5000;
 const delayMs = 200;
@@ -34,7 +42,6 @@ export default function JsonYamlCsvConverter({ recordActivity }: ToolViewProps) 
     from: formats, to: formats, indent: ['2', '4'], delimiter: ['auto', ...delimiterNames], out: delimiterNames,
     header: ['0', '1'], types: ['0', '1'], auto: ['0', '1'],
   }, { from: 'json', to: 'yaml', indent: '2', delimiter: 'auto', out: 'comma', header: '1', types: '1', auto: '1' });
-  const [input, setInput] = useState('');
   const [outcome, setOutcome] = useState<Outcome>();
   const [running, setRunning] = useState(false);
   const [auto, setAuto] = useState(options.auto === '1');
@@ -44,6 +51,8 @@ export default function JsonYamlCsvConverter({ recordActivity }: ToolViewProps) 
   recordRef.current = recordActivity;
   const from = options.from as DataFormat;
   const to = options.to as DataFormat;
+  const sample = useSampleInput('json-yaml-csv-converter', sampleData[from]);
+  const input = sample.value;
 
   useEffect(() => () => runner.dispose(), [runner]);
 
@@ -112,7 +121,7 @@ export default function JsonYamlCsvConverter({ recordActivity }: ToolViewProps) 
       <Select label={t('convert.from')} value={from} data={formats.map((value) => ({ value, label: formatLabel(value) }))}
         onChange={(value) => { if (value) setDirection(value as DataFormat, to); }} />
       <Button type="button" variant="default" className="convert-swap" aria-label={t('convert.swap')} title={t('convert.swap')}
-        onClick={() => { setDirection(to, from); if (output) setInput(output); }}>
+        onClick={() => { setDirection(to, from); if (output) sample.set(output); }}>
         <ArrowLeftRight size={18} aria-hidden="true" />
       </Button>
       <Select label={t('convert.to')} value={to} data={formats.map((value) => ({ value, label: formatLabel(value) }))}
@@ -138,10 +147,10 @@ export default function JsonYamlCsvConverter({ recordActivity }: ToolViewProps) 
     <div className="tool-toolbar">
       <AutoConvertToggle checked={auto} onChange={(next) => { setOption('auto', next ? '1' : '0'); setAuto(next); clipboard.reset(); }} />
     </div>
-    <Textarea label={t('convert.input', { format: formatLabel(from) })} value={input} maxLength={maxInputLength} spellCheck={false}
+    <Textarea label={t('convert.input', { format: formatLabel(from) })} value={input} {...sample.fieldProps(() => { if (!auto) setOutcome(undefined); })} maxLength={maxInputLength} spellCheck={false}
       autoCapitalize="off" autoCorrect="off" className="compact-editor" classNames={{ input: 'code-input' }}
       placeholder={placeholders[from]} {...inputField.inputProps}
-      onChange={(event) => { setInput(event.currentTarget.value); if (!auto) setOutcome(undefined); }} />
+      onChange={(event) => { sample.set(event.currentTarget.value); if (!auto) setOutcome(undefined); }} />
     {error && <ToolError id={inputField.errorId} live={auto} message={errorMessage()}
       hint={error.detail ? <code>{error.detail}</code> : undefined} />}
     {result?.delimiter && options.delimiter === 'auto' && <p className="hint" role="status">
@@ -150,6 +159,6 @@ export default function JsonYamlCsvConverter({ recordActivity }: ToolViewProps) 
     <Textarea label={t('convert.output', { format: formatLabel(to) })} readOnly value={output} spellCheck={false} {...outputRows(output, 6, 20)} classNames={{ input: 'mono-input' }} />
     <ToolActions auto={auto} primary={{ label: t('convert.action'), busy: running && !auto }}
       copyValue={output} clipboard={clipboard}
-      onClear={() => { setInput(''); setOutcome(undefined); clipboard.reset(); }} clearDisabled={!input && !outcome} />
+      onClear={() => { sample.clear(); setOutcome(undefined); clipboard.reset(); }} clearDisabled={!input && !outcome} />
   </Paper>;
 }

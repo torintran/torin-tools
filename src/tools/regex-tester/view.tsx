@@ -9,6 +9,7 @@ import { createWorkerRunner, WorkerSupersededError, WorkerTimeoutError } from '.
 import { ToolActions } from '../../shared/tool-actions.tsx';
 import { ToolError, ToolWarning, useFieldError } from '../../shared/tool-feedback.tsx';
 import { ToolNote } from '../../shared/tool-note.tsx';
+import { useSampleInput } from '../../shared/use-sample-input.ts';
 import { useClipboard } from '../../shared/use-clipboard.ts';
 import {
   allFlags, compile, maxMatches, maxPatternLength, maxTextLength, RegexSyntaxError, segments, supportedFlags,
@@ -27,15 +28,25 @@ const cheatSheet = [
   ['\\p{L} \\p{Lu}', 'unicode'], ['$1 $<name> $& $$', 'replacement'],
 ] as const;
 
+/** A pattern with two groups, text with two matches, and a replacement that uses both groups. */
+const sample = {
+  pattern: '([\\w.+-]+)@([\\w-]+\\.[\\w.]+)',
+  text: 'Contact: alice@example.com\nSupport: help@torin.dev\nNo email on this line.',
+  replacement: '$1 [at] $2',
+};
+
 type Outcome = { result: RegexResult; error?: undefined } | { result?: undefined; error: { kind: 'syntax'; detail: string } | { kind: 'timeout' | 'failed' } };
 
 export default function RegexTester({ recordActivity }: ToolViewProps) {
   const t = useT();
   const [options, setOption] = useToolOptions({ mode: ['match', 'replace'], flags: (value: string) => flagPattern.test(value) },
     { mode: 'match', flags: 'g' });
-  const [pattern, setPattern] = useState('');
-  const [text, setText] = useState('');
-  const [replacement, setReplacement] = useState('');
+  const patternInput = useSampleInput('regex-tester:pattern', sample.pattern);
+  const textInput = useSampleInput('regex-tester:text', sample.text);
+  const replacementInput = useSampleInput('regex-tester:replacement', sample.replacement);
+  const pattern = patternInput.value;
+  const text = textInput.value;
+  const replacement = replacementInput.value;
   const [outcome, setOutcome] = useState<Outcome>();
   const [running, setRunning] = useState(false);
   const clipboard = useClipboard();
@@ -95,11 +106,11 @@ export default function RegexTester({ recordActivity }: ToolViewProps) {
         {t(('regex.mode.' + next) as MessageKey)}
       </Button>)}
     </div>
-    <TextInput label={t('regex.pattern')} description={t('regex.patternHint')} value={pattern} maxLength={maxPatternLength}
+    <TextInput label={t('regex.pattern')} value={pattern} {...patternInput.fieldProps(undefined, t('regex.patternHint'))} maxLength={maxPatternLength}
       spellCheck={false} autoCapitalize="off" autoCorrect="off" classNames={{ input: 'mono-input' }}
       leftSection={<span aria-hidden="true" className="regex-slash">/</span>}
       rightSection={<span aria-hidden="true" className="regex-slash">/{flags}</span>} rightSectionWidth={Math.max(40, 16 + flags.length * 9)}
-      {...patternField.inputProps} onChange={(event) => setPattern(event.currentTarget.value)} />
+      {...patternField.inputProps} onChange={(event) => patternInput.set(event.currentTarget.value)} />
     {syntaxError && <ToolError id={patternField.errorId} live message={t('regex.error.syntax')} hint={<code>{syntaxError}</code>} />}
     <fieldset className="checkbox-group regex-flags">
       <legend>{t('regex.flags')}</legend>
@@ -107,12 +118,12 @@ export default function RegexTester({ recordActivity }: ToolViewProps) {
         label={<><code>{flag}</code> {t(('regex.flag.' + flag) as MessageKey)}</>}
         checked={flags.includes(flag)} onChange={(event) => toggleFlag(flag, event.currentTarget.checked)} />)}
     </fieldset>
-    <Textarea label={t('regex.text')} value={text} maxLength={maxTextLength} spellCheck={false} autoCapitalize="off"
+    <Textarea label={t('regex.text')} value={text} {...textInput.fieldProps()} maxLength={maxTextLength} spellCheck={false} autoCapitalize="off"
       autoCorrect="off" className="compact-editor" classNames={{ input: 'code-input' }} placeholder={t('regex.textPlaceholder')}
-      onChange={(event) => setText(event.currentTarget.value)} />
-    {isReplace && <TextInput label={t('regex.replacement')} description={t('regex.replacementHint')} value={replacement}
+      onChange={(event) => textInput.set(event.currentTarget.value)} />
+    {isReplace && <TextInput label={t('regex.replacement')} value={replacement} {...replacementInput.fieldProps(undefined, t('regex.replacementHint'))}
       maxLength={maxPatternLength} spellCheck={false} autoCapitalize="off" autoCorrect="off" classNames={{ input: 'mono-input' }}
-      onChange={(event) => setReplacement(event.currentTarget.value)} />}
+      onChange={(event) => replacementInput.set(event.currentTarget.value)} />}
     {outcome?.error && <ToolError live message={t(outcome.error.kind === 'timeout' ? 'regex.error.timeout' : 'regex.error.failed',
       { seconds: timeoutMs / 1000 })} hint={outcome.error.kind === 'timeout' ? t('regex.error.timeoutHint') : undefined} />}
     {pattern && !syntaxError && <p className="hint" role="status">

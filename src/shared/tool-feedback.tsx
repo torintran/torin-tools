@@ -41,7 +41,8 @@ export function useFieldError(hasError: boolean, describedBy?: string) {
     errorId: id,
     inputProps: {
       error: hasError,
-      'aria-describedby': ids || undefined,
+      // Left out when empty so a field's own description (such as an example hint) keeps its link.
+      ...(ids ? { 'aria-describedby': ids } : {}),
     },
   };
 }

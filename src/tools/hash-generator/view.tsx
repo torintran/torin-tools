@@ -4,6 +4,7 @@ import type { ToolViewProps } from '../../app/tool.ts';
 import { useToolOptions } from '../../app/url-options.ts';
 import { useT } from '../../i18n/context.tsx';
 import type { MessageKey } from '../../i18n/messages/en.ts';
+import { useSampleInput } from '../../shared/use-sample-input.ts';
 import { FileDropInput } from '../../shared/file-drop-input.tsx';
 import { AutoConvertToggle, ToolActions } from '../../shared/tool-actions.tsx';
 import { ToolError, ToolWarning, useFieldError } from '../../shared/tool-feedback.tsx';
@@ -20,6 +21,7 @@ type Digests = Map<Algorithm, Uint8Array>;
 type Outcome = { digests: Digests; error?: undefined } | { digests?: undefined; error: HashInputError };
 type FileState = { file: File; done: number; digests?: Digests; error?: string };
 
+const sampleText = 'The quick brown fox jumps over the lazy dog';
 const encodings = ['text', 'hex', 'base64'] as const;
 const formats = ['hex', 'HEX', 'base64'] as const;
 
@@ -52,7 +54,8 @@ export default function HashGenerator({ recordActivity }: ToolViewProps) {
   const encoding = options.encoding as InputEncoding;
   const keyEncoding = options.keyEncoding as InputEncoding;
   const format = options.format as OutputFormat;
-  const [input, setInput] = useState('');
+  const sample = useSampleInput('hash-generator', mode === 'hash' && encoding === 'text' ? sampleText : '');
+  const input = sample.value;
   const [key, setKey] = useState('');
   const [expected, setExpected] = useState('');
   const [fileState, setFileState] = useState<FileState>();
@@ -184,10 +187,10 @@ export default function HashGenerator({ recordActivity }: ToolViewProps) {
           <AutoConvertToggle checked={conversion.auto}
             onChange={(next) => { setOption('auto', next ? '1' : '0'); conversion.setAuto(next); clipboard.reset(); }} />
         </div>
-        <Textarea label={t('common.input')} value={input} maxLength={2_000_000} spellCheck={false}
+        <Textarea label={t('common.input')} value={input} {...sample.fieldProps(resetOutput)} maxLength={2_000_000} spellCheck={false}
           autoCapitalize="off" autoCorrect="off" className="compact-editor" classNames={{ input: 'code-input' }}
           placeholder={t(('hash.placeholder.' + encoding) as MessageKey)} {...inputField.inputProps}
-          onChange={(event) => { setInput(event.currentTarget.value); resetOutput(); }} />
+          onChange={(event) => { sample.set(event.currentTarget.value); resetOutput(); }} />
         {inputError && <ToolError id={inputField.errorId} live={conversion.auto} message={errorMessage(inputError)} />}
         {conversion.emptyPrompt && <p className="hint" role="status">{t('common.emptyInput')}</p>}
       </>}
@@ -202,7 +205,7 @@ export default function HashGenerator({ recordActivity }: ToolViewProps) {
     <ToolActions auto={!isFile && conversion.auto}
       primary={{ label: mode === 'hmac' ? t('hash.action.hmac') : t('hash.action.hash'), busy, disabled: isFile && !fileState?.file }}
       copyValue={report} copyLabel={t('hash.copyAll')} clipboard={clipboard}
-      onClear={() => { setInput(''); setExpected(''); cancelFile(); resetOutput(); setNotice(''); }}
+      onClear={() => { sample.clear(); setExpected(''); cancelFile(); resetOutput(); setNotice(''); }}
       clearDisabled={!input && !expected && !fileState && !notice}>
       {busy && <Button type="button" variant="default" onClick={cancelFile}>{t('hash.cancel')}</Button>}
     </ToolActions>

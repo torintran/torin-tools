@@ -1,5 +1,4 @@
 import { Button, Checkbox, Paper, Select, Textarea } from '@mantine/core';
-import { useState } from 'react';
 import type { ToolViewProps } from '../../app/tool.ts';
 import { useToolOptions } from '../../app/url-options.ts';
 import { useT } from '../../i18n/context.tsx';
@@ -10,6 +9,10 @@ import { ToolNote } from '../../shared/tool-note.tsx';
 import { useAutoConvert } from '../../shared/use-auto-convert.ts';
 import { useClipboard } from '../../shared/use-clipboard.ts';
 import { findPrecisionLoss, formatJson, jsonIndents, parsesAsJsonc, type JsonIndent, type JsonMode } from './format.ts';
+import { useSampleInput } from '../../shared/use-sample-input.ts';
+
+/** Example shown on first view: compact for Format, indented for Minify, so the result visibly differs. */
+const sampleJson = { format: "{\"name\":\"Torin Tools\",\"version\":\"0.7.0\",\"tags\":[\"json\",\"uuid\",\"base64\"],\"local\":true,\"author\":{\"city\":\"Hồ Chí Minh\",\"since\":2024},\"license\":null}", minify: "{\n  \"name\": \"Torin Tools\",\n  \"version\": \"0.7.0\",\n  \"tags\": [\n    \"json\",\n    \"uuid\",\n    \"base64\"\n  ],\n  \"local\": true,\n  \"author\": {\n    \"city\": \"Hồ Chí Minh\",\n    \"since\": 2024\n  },\n  \"license\": null\n}" };
 
 function convert(input: string, mode: JsonMode, indent: JsonIndent, jsonc: boolean, failed: string) {
   try {
@@ -38,7 +41,8 @@ export default function JsonFormatter({ recordActivity }: ToolViewProps) {
   const mode = options.mode as JsonMode;
   const indent = options.indent as JsonIndent;
   const jsonc = options.jsonc === '1';
-  const [input, setInput] = useState('');
+  const sample = useSampleInput('json-formatter', sampleJson[options.mode as JsonMode]);
+  const input = sample.value;
   const clipboard = useClipboard();
   const conversion = useAutoConvert(input,
     (value) => convert(value, mode, indent, jsonc, t('jsonFormatter.failed')),
@@ -94,10 +98,10 @@ export default function JsonFormatter({ recordActivity }: ToolViewProps) {
         onChange={(next) => { setOption('auto', next ? '1' : '0'); conversion.setAuto(next); clipboard.reset(); }} />
     </div>
     <div className="editors">
-      <Textarea label={t('common.input')} value={input} maxLength={2_000_000} spellCheck={false}
+      <Textarea label={t('common.input')} value={input} {...sample.fieldProps(clearResult)} maxLength={2_000_000} spellCheck={false}
         autoCapitalize="off" autoCorrect="off" {...field.inputProps}
         placeholder={t('jsonFormatter.placeholder.input')}
-        onChange={(event) => { setInput(event.target.value); clearResult(); }} />
+        onChange={(event) => { sample.set(event.target.value); clearResult(); }} />
       <div className="output-column">
         {loss && loss.count > 0 && <ToolWarning>
           <strong>{t('jsonFormatter.precision', { count: loss.count })}</strong>
@@ -116,6 +120,6 @@ export default function JsonFormatter({ recordActivity }: ToolViewProps) {
     <ToolActions auto={conversion.auto}
       primary={{ label: mode === 'format' ? t('jsonFormatter.formatAction') : t('jsonFormatter.minifyAction') }}
       copyValue={output} clipboard={clipboard}
-      onClear={() => { setInput(''); clearResult(); }} clearDisabled={!input} />
+      onClear={() => { sample.clear(); clearResult(); }} clearDisabled={!input} />
   </Paper>;
 }

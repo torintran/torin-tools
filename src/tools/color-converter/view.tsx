@@ -1,10 +1,11 @@
 import '@mantine/core/styles/ColorPicker.css';
 import '@mantine/core/styles/ColorSwatch.css';
-import { ColorPicker, Paper, TextInput } from '@mantine/core';
+import { Button, ColorPicker, Paper, TextInput } from '@mantine/core';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ToolViewProps } from '../../app/tool.ts';
 import { useT } from '../../i18n/context.tsx';
 import type { MessageKey } from '../../i18n/messages/en.ts';
+import { randomBytes } from '../../shared/secure-random.ts';
 import { ToolActions } from '../../shared/tool-actions.tsx';
 import { ToolError, ToolWarning, useFieldError } from '../../shared/tool-feedback.tsx';
 import { ToolNote } from '../../shared/tool-note.tsx';
@@ -14,6 +15,11 @@ import { ColorInputError, contrastLevel, contrastRatio, formatColor, parseColor,
 
 const white = { r: 1, g: 1, b: 1 };
 const black = { r: 0, g: 0, b: 0 };
+/** A random opaque sRGB color as #RRGGBB. */
+function randomHex() {
+  return '#' + Array.from(randomBytes(3), (byte) => byte.toString(16).padStart(2, '0')).join('').toUpperCase();
+}
+
 const formats = ['hex', 'rgb', 'hsl', 'hwb', 'oklch', 'cmyk'] as const;
 
 export default function ColorConverter({ recordActivity }: ToolViewProps) {
@@ -79,6 +85,8 @@ export default function ColorConverter({ recordActivity }: ToolViewProps) {
       {current.color.alpha < 1 && <p className="hint">{t('color.alphaContrast')}</p>}
     </section>
     <ToolActions copyValue={css} copyLabel={t('color.copyCss')} clipboard={clipboard}
-      onClear={() => { setInput(''); clipboard.reset(); }} clearDisabled={!input} />
+      onClear={() => { setInput(''); clipboard.reset(); }} clearDisabled={!input}>
+      <Button type="button" onClick={() => { setInput(randomHex()); clipboard.reset(); }}>{t('color.random')}</Button>
+    </ToolActions>
   </Paper>;
 }

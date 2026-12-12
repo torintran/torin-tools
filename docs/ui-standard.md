@@ -27,6 +27,21 @@ Dùng `ToolActions` từ `src/shared/tool-actions.tsx`:
 - Khi bật, `ToolActions auto` thay nút chính bằng nhãn "Converting automatically as you type". Không để nút chính xám mà không giải thích.
 - Dùng `useAutoConvert` thay vì tự viết lại logic auto/manual.
 
+## Trạng thái ban đầu
+
+Mỗi công cụ hiển thị kết quả dùng được ngay khi mở, trừ công cụ nhận tệp, khóa hay thông tin đăng nhập.
+
+| Loại | Cách làm |
+| --- | --- |
+| Công cụ tạo giá trị (UUID, Password) | Tạo sẵn kết quả ở lần render đầu bằng lazy initializer `useState(() => …)`, không dùng `useEffect`, để không nhấp nháy ô trống. Nút tạo lại vẫn giữ nguyên. |
+| Công cụ nhận văn bản (JSON, Base64, URL, Regex…) | `useSampleInput` (`src/shared/use-sample-input.ts`): ô nhập có ví dụ hợp lệ kèm gợi ý "Example input. Paste or type to replace it." Focus chọn toàn bộ ví dụ, dán thay toàn bộ ví dụ. Clear xóa và giữ trống khi quay lại công cụ trong cùng phiên trang (chỉ trong bộ nhớ). Ví dụ có thể đổi theo chế độ hoặc ngôn ngữ cho tới khi người dùng sửa. |
+| Ví dụ dài (chứng chỉ) | Nút "Load example" tải ví dụ bằng `import()` để không tăng bundle. |
+| Tệp, khóa, mật khẩu, API key | Để trống. |
+
+- Không tạo giá trị ngẫu nhiên hay thời gian ở cấp module hoặc trong `tool.ts`: `scripts/prerender.ts` import mọi `tool.ts` khi build.
+- Thứ tự ưu tiên: tùy chọn trên URL quyết định chế độ, ví dụ theo chế độ đó.
+- Ví dụ dùng dữ liệu giả lập (`example.com`, tên mẫu), không chứa secret thật.
+
 ## Trạng thái
 
 | Trạng thái | Cách hiển thị |
