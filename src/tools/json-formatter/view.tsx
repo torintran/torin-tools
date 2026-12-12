@@ -1,6 +1,5 @@
 import { Button, Checkbox, Paper, Select, Textarea } from '@mantine/core';
 import { useEffect } from 'react';
-import type { ToolViewProps } from '../../app/tool.ts';
 import { useToolHistory } from '../../app/history/react.ts';
 import { useToolOptions } from '../../app/url-options.ts';
 import { useT } from '../../i18n/context.tsx';
@@ -37,7 +36,7 @@ export const jsonOptions = {
   auto: ['0', '1'],
 } as const;
 
-export default function JsonFormatter({ recordActivity }: ToolViewProps) {
+export default function JsonFormatter() {
   const t = useT();
   const [options, setOption] = useToolOptions(jsonOptions, { mode: 'format', indent: '2', jsonc: '0', auto: '1' });
   const mode = options.mode as JsonMode;
@@ -80,7 +79,6 @@ export default function JsonFormatter({ recordActivity }: ToolViewProps) {
     clipboard.reset();
     const converted = conversion.run();
     if (converted && !converted.error) {
-      recordActivity(mode);
       history.commit({ ...draft(), output: converted.text });
     }
   }

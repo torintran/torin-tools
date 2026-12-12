@@ -229,7 +229,7 @@ export function App() {
           </Alert>
           <Suspense fallback={<p role="status">{t('app.loadingTool')}</p>}>
             <ToolPresetContext.Provider value={toolPage?.options ?? noPreset}>
-              <tool.View key={tool.id} recordActivity={() => {}} />
+              <tool.View key={tool.id} />
             </ToolPresetContext.Provider>
           </Suspense>
         </>}

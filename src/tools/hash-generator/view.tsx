@@ -1,6 +1,6 @@
 import { Badge, Button, Paper, Progress, Select, Textarea, TextInput } from '@mantine/core';
 import { useEffect, useRef, useState } from 'react';
-import type { ToolViewProps } from '../../app/tool.ts';
+import { restoreOptions, useIdleHistory, useToolHistory } from '../../app/history/react.ts';
 import { useToolOptions } from '../../app/url-options.ts';
 import { useT } from '../../i18n/context.tsx';
 import type { MessageKey } from '../../i18n/messages/en.ts';
@@ -45,7 +45,7 @@ function decodeKey(mode: string, key: string, encoding: InputEncoding) {
   }
 }
 
-export default function HashGenerator({ recordActivity }: ToolViewProps) {
+export default function HashGenerator() {
   const t = useT();
   const [options, setOption] = useToolOptions(
     { mode: ['hash', 'hmac'], source: ['text', 'file'], encoding: encodings, keyEncoding: encodings, format: formats, auto: ['0', '1'] },
@@ -77,6 +77,27 @@ export default function HashGenerator({ recordActivity }: ToolViewProps) {
   const digests = isFile ? fileState?.digests : conversion.result?.digests;
   const busy = isFile && Boolean(fileState && !fileState.digests && !fileState.error);
 
+  // The HMAC key is kept with the result; a file's bytes never are, only its name and digests.
+  const history = useToolHistory('hash-generator', {
+    restore(entry) {
+      abort.current?.abort();
+      setFileState(undefined);
+      setNotice('');
+      restoreOptions(entry, setOption, ['mode', 'source', 'encoding', 'keyEncoding', 'format', 'auto'] as const);
+      if (entry.options?.auto) conversion.setAuto(entry.options.auto === '1');
+      setKey(entry.extra?.key ?? '');
+      setExpected('');
+      sample.set(entry.input ?? '');
+      resetOutput();
+    },
+  });
+  const historyOptions = () => ({ mode, source: options.source, encoding, keyEncoding, format, auto: options.auto });
+  const draft = (text: string) => ({
+    action: mode, input: isFile ? undefined : input, output: text,
+    extra: { ...(mode === 'hmac' && key ? { key } : {}), ...(isFile && fileState ? { file: fileState.file.name } : {}) },
+    options: historyOptions(),
+  });
+
   function errorMessage(error: HashInputError) {
     return t(('hash.error.' + error.code) as MessageKey, { field: error.field === 'key' ? t('hash.key') : t('common.input') });
   }
@@ -96,7 +117,10 @@ export default function HashGenerator({ recordActivity }: ToolViewProps) {
       }, controller.signal);
       if (controller.signal.aborted) return;
       setFileState({ file, done: file.size, digests: result });
-      recordActivity(mode);
+      history.commit({
+        action: mode, output: reportFor(result),
+        extra: { file: file.name, ...(mode === 'hmac' && key ? { key } : {}) }, options: historyOptions(),
+      });
     } catch (failure) {
       if (controller.signal.aborted) return;
       setFileState({ file, done: 0, error: failure instanceof Error && failure.name === 'NotReadableError'
@@ -117,7 +141,7 @@ export default function HashGenerator({ recordActivity }: ToolViewProps) {
     if (conversion.auto) return;
     clipboard.reset();
     const outcome = conversion.run();
-    if (outcome?.digests) recordActivity(mode);
+    if (outcome?.digests) history.commit(draft(reportFor(outcome.digests)));
   }
 
   const match = digests && expected.trim()
@@ -136,7 +160,12 @@ export default function HashGenerator({ recordActivity }: ToolViewProps) {
         : algorithms[id].legacy ? <Badge size="sm" color="gray" variant="light">{t('hash.legacy')}</Badge> : undefined,
     };
   });
-  const report = digests ? rows.map(({ label, value }) => label + ': ' + value).join('\n') : '';
+  function reportFor(result: Digests) {
+    return algorithmIds.map((id) => (mode === 'hmac' ? 'HMAC-' : '') + algorithms[id].label + ': ' + formatDigest(result.get(id)!, format)).join('\n');
+  }
+  const report = digests ? reportFor(digests) : '';
+  useIdleHistory(history, () => !isFile && conversion.auto && report && !sample.isSample ? draft(report) : undefined, [report]);
+  const keep = () => { if (report && (isFile || !sample.isSample)) history.commit(draft(report)); };
   const trailingNewline = !isFile && encoding === 'text' && /\r?\n$/.test(input);
 
   return <Paper component="form" className="panel" onSubmit={submit} autoComplete="off">
@@ -201,10 +230,10 @@ export default function HashGenerator({ recordActivity }: ToolViewProps) {
     {digests && expected.trim() && <p className="hint" role="status">
       {match ? t('hash.matchFound', { algorithm: rows.find(({ id }) => id === match)!.label }) : t('hash.noMatch')}
     </p>}
-    <ValueRows rows={rows} label={t('hash.results')} clipboard={clipboard} />
+    <ValueRows rows={rows} label={t('hash.results')} clipboard={clipboard} onCopy={keep} />
     <ToolActions auto={!isFile && conversion.auto}
       primary={{ label: mode === 'hmac' ? t('hash.action.hmac') : t('hash.action.hash'), busy, disabled: isFile && !fileState?.file }}
-      copyValue={report} copyLabel={t('hash.copyAll')} clipboard={clipboard}
+      copyValue={report} copyLabel={t('hash.copyAll')} clipboard={clipboard} onCopy={keep}
       onClear={() => { sample.clear(); setExpected(''); cancelFile(); resetOutput(); setNotice(''); }}
       clearDisabled={!input && !expected && !fileState && !notice}>
       {busy && <Button type="button" variant="default" onClick={cancelFile}>{t('hash.cancel')}</Button>}

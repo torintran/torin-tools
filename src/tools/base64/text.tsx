@@ -1,6 +1,5 @@
 import { Paper, Select, Textarea } from '@mantine/core';
 import { useEffect, useState } from 'react';
-import type { ToolViewProps } from '../../app/tool.ts';
 import { useToolHistory } from '../../app/history/react.ts';
 import { useToolOptions } from '../../app/url-options.ts';
 import { useT } from '../../i18n/context.tsx';
@@ -26,7 +25,7 @@ function convert(input: string, settings: FileOptions, charset: Charset | 'auto'
   }
 }
 
-export function Base64Text({ recordActivity }: ToolViewProps) {
+export function Base64Text() {
   const t = useT();
   const [urlOptions, setOption] = useToolOptions({ mode: ['encode', 'decode'], auto: ['0', '1'] }, { mode: 'encode', auto: '1' });
   const [settings, setSettings] = useState<FileOptions>(() => urlOptions.mode === 'decode'
@@ -67,7 +66,6 @@ export function Base64Text({ recordActivity }: ToolViewProps) {
     clipboard.reset();
     const converted = conversion.run();
     if (converted && !converted.error) {
-      recordActivity(settings.mode);
       history.commit({ ...draft(), output: converted.text });
     }
   }

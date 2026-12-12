@@ -2,7 +2,7 @@ import { Button, Checkbox, Paper, Select, Textarea } from '@mantine/core';
 import { ArrowLeftRight } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { currentRoute, replaceRoute } from '../../app/router.ts';
-import type { ToolViewProps } from '../../app/tool.ts';
+import { restoreOptions, useIdleHistory, useToolHistory } from '../../app/history/react.ts';
 import { useToolOptions } from '../../app/url-options.ts';
 import { useT } from '../../i18n/context.tsx';
 import type { MessageKey } from '../../i18n/messages/en.ts';
@@ -36,7 +36,7 @@ const placeholders: Record<DataFormat, string> = {
 
 type Outcome = ConvertReply | { result?: undefined; error: { code: 'timeout' | 'failed'; line?: undefined; column?: undefined; detail?: undefined } };
 
-export default function JsonYamlCsvConverter({ recordActivity }: ToolViewProps) {
+export default function JsonYamlCsvConverter() {
   const t = useT();
   const [options, setOption] = useToolOptions({
     from: formats, to: formats, indent: ['2', '4'], delimiter: ['auto', ...delimiterNames], out: delimiterNames,
@@ -47,8 +47,6 @@ export default function JsonYamlCsvConverter({ recordActivity }: ToolViewProps) 
   const [auto, setAuto] = useState(options.auto === '1');
   const clipboard = useClipboard();
   const runner = useMemo(() => createWorkerRunner<ConvertJob, ConvertReply>(() => new ConvertWorker(), timeoutMs), []);
-  const recordRef = useRef(recordActivity);
-  recordRef.current = recordActivity;
   const from = options.from as DataFormat;
   const to = options.to as DataFormat;
   const sample = useSampleInput('json-yaml-csv-converter', sampleData[from]);
@@ -62,6 +60,27 @@ export default function JsonYamlCsvConverter({ recordActivity }: ToolViewProps) 
     header: options.header === '1', types: options.types === '1',
   };
   const optionsKey = JSON.stringify(convertOptions);
+  const history = useToolHistory('json-yaml-csv-converter', {
+    restore(entry) {
+      const saved = entry.options ?? {};
+      if ((formats as readonly string[]).includes(saved.from) && (formats as readonly string[]).includes(saved.to) && saved.from !== saved.to)
+        setDirection(saved.from as DataFormat, saved.to as DataFormat);
+      restoreOptions(entry, setOption, ['indent', 'delimiter', 'out', 'header', 'types', 'auto'] as const);
+      if (saved.auto) setAuto(saved.auto === '1');
+      sample.set(entry.input ?? '');
+      setOutcome(undefined);
+      clipboard.reset();
+    },
+  });
+  const draft = (output: string) => ({
+    action: 'convert', input, output,
+    options: {
+      from, to, indent: options.indent, delimiter: options.delimiter, out: options.out,
+      header: options.header, types: options.types, auto: auto ? '1' : '0',
+    },
+  });
+  const historyRef = useRef({ history, draft });
+  historyRef.current = { history, draft };
 
   const run = useCallback((record: boolean) => {
     clipboard.reset();
@@ -70,7 +89,7 @@ export default function JsonYamlCsvConverter({ recordActivity }: ToolViewProps) 
     runner.run({ input, options: JSON.parse(optionsKey) as ConvertOptions }).then((reply) => {
       setOutcome(reply);
       setRunning(false);
-      if (record && reply.result) recordRef.current('convert');
+      if (record && reply.result) historyRef.current.history.commit(historyRef.current.draft(reply.result.output));
     }, (error: unknown) => {
       if (error instanceof WorkerSupersededError) return;
       setOutcome({ error: { code: error instanceof WorkerTimeoutError ? 'timeout' : 'failed' } });
@@ -100,6 +119,7 @@ export default function JsonYamlCsvConverter({ recordActivity }: ToolViewProps) 
   const result = outcome?.result;
   const error = outcome?.error;
   const output = result?.output ?? '';
+  useIdleHistory(history, () => auto && output && !sample.isSample ? draft(output) : undefined, [output]);
   const inputField = useFieldError(Boolean(error && error.code !== 'timeout' && error.code !== 'failed'));
   const formatLabel = (format: DataFormat) => t(('convert.format.' + format) as MessageKey);
 
@@ -158,7 +178,7 @@ export default function JsonYamlCsvConverter({ recordActivity }: ToolViewProps) 
     {result?.warnings.map((warning) => <ToolWarning key={warning.code}>{warningText(warning)}</ToolWarning>)}
     <Textarea label={t('convert.output', { format: formatLabel(to) })} readOnly value={output} spellCheck={false} {...outputRows(output, 6, 20)} classNames={{ input: 'mono-input' }} />
     <ToolActions auto={auto} primary={{ label: t('convert.action'), busy: running && !auto }}
-      copyValue={output} clipboard={clipboard}
+      copyValue={output} clipboard={clipboard} onCopy={() => { if (!sample.isSample) history.commit(draft(output)); }}
       onClear={() => { sample.clear(); setOutcome(undefined); clipboard.reset(); }} clearDisabled={!input && !outcome} />
   </Paper>;
 }

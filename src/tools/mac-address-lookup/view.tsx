@@ -2,6 +2,7 @@ import { Alert, Button, Paper, TextInput } from '@mantine/core';
 import { ToolActions } from '../../shared/tool-actions.tsx';
 import { ToolError } from '../../shared/tool-feedback.tsx';
 import { useEffect, useState } from 'react';
+import { useIdleHistory, useToolHistory } from '../../app/history/react.ts';
 import { useT } from '../../i18n/context.tsx';
 import { useClipboard } from '../../shared/use-clipboard.ts';
 import { lookupMac, normalizeMac } from './lookup.ts';
@@ -33,6 +34,11 @@ export default function MacLookup() {
     }, 180);
     return () => { active = false; window.clearTimeout(timer); };
   }, [hex, retry]);
+
+  const history = useToolHistory('mac-address-lookup', { restore(entry) { change(entry.input ?? ''); } });
+  const historyOutput = !result ? '' : result.kind === 'match' ? result.organization + ' (' + result.prefix + ')' : t(`macLookup.${result.kind}`);
+  // Only lookups of the user's own addresses are kept, not the example.
+  useIdleHistory(history, () => historyOutput && input !== example ? { action: 'lookup', input: input.trim(), output: historyOutput } : undefined, [historyOutput]);
 
   function change(value: string) {
     setInput(value);

@@ -102,29 +102,52 @@ export function historyStore(): HistoryStore {
 // Restore ----------------------------------------------------------------------------------------
 
 let pendingRestore: HistoryEntry | undefined;
-const restoreListeners = new Set<() => void>();
+const restoreListeners = new Set<(entry: HistoryEntry) => void>();
 
 /** Asks the tool of `entry` to load it. The tool picks it up when it mounts, or at once if it is open. */
 export function requestRestore(entry: HistoryEntry) {
   pendingRestore = entry;
-  for (const listener of restoreListeners) listener();
+  for (const listener of [...restoreListeners]) listener(entry);
+}
+
+/**
+ * Lets a tool with tabs see a restore request for its tool before a tab takes it, so it can open the tab
+ * whose `useToolHistory` accepts the entry. The request stays pending for that tab.
+ */
+export function useRestoreRequest(toolId: string, onRequest: (entry: HistoryEntry) => void) {
+  const onRequestRef = useRef(onRequest);
+  onRequestRef.current = onRequest;
+  useEffect(() => {
+    function peek(entry: HistoryEntry | undefined) {
+      if (entry?.toolId === toolId && pendingRestore === entry) onRequestRef.current(entry);
+    }
+    peek(pendingRestore);
+    restoreListeners.add(peek);
+    return () => { restoreListeners.delete(peek); };
+  }, [toolId]);
 }
 
 // Hook for tools ---------------------------------------------------------------------------------
 
-type Draft = Omit<HistoryDraft, 'toolId'>;
+export type Draft = Omit<HistoryDraft, 'toolId'>;
 
 /**
  * History for one tool. `commit` saves now (Generate, Copy, an explicit primary action); `commitIdle`
  * saves after a typing pause and keeps one entry per editing session. Both do nothing while history is
  * off. `restore` receives an entry the user chose to load back from the History drawer.
  */
-export function useToolHistory(toolId: string, { restore }: { restore?: (entry: HistoryEntry) => void } = {}) {
+export function useToolHistory(toolId: string, { restore, accepts }: {
+  restore?: (entry: HistoryEntry) => void;
+  /** For a tool split into tabs that each keep history: whether this tab loads the entry. */
+  accepts?: (entry: HistoryEntry) => boolean;
+} = {}) {
   const { enabled } = useHistorySettings();
   const last = useRef<{ id?: string; at: number }>({ at: 0 });
   const idle = useRef<{ timer: ReturnType<typeof setTimeout>; draft: Draft } | undefined>(undefined);
   const restoreRef = useRef(restore);
   restoreRef.current = restore;
+  const acceptsRef = useRef(accepts);
+  acceptsRef.current = accepts;
   const enabledRef = useRef(enabled);
   enabledRef.current = enabled;
 
@@ -150,7 +173,7 @@ export function useToolHistory(toolId: string, { restore }: { restore?: (entry: 
 
   useEffect(() => {
     function take() {
-      if (pendingRestore?.toolId !== toolId) return;
+      if (pendingRestore?.toolId !== toolId || acceptsRef.current?.(pendingRestore) === false) return;
       const entry = pendingRestore;
       pendingRestore = undefined;
       if (idle.current) { clearTimeout(idle.current.timer); idle.current = undefined; }
@@ -179,4 +202,25 @@ export function useToolHistory(toolId: string, { restore }: { restore?: (entry: 
       if (idle.current) { clearTimeout(idle.current.timer); idle.current = undefined; }
     },
   };
+}
+
+/** Applies the saved URL options of an entry. `set` is useToolOptions' setter, which ignores values off the allow-list. */
+export function restoreOptions<K extends string>(entry: HistoryEntry, set: (key: K, value: string) => void, keys: readonly K[]) {
+  for (const key of keys) {
+    const value = entry.options?.[key];
+    if (typeof value === 'string') set(key, value);
+  }
+}
+
+/**
+ * Saves the current result once the user stops typing, as one entry per editing session, for tools that
+ * update their result live. `draft` returns undefined when there is nothing worth keeping (empty, an error
+ * or the example), which drops a pending save.
+ */
+export function useIdleHistory(history: ReturnType<typeof useToolHistory>, draft: () => Draft | undefined, deps: readonly unknown[]) {
+  useEffect(() => {
+    const next = draft();
+    if (next) history.commitIdle(next);
+    else history.cancelIdle();
+  }, deps); // eslint-disable-line react-hooks/exhaustive-deps
 }

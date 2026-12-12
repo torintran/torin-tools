@@ -1,7 +1,7 @@
 import { Alert, Button, Code, Paper, Textarea } from '@mantine/core';
 import { ShieldCheck } from 'lucide-react';
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
-import type { ToolViewProps } from '../../app/tool.ts';
+import { useIdleHistory, useToolHistory } from '../../app/history/react.ts';
 import { useT } from '../../i18n/context.tsx';
 import type { MessageKey } from '../../i18n/messages/en.ts';
 import { useClipboard } from '../../shared/use-clipboard.ts';
@@ -25,7 +25,7 @@ const algKeys = new Set([
 const sampleToken = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkphbmUgRG9lIiwiaXNzIjoiaHR0cHM6Ly90b29scy50b3JpbnRyYW4uY29tIiwiaWF0IjoxNzY3MjI1NjAwLCJleHAiOjQxMDI0NDQ4MDB9.8h3na42MCbpOP0dk5dm3Fxgxx7jg1iUpRyeypRbRruY';
 const sampleKey = 'torin-tools-demo-secret-change-me';
 
-export function JwtDecoder({ recordActivity }: ToolViewProps) {
+export function JwtDecoder() {
   const t = useT();
   const tokenInput = useSampleInput('jwt:token', sampleToken);
   const token = tokenInput.value;
@@ -62,6 +62,29 @@ export function JwtDecoder({ recordActivity }: ToolViewProps) {
   const tokenAlgorithm = decoded?.header.alg;
   const algorithm = selectedAlgorithm ?? (isJwtAlgorithm(tokenAlgorithm) ? tokenAlgorithm : 'HS256');
 
+  const history = useToolHistory('jwt', {
+    accepts: (entry) => entry.action !== 'sign',
+    restore(entry) {
+      generation.current++;
+      setBusy(false);
+      setToken(entry.input ?? '');
+      setKey(entry.extra?.key ?? '');
+      const saved = entry.options?.algorithm;
+      setSelectedAlgorithm(isJwtAlgorithm(saved) ? saved : undefined);
+      setSecretFormat(entry.options?.secretFormat === 'base64url' ? 'base64url' : 'text');
+      clearResult();
+    },
+  });
+  const decodedText = decoded ? JSON.stringify({ header: decoded.header, payload: decoded.payload }, null, 2) : '';
+  /** Keeps the token, its decoded parts and, once given, the verification key. */
+  const draft = (action: 'decode' | 'verify') => ({
+    action, input: token, output: decodedText,
+    ...(key ? { extra: { key } } : {}),
+    options: { algorithm, secretFormat },
+  });
+  const keep = () => { if (decodedText && !tokenInput.isSample) history.commit(draft('decode')); };
+  useIdleHistory(history, () => decodedText && !tokenInput.isSample ? draft('decode') : undefined, [decodedText]);
+
   function clearResult() {
     setError('');
     setVerifyError('');
@@ -77,7 +100,7 @@ export function JwtDecoder({ recordActivity }: ToolViewProps) {
     try {
       decodeJwt(token);
       setError('');
-      recordActivity('decode');
+      keep();
     } catch (failure) {
       setError(describe(failure));
     }
@@ -92,7 +115,7 @@ export function JwtDecoder({ recordActivity }: ToolViewProps) {
       const verified = await verifyJwtSignature(token, algorithm, selectedKey({ algorithm, key, secretFormat }));
       if (current === generation.current) {
         setVerification(verified);
-        recordActivity('verify');
+        if (!tokenInput.isSample) history.commit(draft('verify'));
       }
     } catch (failure) {
       if (current === generation.current) setVerifyError(failure instanceof Error ? failure.message : t('jwt.verifyFailed'));
@@ -143,7 +166,7 @@ export function JwtDecoder({ recordActivity }: ToolViewProps) {
       hint={result?.error ? t('jwt.errorHint') : undefined} />}
     {emptyPrompt && !token && <p className="hint" role="status">{t('jwt.empty')}</p>}
     <ToolActions primary={{ label: t('jwt.decode'), busy }} clipboard={clipboard}
-      copyValue={token} copyLabel={t('jwt.copyToken')}
+      copyValue={token} copyLabel={t('jwt.copyToken')} onCopy={keep}
       onClear={() => {
         tokenInput.clear(); setKey(''); setSelectedAlgorithm(undefined); setSecretFormat('text'); clearResult();
       }} clearDisabled={busy || (!token && !key)}>
@@ -163,7 +186,7 @@ export function JwtDecoder({ recordActivity }: ToolViewProps) {
         <section key={section}>
           <div className="jwt-result-heading">
             <h2>{t(section === 'header' ? 'jwt.header' : 'jwt.payload')}</h2>
-            <Button type="button" variant="subtle" onClick={() => void clipboard.copy(JSON.stringify(decoded[section], null, 2))}>
+            <Button type="button" variant="subtle" onClick={() => { void clipboard.copy(JSON.stringify(decoded[section], null, 2)); keep(); }}>
               {section === 'header' ? t('jwt.copyHeader') : t('jwt.copyPayload')}
             </Button>
           </div>

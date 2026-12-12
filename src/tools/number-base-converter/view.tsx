@@ -1,6 +1,6 @@
 import { Checkbox, Paper, Select, TextInput } from '@mantine/core';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import type { ToolViewProps } from '../../app/tool.ts';
+import { useMemo, useState } from 'react';
+import { restoreOptions, useIdleHistory, useToolHistory } from '../../app/history/react.ts';
 import { useToolOptions } from '../../app/url-options.ts';
 import { useT } from '../../i18n/context.tsx';
 import type { MessageKey } from '../../i18n/messages/en.ts';
@@ -15,7 +15,7 @@ import { useSampleInput } from '../../shared/use-sample-input.ts';
 const inputBases = ['auto', '2', '8', '10', '16', '36'] as const;
 const customBase = (value: string) => /^\d{1,2}$/.test(value) && Number(value) >= 2 && Number(value) <= 36;
 
-export default function NumberBaseConverter({ recordActivity }: ToolViewProps) {
+export default function NumberBaseConverter() {
   const t = useT();
   const [options, setOption] = useToolOptions({
     from: inputBases, custom: customBase, width: widths.map(String), group: ['0', '1'],
@@ -26,9 +26,6 @@ export default function NumberBaseConverter({ recordActivity }: ToolViewProps) {
   const clipboard = useClipboard();
   const group = options.group === '1';
   const width = Number(options.width) as Width;
-  const recorded = useRef(false);
-  const recordRef = useRef(recordActivity);
-  recordRef.current = recordActivity;
 
   const parsed = useMemo(() => {
     if (!input.trim()) return undefined;
@@ -44,10 +41,6 @@ export default function NumberBaseConverter({ recordActivity }: ToolViewProps) {
   const field = useFieldError(Boolean(error));
   const customValid = customBase(custom);
 
-  useEffect(() => {
-    if (value !== undefined && !recorded.current) { recorded.current = true; recordRef.current('convert'); }
-  }, [value]);
-
   const bits = value !== undefined ? twosComplement(value, width) : undefined;
   const rows = [
     { id: 'bin', label: t('base.binary'), value: value === undefined ? '' : formatNumber(value, 2, group ? 4 : 0) },
@@ -60,6 +53,19 @@ export default function NumberBaseConverter({ recordActivity }: ToolViewProps) {
     { id: 'twos-bin', label: t('base.twosBinary', { width }), value: formatBits(bits, 2, width, group) },
     { id: 'twos-hex', label: t('base.twosHex', { width }), value: formatBits(bits, 16, width, group) },
   ] : [];
+
+  const history = useToolHistory('number-base-converter', {
+    restore(entry) {
+      restoreOptions(entry, setOption, ['from', 'custom', 'width', 'group'] as const);
+      if (entry.options?.custom && customBase(entry.options.custom)) setCustom(entry.options.custom);
+      sample.set(entry.input ?? '');
+      clipboard.reset();
+    },
+  });
+  const allRows = [...rows, ...twos];
+  const output = value === undefined ? '' : allRows.filter((row) => row.value).map((row) => row.label + ': ' + row.value).join('\n');
+  const draft = () => ({ action: 'convert', input, output, options: { from: options.from, custom: options.custom, width: options.width, group: options.group } });
+  useIdleHistory(history, () => output && !sample.isSample ? draft() : undefined, [output]);
 
   function errorMessage(failure: BaseInputError) {
     return t(('base.error.' + failure.code) as MessageKey, {
@@ -87,7 +93,8 @@ export default function NumberBaseConverter({ recordActivity }: ToolViewProps) {
       {...field.inputProps} onChange={(event) => { sample.set(event.currentTarget.value); clipboard.reset(); }} />
     {error && error.code !== 'empty' && <ToolError id={field.errorId} live message={errorMessage(error)} />}
     {value !== undefined && <p className="hint" role="status">{t('base.bits', { bits: bitLength(value) })}</p>}
-    <ValueRows rows={[...rows, ...twos]} label={t('base.results')} clipboard={clipboard} />
+    <ValueRows rows={allRows} label={t('base.results')} clipboard={clipboard}
+      onCopy={() => { if (output && !sample.isSample) history.commit(draft()); }} />
     {value !== undefined && bits === undefined && <ToolWarning>{t('base.tooWide', { width })}</ToolWarning>}
     <ToolActions clipboard={clipboard} onClear={() => { sample.clear(); clipboard.reset(); }} clearDisabled={!input} />
   </Paper>;

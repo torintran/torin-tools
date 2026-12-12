@@ -1,5 +1,5 @@
 import { Button, Paper, Select, Textarea } from '@mantine/core';
-import type { ToolViewProps } from '../../app/tool.ts';
+import { restoreOptions, useIdleHistory, useToolHistory } from '../../app/history/react.ts';
 import { useToolOptions } from '../../app/url-options.ts';
 import { useT } from '../../i18n/context.tsx';
 import { AutoConvertToggle, ToolActions } from '../../shared/tool-actions.tsx';
@@ -22,7 +22,7 @@ function convert(input: string, mode: UrlMode, scope: UrlScope, failed: string) 
 
 const scopes = ['component', 'full', 'form'] as const;
 
-export default function UrlEncoder({ recordActivity }: ToolViewProps) {
+export default function UrlEncoder() {
   const t = useT();
   const [options, setOption] = useToolOptions(
     { mode: ['encode', 'decode'], scope: scopes, auto: ['0', '1'] },
@@ -40,12 +40,23 @@ export default function UrlEncoder({ recordActivity }: ToolViewProps) {
 
   function clearResult() { conversion.reset(); clipboard.reset(); }
 
+  const history = useToolHistory('url-encoder', {
+    restore(entry) {
+      restoreOptions(entry, setOption, ['mode', 'scope', 'auto'] as const);
+      if (entry.options?.auto) conversion.setAuto(entry.options.auto === '1');
+      sample.set(entry.input ?? '');
+      clearResult();
+    },
+  });
+  const draft = (text = output) => ({ action: mode, input, output: text, options: { mode, scope, auto: options.auto } });
+  useIdleHistory(history, () => conversion.auto && output && !sample.isSample ? draft() : undefined, [output]);
+
   function run(event: React.FormEvent) {
     event.preventDefault();
     if (conversion.auto) return;
     clipboard.reset();
     const converted = conversion.run();
-    if (converted && !converted.error) recordActivity(mode);
+    if (converted && !converted.error) history.commit(draft(converted.text));
   }
 
   return <Paper component="form" className="panel" onSubmit={run} autoComplete="off">
@@ -88,7 +99,7 @@ export default function UrlEncoder({ recordActivity }: ToolViewProps) {
     {conversion.emptyPrompt && <p className="hint" role="status">{t('common.emptyInput')}</p>}
     <ToolActions auto={conversion.auto}
       primary={{ label: mode === 'encode' ? t('urlEncoder.encodeAction') : t('urlEncoder.decodeAction') }}
-      copyValue={output} clipboard={clipboard}
+      copyValue={output} clipboard={clipboard} onCopy={() => { if (!sample.isSample) history.commit(draft()); }}
       onClear={() => { sample.clear(); clearResult(); }} clearDisabled={!input} />
   </Paper>;
 }

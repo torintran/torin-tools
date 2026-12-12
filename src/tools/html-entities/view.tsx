@@ -1,5 +1,5 @@
 import { Button, Paper, Select, Textarea } from '@mantine/core';
-import type { ToolViewProps } from '../../app/tool.ts';
+import { restoreOptions, useIdleHistory, useToolHistory } from '../../app/history/react.ts';
 import { useToolOptions } from '../../app/url-options.ts';
 import { useT } from '../../i18n/context.tsx';
 import type { MessageKey } from '../../i18n/messages/en.ts';
@@ -19,7 +19,7 @@ const sampleHtml = {
 const scopes = ['minimal', 'nonAscii'] as const;
 const forms = ['named', 'decimal', 'hex'] as const;
 
-export default function HtmlEntities({ recordActivity }: ToolViewProps) {
+export default function HtmlEntities() {
   const t = useT();
   const [options, setOption] = useToolOptions(
     { mode: ['encode', 'decode'], scope: scopes, form: forms, auto: ['0', '1'] },
@@ -39,11 +39,26 @@ export default function HtmlEntities({ recordActivity }: ToolViewProps) {
 
   function clearResult() { conversion.reset(); clipboard.reset(); }
 
+  const history = useToolHistory('html-entities', {
+    restore(entry) {
+      restoreOptions(entry, setOption, ['mode', 'scope', 'form', 'auto'] as const);
+      if (entry.options?.auto) conversion.setAuto(entry.options.auto === '1');
+      sample.set(entry.input ?? '');
+      clearResult();
+    },
+  });
+  const draft = (text = output) => ({
+    action: mode, input, output: text,
+    options: { mode, scope, form, auto: options.auto },
+  });
+  useIdleHistory(history, () => conversion.auto && output && !sample.isSample ? draft() : undefined, [output]);
+
   function run(event: React.FormEvent) {
     event.preventDefault();
     if (conversion.auto) return;
     clipboard.reset();
-    if (conversion.run() !== undefined) recordActivity(mode);
+    const converted = conversion.run();
+    if (converted) history.commit(draft(converted));
   }
 
   return <Paper component="form" className="panel" onSubmit={run} autoComplete="off">
@@ -83,7 +98,7 @@ export default function HtmlEntities({ recordActivity }: ToolViewProps) {
     </ToolWarning>}
     {conversion.emptyPrompt && <p className="hint" role="status">{t('common.emptyInput')}</p>}
     <ToolActions auto={conversion.auto} primary={{ label: t(('entities.action.' + mode) as MessageKey) }}
-      copyValue={output} clipboard={clipboard}
+      copyValue={output} clipboard={clipboard} onCopy={() => { if (!sample.isSample) history.commit(draft()); }}
       onClear={() => { sample.clear(); clearResult(); }} clearDisabled={!input} />
   </Paper>;
 }

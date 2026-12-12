@@ -1,6 +1,6 @@
 import { Paper, Select, Textarea } from '@mantine/core';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { ToolViewProps } from '../../app/tool.ts';
+import { restoreOptions, useIdleHistory, useToolHistory } from '../../app/history/react.ts';
 import { useToolOptions } from '../../app/url-options.ts';
 import { useT } from '../../i18n/context.tsx';
 import type { MessageKey } from '../../i18n/messages/en.ts';
@@ -21,7 +21,7 @@ const timeoutMs = 5000;
 const delayMs = 200;
 type Outcome = SqlReply | { output?: undefined; error: { code: 'timeout' | 'failed'; line?: undefined; column?: undefined; detail?: undefined } };
 
-export default function SqlFormatter({ recordActivity }: ToolViewProps) {
+export default function SqlFormatter() {
   const t = useT();
   const [options, setOption] = useToolOptions({
     dialect: dialectNames, indent: ['2', '4', 'tab'], keywords: ['upper', 'lower', 'preserve'], auto: ['0', '1'],
@@ -33,10 +33,23 @@ export default function SqlFormatter({ recordActivity }: ToolViewProps) {
   const [auto, setAuto] = useState(options.auto === '1');
   const clipboard = useClipboard();
   const runner = useMemo(() => createWorkerRunner<SqlJob, SqlReply>(() => new SqlWorker(), timeoutMs), []);
-  const recordRef = useRef(recordActivity);
-  recordRef.current = recordActivity;
   const sqlOptions = { dialect: options.dialect, indent: options.indent, keywordCase: options.keywords } as SqlOptions;
   const optionsKey = JSON.stringify(sqlOptions);
+  const history = useToolHistory('sql-formatter', {
+    restore(entry) {
+      restoreOptions(entry, setOption, ['dialect', 'indent', 'keywords', 'auto'] as const);
+      if (entry.options?.auto) setAuto(entry.options.auto === '1');
+      sample.set(entry.input ?? '');
+      setOutcome(undefined);
+      clipboard.reset();
+    },
+  });
+  const draft = (output: string) => ({
+    action: 'format', input, output,
+    options: { dialect: options.dialect, indent: options.indent, keywords: options.keywords, auto: auto ? '1' : '0' },
+  });
+  const historyRef = useRef({ history, draft });
+  historyRef.current = { history, draft };
 
   useEffect(() => () => runner.dispose(), [runner]);
 
@@ -47,7 +60,7 @@ export default function SqlFormatter({ recordActivity }: ToolViewProps) {
     runner.run({ input, options: JSON.parse(optionsKey) as SqlOptions }).then((reply) => {
       setOutcome(reply);
       setRunning(false);
-      if (record && reply.output !== undefined) recordRef.current('format');
+      if (record && reply.output !== undefined) historyRef.current.history.commit(historyRef.current.draft(reply.output));
     }, (error: unknown) => {
       if (error instanceof WorkerSupersededError) return;
       setOutcome({ error: { code: error instanceof WorkerTimeoutError ? 'timeout' : 'failed' } });
@@ -64,6 +77,7 @@ export default function SqlFormatter({ recordActivity }: ToolViewProps) {
   const error = outcome?.error;
   const output = outcome?.output ?? '';
   const field = useFieldError(error?.code === 'syntax');
+  useIdleHistory(history, () => auto && output && !sample.isSample ? draft(output) : undefined, [output]);
   const where = error?.line ? t('sql.at', { line: error.line, column: error.column ?? 1 }) : '';
 
   return <Paper component="form" className="panel" autoComplete="off"
@@ -92,6 +106,7 @@ export default function SqlFormatter({ recordActivity }: ToolViewProps) {
     <Textarea label={t('common.output')} readOnly value={output} spellCheck={false} {...outputRows(output, 6, 24)}
       classNames={{ input: 'mono-input' }} />
     <ToolActions auto={auto} primary={{ label: t('sql.action'), busy: running && !auto }} copyValue={output} clipboard={clipboard}
+      onCopy={() => { if (!sample.isSample) history.commit(draft(output)); }}
       onClear={() => { sample.clear(); setOutcome(undefined); clipboard.reset(); }} clearDisabled={!input && !outcome} />
   </Paper>;
 }

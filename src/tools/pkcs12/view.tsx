@@ -2,7 +2,7 @@ import { Alert, Button, Paper, TextInput } from '@mantine/core';
 import { ToolActions } from '../../shared/tool-actions.tsx';
 import { ToolError } from '../../shared/tool-feedback.tsx';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import type { ToolViewProps } from '../../app/tool.ts';
+import { useToolHistory } from '../../app/history/react.ts';
 import { useT } from '../../i18n/context.tsx';
 import type { MessageKey } from '../../i18n/messages/en.ts';
 import { FileDropInput } from '../../shared/file-drop-input.tsx';
@@ -55,7 +55,7 @@ function stopJob(job: Job | undefined) {
   job.worker.terminate();
 }
 
-export default function Pkcs12({ recordActivity }: ToolViewProps) {
+export default function Pkcs12() {
   const t = useT();
   const [file, setFile] = useState<File>();
   const [password, setPassword] = useState('');
@@ -65,6 +65,25 @@ export default function Pkcs12({ recordActivity }: ToolViewProps) {
   const active = useRef<Job | undefined>(undefined);
 
   useEffect(() => () => stopJob(active.current), []);
+
+  /**
+   * Keeps the extracted certificates and keys and the password, but never the .p12 file itself, only its name.
+   * A restore shows the saved results; extracting again needs the file.
+   */
+  const history = useToolHistory('pkcs12', {
+    restore(entry) {
+      cancel();
+      setFile(undefined);
+      setError(undefined);
+      setPassword(entry.extra?.password ?? '');
+      try {
+        const saved = JSON.parse(entry.extra?.contents ?? 'null') as Pkcs12Contents | null;
+        setResult(saved && Array.isArray(saved.certificates) && Array.isArray(saved.privateKeys) ? saved : undefined);
+      } catch {
+        setResult(undefined);
+      }
+    },
+  });
 
   function cancel() {
     stopJob(active.current);
@@ -94,6 +113,7 @@ export default function Pkcs12({ recordActivity }: ToolViewProps) {
     try { worker = new ExtractWorker(); }
     catch { setError('pkcs12.worker'); return; }
     const job: Job = { worker };
+    const used = { name: file.name, password };
     active.current = job;
     setBusy(true);
     setPassword('');
@@ -119,7 +139,11 @@ export default function Pkcs12({ recordActivity }: ToolViewProps) {
         return;
       }
       setResult(data.contents);
-      recordActivity('extract');
+      const { certificates, privateKeys } = data.contents;
+      history.commit({
+        action: 'extract', output: [...certificates, ...privateKeys].map(({ pem }) => pem).join(''),
+        extra: { file: used.name, password: used.password, contents: JSON.stringify(data.contents) },
+      });
     };
     worker.postMessage({ file, password } satisfies ExtractRequest);
   }
