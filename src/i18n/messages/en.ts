@@ -40,12 +40,6 @@ export const en = {
   'groups.generators': 'Generators',
   'groups.api': 'API tools',
 
-  'history.save': 'Save activity on this device',
-  'history.clear': 'Clear history',
-  'history.hint': 'Keeps up to {limit} recent tool actions and their times here. Turning it off clears this history.',
-  'history.unavailable': 'Local history storage is unavailable.',
-  'history.off': 'Local history is off.',
-  'history.empty': 'No activity yet.',
 
   'downloads.webTitle': 'Install the web app',
   'downloads.webAndroid': 'On Android or desktop, open your browser menu and choose Install app when available.',

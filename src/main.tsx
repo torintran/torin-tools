@@ -8,6 +8,7 @@ import { LocaleProvider } from './i18n/context.tsx';
 import { resolveLocale } from './i18n/locales.ts';
 import { isKnownPage } from './app/pages.ts';
 import { appRoot, assetUrl, normalizeStartUrl } from './app/router.ts';
+import { removeLegacyActivity } from './app/history/settings.ts';
 import '@mantine/core/styles/baseline.css';
 import '@mantine/core/styles/default-css-variables.css';
 import '@mantine/core/styles/global.css';
@@ -47,6 +48,7 @@ function preferredLocale() {
 }
 
 normalizeStartUrl(isKnownPage, preferredLocale());
+try { removeLegacyActivity(window.localStorage); } catch { /* Storage blocked. */ }
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

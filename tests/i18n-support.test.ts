@@ -24,7 +24,7 @@ test('resolveLocale reads storage first and otherwise follows browser language w
 
 test('message catalogs cover the same keys and format placeholders', () => {
   assert.deepEqual(Object.keys(vi).sort(), Object.keys(en).sort());
-  assert.equal(formatMessage(en['history.hint'], { limit: 50 }).includes('50'), true);
+  assert.equal(formatMessage(en['uuid.quantity'], { max: 100 }).includes('100'), true);
   assert.equal(formatMessage(vi['updates.available'], { version: '1.2.3' }).includes('1.2.3'), true);
 });
 
