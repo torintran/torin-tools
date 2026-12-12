@@ -10,6 +10,9 @@ import { useClipboard } from '../../shared/use-clipboard.ts';
 import { charsets, type Charset } from './charset.ts';
 import { convertText, type FileOptions, type TextOptions } from './convert.ts';
 import { Base64Options, defaultBase64Options } from './options.tsx';
+import { useSampleInput } from '../../shared/use-sample-input.ts';
+
+const sampleText = { encode: "Hello, Torin Tools! Xin chào 👋", decode: 'SGVsbG8sIFRvcmluIFRvb2xzISBYaW4gY2jDoG8g8J+Riw==' };
 
 function convert(input: string, settings: FileOptions, charset: Charset | 'auto', failed: string) {
   const options: TextOptions = settings.mode === 'encode'
@@ -25,10 +28,11 @@ function convert(input: string, settings: FileOptions, charset: Charset | 'auto'
 export function Base64Text({ recordActivity }: ToolViewProps) {
   const t = useT();
   const [urlOptions, setOption] = useToolOptions({ mode: ['encode', 'decode'], auto: ['0', '1'] }, { mode: 'encode', auto: '1' });
-  const [input, setInput] = useState('');
   const [settings, setSettings] = useState<FileOptions>(() => urlOptions.mode === 'decode'
     ? { ...defaultBase64Options, mode: 'decode', alphabet: 'auto' }
     : defaultBase64Options);
+  const sample = useSampleInput('base64', sampleText[settings.mode]);
+  const input = sample.value;
   const [charset, setCharset] = useState<Charset | 'auto'>('utf-8');
   const clipboard = useClipboard();
   const conversion = useAutoConvert(input, (value) => convert(value, settings, charset, t('base64.failed')),
@@ -69,10 +73,10 @@ export function Base64Text({ recordActivity }: ToolViewProps) {
         onChange={(next) => { setOption('auto', next ? '1' : '0'); conversion.setAuto(next); clipboard.reset(); }} />
     </div>
     <div className="editors">
-      <Textarea label={t('common.input')} value={input} maxLength={2_000_000} spellCheck={false} autoCapitalize="off" autoCorrect="off"
+      <Textarea label={t('common.input')} value={input} {...sample.fieldProps(clearResult)} maxLength={2_000_000} spellCheck={false} autoCapitalize="off" autoCorrect="off"
         {...field.inputProps}
         placeholder={settings.mode === 'encode' ? t('base64.placeholder.encode') : t('base64.placeholder.decode')}
-        onChange={(event) => { setInput(event.target.value); clearResult(); }} />
+        onChange={(event) => { sample.set(event.target.value); clearResult(); }} />
       <Textarea label={t('common.output')} readOnly value={output} spellCheck={false} placeholder={t('base64.placeholder.output')} />
     </div>
     {result?.error && <ToolError id={field.errorId} live={conversion.auto} message={result.error}
@@ -86,6 +90,6 @@ export function Base64Text({ recordActivity }: ToolViewProps) {
     <ToolActions auto={conversion.auto}
       primary={{ label: settings.mode === 'encode' ? t('base64.encodeText') : t('base64.decodeText') }}
       copyValue={output} clipboard={clipboard}
-      onClear={() => { setInput(''); clearResult(); }} clearDisabled={!input} />
+      onClear={() => { sample.clear(); clearResult(); }} clearDisabled={!input} />
   </Paper>;
 }

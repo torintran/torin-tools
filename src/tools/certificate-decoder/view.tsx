@@ -157,6 +157,15 @@ export default function CertificateDecoder({ recordActivity }: ToolViewProps) {
     }
   }
 
+  async function loadExample() {
+    const { sampleCertificate } = await import('./sample.ts');
+    setText(sampleCertificate);
+    setFile(undefined);
+    setNotice('');
+    clipboard.reset();
+    setSource({ kind: 'text', value: sampleCertificate });
+  }
+
   function clear() {
     setText('');
     setFile(undefined);
@@ -206,7 +215,9 @@ export default function CertificateDecoder({ recordActivity }: ToolViewProps) {
       {certs && certs.length > 1 && <p className="hint" role="status">{t('cert.chainCount', { count: certs.length })}</p>}
       <ToolActions auto autoLabel={t('cert.auto')} clipboard={clipboard}
         copyValue={certs ? report(certs) : ''} copyLabel={t('csrDecoder.copyReport')}
-        onClear={clear} clearDisabled={!text && !file && !notice} />
+        onClear={clear} clearDisabled={!text && !file && !notice}>
+        <Button type="button" onClick={() => void loadExample()}>{t('cert.example')}</Button>
+      </ToolActions>
     </Paper>
     {certs?.map((cert, index) => <Certificate key={index + cert.fingerprints.sha256} cert={cert} index={index} total={certs.length} />)}
   </>;

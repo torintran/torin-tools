@@ -2,7 +2,8 @@ import { Button, Checkbox, Paper, Select, Textarea, TextInput } from '@mantine/c
 import { useEffect, useRef, useState } from 'react';
 import type { ToolViewProps } from '../../app/tool.ts';
 import { useToolOptions } from '../../app/url-options.ts';
-import { useT } from '../../i18n/context.tsx';
+import { useLocale, useT } from '../../i18n/context.tsx';
+import { useSampleInput } from '../../shared/use-sample-input.ts';
 import type { MessageKey } from '../../i18n/messages/en.ts';
 import { outputRows } from '../../shared/autosize.ts';
 import { ToolActions } from '../../shared/tool-actions.tsx';
@@ -13,6 +14,8 @@ import { ValueRows } from '../../shared/value-rows.tsx';
 import { cases, convertCase, maxInputLength, slugify, type CaseName } from './case.ts';
 
 const maxSlugLength = 200;
+/** Vietnamese shows how slugs drop diacritics. */
+const sampleText = { en: 'Hello World from Torin Tools', vi: 'Xin chào thế giới từ Torin Tools' };
 const lengthValid = (value: string) => /^\d{1,3}$/.test(value) && Number(value) <= maxSlugLength;
 
 export default function CaseConverter({ recordActivity }: ToolViewProps) {
@@ -20,7 +23,9 @@ export default function CaseConverter({ recordActivity }: ToolViewProps) {
   const [options, setOption] = useToolOptions({
     mode: ['case', 'slug'], case: cases, separator: ['-', '_'], max: lengthValid, lower: ['0', '1'],
   }, { mode: 'case', case: 'camel', separator: '-', max: '0', lower: '1' });
-  const [input, setInput] = useState('');
+  const { locale } = useLocale();
+  const sample = useSampleInput('case-converter', sampleText[locale === 'vi' ? 'vi' : 'en']);
+  const input = sample.value;
   const [max, setMax] = useState(options.max);
   const recorded = useRef(false);
   const clipboard = useClipboard();
@@ -35,8 +40,8 @@ export default function CaseConverter({ recordActivity }: ToolViewProps) {
   const output = isSlug ? slug : selected;
 
   useEffect(() => {
-    if (input && !recorded.current) { recorded.current = true; recordActivity(options.mode); }
-  }, [input, options.mode, recordActivity]);
+    if (input && !sample.isSample && !recorded.current) { recorded.current = true; recordActivity(options.mode); }
+  }, [input, sample.isSample, options.mode, recordActivity]);
 
   return <Paper component="form" className="panel" autoComplete="off" onSubmit={(event) => event.preventDefault()}>
     <ToolNote>{t('case.note')}</ToolNote>
@@ -62,10 +67,10 @@ export default function CaseConverter({ recordActivity }: ToolViewProps) {
       </div>
       {!lengthValid(max) && <ToolError id={maxField.errorId} live message={t('case.error.maxLength', { max: maxSlugLength })} />}
     </>}
-    <Textarea label={t('common.input')} description={t('case.inputHint')} value={input} maxLength={maxInputLength}
+    <Textarea label={t('common.input')} value={input} {...sample.fieldProps(() => clipboard.reset(), t('case.inputHint'))} maxLength={maxInputLength}
       spellCheck={false} autoCapitalize="off" autoCorrect="off" autosize minRows={2} maxRows={12}
       classNames={{ input: 'mono-input' }} placeholder={t(isSlug ? 'case.placeholder.slug' : 'case.placeholder.case')}
-      onChange={(event) => { setInput(event.currentTarget.value); clipboard.reset(); }} />
+      onChange={(event) => { sample.set(event.currentTarget.value); clipboard.reset(); }} />
     {!isSlug && !multiline && <ValueRows rows={rows} label={t('case.results')} clipboard={clipboard} />}
     {!isSlug && multiline && <Select label={t('case.case')} value={options.case}
       data={cases.map((value) => ({ value, label: t(('case.case.' + value) as MessageKey) }))}
@@ -74,9 +79,9 @@ export default function CaseConverter({ recordActivity }: ToolViewProps) {
       <Textarea label={t('common.output')} readOnly value={output} spellCheck={false} {...outputRows(output, 2, 12)}
         classNames={{ input: 'mono-input' }} />
       <ToolActions copyValue={output} clipboard={clipboard}
-        onClear={() => { setInput(''); clipboard.reset(); }} clearDisabled={!input} />
+        onClear={() => { sample.clear(); clipboard.reset(); }} clearDisabled={!input} />
     </>}
     {!isSlug && !multiline && <ToolActions clipboard={clipboard}
-      onClear={() => { setInput(''); clipboard.reset(); }} clearDisabled={!input} />}
+      onClear={() => { sample.clear(); clipboard.reset(); }} clearDisabled={!input} />}
   </Paper>;
 }

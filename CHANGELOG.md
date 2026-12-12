@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Tools now open ready to use. UUID Generator shows a fresh UUID on arrival and makes a new one when you switch versions. JSON Formatter, JSON ↔ YAML ↔ CSV, Base64, URL, HTML entities, JWT Decoder, Regex Tester, Hash, QR Code, SQL, Case Converter, Number Base, Whitespace Remover and Text Diff start with a working example. Pasting replaces the example in one step, and Clear keeps the field empty for the rest of your visit. Examples are never stored.
+- X.509 Certificate Decoder has a **Load example** button, and Color Converter has **Random color**.
+- Text Diff's added/removed counts now meet WCAG contrast.
+
 ## 0.7.0
 
 - Typing stays responsive with large inputs: auto-convert waits for a 300 ms pause once the input passes 100,000 characters, and large outputs no longer re-measure their height on every keystroke (5 keystrokes with a 2 MB JSON → YAML output went from about 12 s of CPU to 2 s).

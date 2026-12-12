@@ -1,4 +1,4 @@
-import { Badge, SegmentedControl, Table } from '@mantine/core';
+import { SegmentedControl, Table } from '@mantine/core';
 import type { Change } from 'diff';
 import { Fragment, useMemo, useState } from 'react';
 import { useT } from '../../i18n/context.tsx';
@@ -26,8 +26,9 @@ export function DiffResult({ result }: { result: Change[] }) {
   return <section className="diff-result" aria-label={t('textDiff.result')}>
     <div className="tool-toolbar">
       <div className="diff-counts" role="status">
-        <Badge color="green">{t('textDiff.added', { count: added })}</Badge>
-        <Badge color="red">{t('textDiff.removed', { count: removed })}</Badge>
+        {/* Plain text in the diff colors: Mantine's light badges miss the 4.5:1 contrast ratio. */}
+        <span className="diff-count diff-added">{t('textDiff.added', { count: added })}</span>
+        <span className="diff-count diff-removed">{t('textDiff.removed', { count: removed })}</span>
       </div>
       <SegmentedControl aria-label={t('textDiff.layout')} value={layout} onChange={setLayout}
         data={[{ value: 'split', label: t('textDiff.split') }, { value: 'unified', label: t('textDiff.unified') }]} />

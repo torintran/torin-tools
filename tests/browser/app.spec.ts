@@ -94,7 +94,8 @@ test('local tools work offline, with balanced viewport and no stored token', asy
   await expect(page.getByText('HMAC with SHA-256')).toBeVisible();
   await openToolFromNavigation(page, 'Encoding', 'Base64 Encode / Decode');
   await openToolFromNavigation(page, 'Tokens', 'JWT Decoder');
-  await expect(page.getByLabel('Signed JWT')).toHaveValue('');
+  // Coming back shows the built-in example again, never the token typed earlier.
+  await expect(page.getByLabel('Signed JWT')).not.toHaveValue(jwt);
   const state = await page.evaluate(() => ({
     viewport: document.documentElement.clientWidth,
     content: document.documentElement.scrollWidth,

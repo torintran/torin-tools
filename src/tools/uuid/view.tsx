@@ -1,5 +1,5 @@
 import { Button, Paper, Select, Textarea, TextInput } from '@mantine/core';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ToolViewProps } from '../../app/tool.ts';
 import { useToolOptions } from '../../app/url-options.ts';
 import { useT } from '../../i18n/context.tsx';
@@ -7,9 +7,11 @@ import type { MessageKey } from '../../i18n/messages/en.ts';
 import { ToolActions } from '../../shared/tool-actions.tsx';
 import { ToolError } from '../../shared/tool-feedback.tsx';
 import { ToolNote } from '../../shared/tool-note.tsx';
+import { useSampleInput } from '../../shared/use-sample-input.ts';
 import { useClipboard } from '../../shared/use-clipboard.ts';
 import {
   generateUuids,
+  generateUuidsSync,
   MAX_UUID_COUNT,
   type NamespaceId,
   type UuidVersion,
@@ -28,42 +30,60 @@ export default function UuidGenerator({ recordActivity }: ToolViewProps) {
   const [count, setCount] = useState(options.count);
   const [namespaceId, setNamespaceId] = useState<NamespaceId>('dns');
   const [customNamespace, setCustomNamespace] = useState('');
-  const [name, setName] = useState('');
-  const [output, setOutput] = useState('');
+  const nameInput = useSampleInput('uuid:name', 'example.com');
+  const name = nameInput.value;
+  // First view shows UUIDs right away (generated in the browser on first render, never at build time).
+  const [output, setOutput] = useState(() => {
+    try {
+      return generateUuidsSync({ version, count: Number(count), namespaceId, customNamespace, name })?.join('\n') ?? '';
+    } catch {
+      return '';
+    }
+  });
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const generation = useRef(0);
   const needsName = version === 'v3' || version === 'v5';
 
-  async function run(event: React.FormEvent) {
-    event.preventDefault();
-    if (busy) return;
+  // v5 needs async Web Crypto, so it fills in just after the first render.
+  useEffect(() => { if (!output) void generate(version, false); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  async function generate(nextVersion: UuidVersion, record: boolean) {
+    const current = ++generation.current;
     setBusy(true);
     setError('');
     clipboard.reset();
     try {
       const values = await generateUuids({
-        version,
+        version: nextVersion,
         count: Number(count),
         namespaceId,
         customNamespace,
         name,
       });
+      if (current !== generation.current) return;
       setOutput(values.join('\n'));
-      recordActivity('generate');
+      if (record) recordActivity('generate');
     } catch (failure) {
+      if (current !== generation.current) return;
       setOutput('');
       setError(failure instanceof Error ? failure.message : t('uuid.failed'));
     } finally {
-      setBusy(false);
+      if (current === generation.current) setBusy(false);
     }
   }
 
-  return <Paper component="form" className="panel" onSubmit={(event) => void run(event)} autoComplete="off" noValidate>
+  function run(event: React.FormEvent) {
+    event.preventDefault();
+    if (!busy) void generate(version, true);
+  }
+
+  return <Paper component="form" className="panel" onSubmit={run} autoComplete="off" noValidate>
     <ToolNote>{t('uuid.scope')}</ToolNote>
     <div className="segmented tool-mode" role="group" aria-label={t('uuid.version')}>
       {versions.map((item) => <Button key={item} type="button" disabled={busy}
         variant={item === version ? 'filled' : 'subtle'} aria-pressed={item === version}
-        onClick={() => { setOption('version', item); setError(''); clipboard.reset(); }}>
+        onClick={() => { setOption('version', item); void generate(item, false); }}>
         {t(('uuid.version.' + item) as MessageKey)}
       </Button>)}
     </div>
@@ -85,9 +105,9 @@ export default function UuidGenerator({ recordActivity }: ToolViewProps) {
           value={customNamespace} disabled={busy} spellCheck={false}
           placeholder={t('uuid.customNamespacePlaceholder')}
           onChange={(event) => setCustomNamespace(event.currentTarget.value)} />}
-        <TextInput label={t('uuid.nameLabel')} value={name} disabled={busy} spellCheck={false}
+        <TextInput label={t('uuid.nameLabel')} value={name} {...nameInput.fieldProps()} disabled={busy} spellCheck={false}
           placeholder={t('uuid.namePlaceholder')}
-          onChange={(event) => setName(event.currentTarget.value)} />
+          onChange={(event) => nameInput.set(event.currentTarget.value)} />
       </>}
     </div>
     {error && <ToolError message={error} />}

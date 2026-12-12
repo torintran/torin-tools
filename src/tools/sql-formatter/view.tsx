@@ -13,6 +13,9 @@ import { useClipboard } from '../../shared/use-clipboard.ts';
 import { dialectNames, maxInputLength, type SqlOptions } from './format.ts';
 import type { SqlJob, SqlReply } from './worker.ts';
 import SqlWorker from './worker.ts?worker';
+import { useSampleInput } from '../../shared/use-sample-input.ts';
+
+const sampleSql = 'select u.id, u.name, count(o.id) as orders from users u left join orders o on o.user_id = u.id where u.active = true group by u.id, u.name order by orders desc limit 10;';
 
 const timeoutMs = 5000;
 const delayMs = 200;
@@ -23,7 +26,8 @@ export default function SqlFormatter({ recordActivity }: ToolViewProps) {
   const [options, setOption] = useToolOptions({
     dialect: dialectNames, indent: ['2', '4', 'tab'], keywords: ['upper', 'lower', 'preserve'], auto: ['0', '1'],
   }, { dialect: 'sql', indent: '2', keywords: 'upper', auto: '1' });
-  const [input, setInput] = useState('');
+  const sample = useSampleInput('sql-formatter', sampleSql);
+  const input = sample.value;
   const [outcome, setOutcome] = useState<Outcome>();
   const [running, setRunning] = useState(false);
   const [auto, setAuto] = useState(options.auto === '1');
@@ -79,15 +83,15 @@ export default function SqlFormatter({ recordActivity }: ToolViewProps) {
     <div className="tool-toolbar">
       <AutoConvertToggle checked={auto} onChange={(next) => { setOption('auto', next ? '1' : '0'); setAuto(next); clipboard.reset(); }} />
     </div>
-    <Textarea label={t('common.input')} value={input} maxLength={maxInputLength} spellCheck={false} autoCapitalize="off"
+    <Textarea label={t('common.input')} value={input} {...sample.fieldProps(() => { if (!auto) setOutcome(undefined); })} maxLength={maxInputLength} spellCheck={false} autoCapitalize="off"
       autoCorrect="off" className="compact-editor" classNames={{ input: 'code-input' }} placeholder={t('sql.placeholder')}
-      {...field.inputProps} onChange={(event) => { setInput(event.currentTarget.value); if (!auto) setOutcome(undefined); }} />
+      {...field.inputProps} onChange={(event) => { sample.set(event.currentTarget.value); if (!auto) setOutcome(undefined); }} />
     {error && error.code !== 'empty' && <ToolError id={field.errorId} live={auto}
       message={t(('sql.error.' + error.code) as MessageKey, { max: '1 MB' }) + (where ? ' ' + where : '')}
       hint={error.code === 'syntax' ? <>{t('sql.error.syntaxHint')}{error.detail && <> <code>{error.detail}</code></>}</> : undefined} />}
     <Textarea label={t('common.output')} readOnly value={output} spellCheck={false} {...outputRows(output, 6, 24)}
       classNames={{ input: 'mono-input' }} />
     <ToolActions auto={auto} primary={{ label: t('sql.action'), busy: running && !auto }} copyValue={output} clipboard={clipboard}
-      onClear={() => { setInput(''); setOutcome(undefined); clipboard.reset(); }} clearDisabled={!input && !outcome} />
+      onClear={() => { sample.clear(); setOutcome(undefined); clipboard.reset(); }} clearDisabled={!input && !outcome} />
   </Paper>;
 }

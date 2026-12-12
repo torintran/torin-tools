@@ -1,5 +1,4 @@
 import { Button, Paper, Select, Textarea } from '@mantine/core';
-import { useState } from 'react';
 import type { ToolViewProps } from '../../app/tool.ts';
 import { useToolOptions } from '../../app/url-options.ts';
 import { useT } from '../../i18n/context.tsx';
@@ -9,6 +8,9 @@ import { ToolNote } from '../../shared/tool-note.tsx';
 import { useAutoConvert } from '../../shared/use-auto-convert.ts';
 import { useClipboard } from '../../shared/use-clipboard.ts';
 import { convertUrl, type UrlMode, type UrlScope } from './codec.ts';
+import { useSampleInput } from '../../shared/use-sample-input.ts';
+
+const sampleUrl = { encode: 'https://example.com/search?q=xin chào&lang=vi', decode: 'https%3A%2F%2Fexample.com%2Fsearch%3Fq%3Dxin%20ch%C3%A0o%26lang%3Dvi' };
 
 function convert(input: string, mode: UrlMode, scope: UrlScope, failed: string) {
   try {
@@ -27,7 +29,8 @@ export default function UrlEncoder({ recordActivity }: ToolViewProps) {
     { mode: 'encode', scope: 'component', auto: '1' });
   const mode = options.mode as UrlMode;
   const scope = options.scope as UrlScope;
-  const [input, setInput] = useState('');
+  const sample = useSampleInput('url-encoder', sampleUrl[mode]);
+  const input = sample.value;
   const clipboard = useClipboard();
   const conversion = useAutoConvert(input, (value) => convert(value, mode, scope, t('urlEncoder.failed')),
     [mode, scope, t], options.auto === '1');
@@ -73,10 +76,10 @@ export default function UrlEncoder({ recordActivity }: ToolViewProps) {
         onChange={(next) => { setOption('auto', next ? '1' : '0'); conversion.setAuto(next); clipboard.reset(); }} />
     </div>
     <div className="editors">
-      <Textarea label={t('common.input')} value={input} maxLength={2_000_000} spellCheck={false}
+      <Textarea label={t('common.input')} value={input} {...sample.fieldProps(clearResult)} maxLength={2_000_000} spellCheck={false}
         autoCapitalize="off" autoCorrect="off" {...field.inputProps}
         placeholder={mode === 'encode' ? t('urlEncoder.placeholder.encode') : t('urlEncoder.placeholder.decode')}
-        onChange={(event) => { setInput(event.target.value); clearResult(); }} />
+        onChange={(event) => { sample.set(event.target.value); clearResult(); }} />
       <Textarea label={t('common.output')} readOnly value={output} spellCheck={false}
         placeholder={t('urlEncoder.placeholder.output')} />
     </div>
@@ -86,6 +89,6 @@ export default function UrlEncoder({ recordActivity }: ToolViewProps) {
     <ToolActions auto={conversion.auto}
       primary={{ label: mode === 'encode' ? t('urlEncoder.encodeAction') : t('urlEncoder.decodeAction') }}
       copyValue={output} clipboard={clipboard}
-      onClear={() => { setInput(''); clearResult(); }} clearDisabled={!input} />
+      onClear={() => { sample.clear(); clearResult(); }} clearDisabled={!input} />
   </Paper>;
 }

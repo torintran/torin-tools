@@ -8,6 +8,7 @@ import { useClipboard } from '../../shared/use-clipboard.ts';
 import { ToolActions } from '../../shared/tool-actions.tsx';
 import { ToolError, ToolWarning, useFieldError } from '../../shared/tool-feedback.tsx';
 import { decodeJwt, inspectFields, JwtError, jwtFromInput } from './codec.ts';
+import { useSampleInput } from '../../shared/use-sample-input.ts';
 import { JwtKeyFields, selectedKey, type KeyFieldsState } from './key-fields.tsx';
 import { exampleJwt, isJwtAlgorithm, verifyJwtSignature, type JwtAlgorithm } from './signature.ts';
 
@@ -20,12 +21,20 @@ const algKeys = new Set([
   'ES256', 'ES384', 'ES512', 'ES256K', 'EdDSA', 'Ed25519', 'Ed448',
 ]);
 
+/** Fixed HS256 example (expires 2100), signed with `sampleKey` so Verify works on first view. */
+const sampleToken = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkphbmUgRG9lIiwiaXNzIjoiaHR0cHM6Ly90b29scy50b3JpbnRyYW4uY29tIiwiaWF0IjoxNzY3MjI1NjAwLCJleHAiOjQxMDI0NDQ4MDB9.8h3na42MCbpOP0dk5dm3Fxgxx7jg1iUpRyeypRbRruY';
+const sampleKey = 'torin-tools-demo-secret-change-me';
+
 export function JwtDecoder({ recordActivity }: ToolViewProps) {
   const t = useT();
-  const [token, setToken] = useState('');
+  const tokenInput = useSampleInput('jwt:token', sampleToken);
+  const token = tokenInput.value;
+  const setToken = tokenInput.set;
   const [display, setDisplay] = useState<'json' | 'fields'>('json');
   const [selectedAlgorithm, setSelectedAlgorithm] = useState<JwtAlgorithm>();
-  const [key, setKey] = useState('');
+  const [key, setKey] = useState(() => tokenInput.isSample ? sampleKey : '');
+  /** A pasted token replaces the example; drop the example key with it so Verify does not use it. */
+  function leaveSample() { if (key === sampleKey) setKey(''); }
   const [secretFormat, setSecretFormat] = useState<KeyFieldsState['secretFormat']>('text');
   const [error, setError] = useState('');
   const [verification, setVerification] = useState<{ weakKey: boolean }>();
@@ -126,17 +135,17 @@ export function JwtDecoder({ recordActivity }: ToolViewProps) {
   const field = useFieldError(Boolean(tokenError));
 
   return <Paper component="form" className="panel" onSubmit={run} autoComplete="off">
-    <Textarea label={t('jwt.token')} value={token} maxLength={1_000_000} spellCheck={false} autoCapitalize="off" autoCorrect="off"
+    <Textarea label={t('jwt.token')} value={token}
+      {...tokenInput.fieldProps(() => { leaveSample(); clearResult(); }, bearerStripped ? t('jwt.bearerStripped') : undefined)} maxLength={1_000_000} spellCheck={false} autoCapitalize="off" autoCorrect="off"
       className="compact-editor" disabled={busy} placeholder={t('jwt.tokenPlaceholder')} {...field.inputProps}
-      description={bearerStripped ? t('jwt.bearerStripped') : undefined}
-      onChange={(event) => { setToken(event.target.value); clearResult(); }} />
+      onChange={(event) => { setToken(event.target.value); leaveSample(); clearResult(); }} />
     {tokenError && <ToolError id={field.errorId} live={!error} message={tokenError}
       hint={result?.error ? t('jwt.errorHint') : undefined} />}
     {emptyPrompt && !token && <p className="hint" role="status">{t('jwt.empty')}</p>}
     <ToolActions primary={{ label: t('jwt.decode'), busy }} clipboard={clipboard}
       copyValue={token} copyLabel={t('jwt.copyToken')}
       onClear={() => {
-        setToken(''); setKey(''); setSelectedAlgorithm(undefined); setSecretFormat('text'); clearResult();
+        tokenInput.clear(); setKey(''); setSelectedAlgorithm(undefined); setSecretFormat('text'); clearResult();
       }} clearDisabled={busy || (!token && !key)}>
       <Button type="button" disabled={busy} onClick={() => void generateExample()}>{t('jwt.example')}</Button>
     </ToolActions>
