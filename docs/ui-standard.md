@@ -61,8 +61,9 @@ Thông báo lỗi lấy từ catalog dịch. Logic thuần ném lỗi có mã (v
 
 ## Quyền riêng tư
 
-- Không lưu input, output, khóa, token hay tên tệp vào storage, URL, log hoặc analytics.
-- localStorage chỉ chứa `torin.locale.v1` và `torin.tools.v1` (ID công cụ gần đây, ghim). Xem [quyền riêng tư](privacy.md).
+- Không gửi input, output, khóa, token hay tên tệp lên server, log hoặc analytics. Không ghi chúng vào URL.
+- localStorage chỉ chứa `torin.locale.v1`, `torin.tools.v1` (ID công cụ gần đây, ghim) và `torin.history.v1` (cài đặt lịch sử). Xem [quyền riêng tư](privacy.md).
+- Lịch sử là opt-in và chỉ nằm trong IndexedDB của trình duyệt. Công cụ ghi lịch sử bằng `useToolHistory` (`src/app/history/react.ts`): `commit` cho hành động rõ ràng (nút chính, Copy qua `ToolActions onCopy`), `commitIdle` khi Auto-convert và người dùng ngừng gõ 2 giây, `restore` để nạp lại mục người dùng chọn. Không ghi dữ liệu mẫu (`useSampleInput().isSample`) hay kết quả tự tạo khi mở trang, trừ khi người dùng sao chép. Khi lịch sử bật, câu ghi chú quyền riêng tư trên trang công cụ chuyển sang "Nothing is uploaded… history stays in this browser".
 - Tùy chọn có thể chia sẻ qua URL bằng `useToolOptions` (`src/app/url-options.ts`) với danh sách khóa và giá trị cho phép, ví dụ `/uuid/#version=v4&count=10`. Tùy chọn luôn nằm sau `#` để không bao giờ tới server.
 
 ## Accessibility và mobile

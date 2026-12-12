@@ -91,6 +91,10 @@ test('the store saves newest first, skips exact repeats, updates an editing sess
   assert.equal(entries[0].output, String(HISTORY_LIMIT - 1));
   assert.equal(bytes, entries.reduce((sum, entry) => sum + entry.bytes, 0));
   assert.equal(entries.some(({ id }) => id === first || id === second), false);
+  // Saving content that already exists moves that entry to the top rather than adding a copy.
+  const again = await store.save({ toolId: 'uuid', action: 'generate', output: '5' });
+  assert.equal(store.snapshot().entries[0].id, again);
+  assert.equal(store.snapshot().entries.filter(({ output }) => output === '5').length, 1);
 });
 
 test('the store deletes one entry, one tool or everything, and drops unknown or malformed records', async () => {

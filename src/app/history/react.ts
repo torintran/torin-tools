@@ -57,6 +57,12 @@ export async function setHistoryEnabled(enabled: boolean, deleteSaved = false): 
   return saved;
 }
 
+/** Forgets the user's answer (used by "Clear all local data"); history is off and the question returns. */
+export function resetHistorySettings() {
+  try { localStore()?.removeItem(HISTORY_SETTINGS_KEY); } catch { /* Storage blocked. */ }
+  notifySettings();
+}
+
 // Store ------------------------------------------------------------------------------------------
 
 let store: HistoryStore | undefined;
@@ -138,6 +144,9 @@ export function useToolHistory(toolId: string, { restore }: { restore?: (entry: 
     idle.current = undefined;
     save(pending.draft, true);
   }
+
+  // Open the database as soon as history is on, so a save right before leaving the page is not lost to a slow first open.
+  useEffect(() => { if (enabled) void historyStore().refresh().catch(() => {}); }, [enabled]);
 
   useEffect(() => {
     function take() {

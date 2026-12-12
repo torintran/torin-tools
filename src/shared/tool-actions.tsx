@@ -20,13 +20,15 @@ export type PrimaryAction = {
  * When `auto` is on, the primary button is replaced by an "Auto-converting" label
  * so users never see a greyed-out primary button without an explanation.
  */
-export function ToolActions({ primary, auto, autoLabel, copyValue, copyLabel, clipboard, onClear, clearDisabled, children }: {
+export function ToolActions({ primary, auto, autoLabel, copyValue, copyLabel, clipboard, onCopy, onClear, clearDisabled, children }: {
   primary?: PrimaryAction;
   auto?: boolean;
   autoLabel?: string;
   copyValue?: string;
   copyLabel?: string;
   clipboard?: Clipboard;
+  /** Runs after Copy, for example to save the copied result to history. */
+  onCopy?: () => void;
   onClear?: () => void;
   clearDisabled?: boolean;
   children?: ReactNode;
@@ -41,7 +43,7 @@ export function ToolActions({ primary, auto, autoLabel, copyValue, copyLabel, cl
       </Button>}
     {copyValue !== undefined && clipboard && <Button type="button" disabled={!copyValue}
       leftSection={<Copy size={16} aria-hidden="true" />}
-      onClick={() => void clipboard.copy(copyValue)}>
+      onClick={() => { void clipboard.copy(copyValue); onCopy?.(); }}>
       {copyLabel ?? t('common.copyOutput')}
     </Button>}
     {children}

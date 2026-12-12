@@ -181,7 +181,7 @@ export class HistoryStore {
 
   /**
    * Saves a draft as the newest entry. With `replace`, updates that entry instead (keeping its id) so an
-   * editing session stays one entry. Identical content to the tool's newest entry is not saved twice.
+   * editing session stays one entry. Content identical to an earlier entry moves that entry to the top.
    * Resolves to the id of the entry that holds the draft.
    */
   save(draft: HistoryDraft, replace?: string): Promise<string | undefined> {
@@ -190,7 +190,9 @@ export class HistoryStore {
       const current = await this.readAll();
       const newest = current.find((entry) => entry.toolId === draft.toolId);
       if (newest && sameContent(newest, draft)) { this.publish(current); return newest.id; }
-      const id = replace && current.some((entry) => entry.id === replace) ? replace : this.newId();
+      // The same content saved earlier (for example a restored item) moves to the top instead of repeating.
+      const earlier = current.find((entry) => sameContent(entry, draft));
+      const id = earlier ? earlier.id : replace && current.some((entry) => entry.id === replace) ? replace : this.newId();
       const entry = toEntry(draft, id, this.now());
       await this.backend.put(entry);
       const { keep, drop } = prune([entry, ...current.filter((item) => item.id !== id)]);
