@@ -18,6 +18,19 @@ async function pasteInto(page: Page, label: string, text: string) {
 
 /** Reloads the tool (dropping what is on screen), then restores its newest history item. */
 async function restoreNewest(page: Page, tool: string, count = 1) {
+  // Saving is asynchronous: wait until IndexedDB holds the entries before reloading.
+  await expect.poll(() => page.evaluate(async () => !(await indexedDB.databases()).some(({ name }) => name === 'torin') ? 0 : new Promise<number>((resolve) => {
+    // Opened only once the app has created it, so this check never creates an empty database.
+    const open = indexedDB.open('torin');
+    open.onerror = () => resolve(0);
+    open.onsuccess = () => {
+      const db = open.result;
+      if (!db.objectStoreNames.contains('history')) { db.close(); resolve(0); return; }
+      const request = db.transaction('history').objectStore('history').count();
+      request.onsuccess = () => { db.close(); resolve(request.result); };
+      request.onerror = () => { db.close(); resolve(0); };
+    };
+  }))).toBeGreaterThanOrEqual(count);
   await page.reload();
   await page.getByRole('button', { name: 'Show history for this tool' }).click();
   const panel = page.getByRole('dialog', { name: 'History & data' });
