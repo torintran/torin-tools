@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.8.0
 
 - New **History & data** drawer (clock icon in the header, and a History button on every tool page). History is off until you turn it on; on first visit Torin asks once. When on, what you create is kept only in this browser (IndexedDB, newest 100 items within 2 MB) and is never sent to a server. Search, filter by tool, restore an item into its tool, copy its input or output, delete one item or a tool's history, see the storage used, or clear all local data. Every tool saves to history, including the keys and passwords you type (HMAC key, JWT secret, P12 password, Postman API key), so a restore brings back the full result. File contents and backup ZIPs are never kept, only the file name and the result.
 - About now has a Privacy section, and the privacy note on each tool says when history is on.
