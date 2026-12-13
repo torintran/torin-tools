@@ -9,6 +9,7 @@ import { resolveLocale } from './i18n/locales.ts';
 import { isKnownPage } from './app/pages.ts';
 import { appRoot, assetUrl, normalizeStartUrl } from './app/router.ts';
 import { removeLegacyActivity } from './app/history/settings.ts';
+import { registerServiceWorker } from './app/sw-update.ts';
 import '@mantine/core/styles/baseline.css';
 import '@mantine/core/styles/default-css-variables.css';
 import '@mantine/core/styles/global.css';
@@ -60,5 +61,5 @@ createRoot(document.getElementById('root')!).render(
   </StrictMode>,
 );
 if (import.meta.env.PROD && !isTauri() && 'serviceWorker' in navigator) {
-  void navigator.serviceWorker.register(assetUrl('sw.js'), { scope: appRoot.pathname }).catch(() => {});
+  registerServiceWorker(assetUrl('sw.js'), appRoot.pathname);
 }

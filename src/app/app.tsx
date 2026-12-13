@@ -17,6 +17,7 @@ import { appPageMeta, isKnownPage } from './pages.ts';
 import { assetUrl, currentRoute, internalHref, navigate, routeHref, ROUTE_EVENT } from './router.ts';
 import { donate, hasDonate, socialLinks } from './support-config.ts';
 import { HistoryConsent } from './history/consent.tsx';
+import { UpdatePrompt } from './update-prompt.tsx';
 import { onOpenHistory, openHistory } from './history/events.ts';
 import { useHistorySettings } from './history/react.ts';
 
@@ -274,6 +275,7 @@ export function App() {
       </Suspense>}
     </Drawer>
     <HistoryConsent />
+    <UpdatePrompt />
     <Drawer id="mobile-search" className="mobile-search" opened={searchOpen} onClose={() => setSearchOpen(false)}
       position="top" size="100%" title={t('app.search.aria')} padding="md" zIndex={410}>
       {searchOpen && <QuickSearch autoFocus onNavigate={() => setSearchOpen(false)} />}

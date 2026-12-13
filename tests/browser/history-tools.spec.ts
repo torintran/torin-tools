@@ -37,6 +37,8 @@ test('Password Generator restores the generated passwords and their settings', a
   const output = page.getByRole('textbox', { name: 'Output' });
   await expect(output).toHaveValue(/^.{32}$/);
   const saved = await output.inputValue();
+  // Saving is asynchronous: leaving the page before IndexedDB commits would lose the entry.
+  await savedEntries(page, 1);
   await page.goto('/password-generator/');
   await expect(output).not.toHaveValue(saved);
   await restoreNewest(page, 'Password Generator');

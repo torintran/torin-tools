@@ -62,6 +62,10 @@ export const vi: MessageCatalog = {
   'updates.download': 'Tải bản v{version}',
   'updates.currentOk': 'Bạn đang dùng phiên bản mới nhất.',
   'updates.failed': 'Không kiểm tra được cập nhật. Kiểm tra kết nối rồi thử lại.',
+  'updates.ready': 'Đã có Torin Tools {version}. Tải lại để dùng bản mới.',
+  'updates.readyGeneric': 'Đã có phiên bản Torin Tools mới. Tải lại để dùng bản mới.',
+  'updates.reload': 'Tải lại',
+  'updates.later': 'Để sau',
 
   'about.summary': 'Torin Tools là bộ tiện ích cho developer với mã ứng dụng, giao diện và icon được viết riêng.',
   'about.credit': 'Do Torin Tran phát triển với sự hỗ trợ của Codex. Mã nguồn cấp phép Apache-2.0.',

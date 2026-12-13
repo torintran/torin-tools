@@ -60,6 +60,10 @@ export const en = {
   'updates.download': 'Download v{version}',
   'updates.currentOk': 'This version is up to date.',
   'updates.failed': 'Could not check for updates. Check your connection and try again.',
+  'updates.ready': 'Torin Tools {version} is ready. Reload to use it.',
+  'updates.readyGeneric': 'A new version of Torin Tools is ready. Reload to use it.',
+  'updates.reload': 'Reload',
+  'updates.later': 'Later',
 
   'about.summary': 'Torin Tools is a set of developer utilities with original application code, interface, and icons.',
   'about.credit': 'Developed by Torin Tran with assistance from Codex. Source licensed under Apache-2.0.',
