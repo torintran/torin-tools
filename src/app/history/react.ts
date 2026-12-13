@@ -127,6 +127,25 @@ export function useRestoreRequest(toolId: string, onRequest: (entry: HistoryEntr
   }, [toolId]);
 }
 
+// Pending saves --------------------------------------------------------------------------------
+
+const pendingFlushes = new Set<() => Promise<void>>();
+
+/**
+ * Saves every idle draft now instead of after the typing pause: before the app reloads for a new version,
+ * and when the page is hidden or closed, so the last two seconds of typing are not lost.
+ */
+export async function flushPendingHistory(): Promise<void> {
+  await Promise.all([...pendingFlushes].map((flush) => flush()));
+}
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('pagehide', () => { void flushPendingHistory(); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') void flushPendingHistory();
+  });
+}
+
 // Hook for tools ---------------------------------------------------------------------------------
 
 export type Draft = Omit<HistoryDraft, 'toolId'>;
@@ -151,22 +170,30 @@ export function useToolHistory(toolId: string, { restore, accepts }: {
   const enabledRef = useRef(enabled);
   enabledRef.current = enabled;
 
-  function save(draft: Draft, session: boolean) {
-    if (!enabledRef.current) return;
+  function save(draft: Draft, session: boolean): Promise<void> {
+    if (!enabledRef.current) return Promise.resolve();
     const replace = session && Date.now() - last.current.at < EDIT_SESSION_MS ? last.current.id : undefined;
-    void historyStore().save({ ...draft, toolId }, replace).then((id) => {
+    return historyStore().save({ ...draft, toolId }, replace).then((id) => {
       // Only idle saves open an editing session; an explicit save is never overwritten by later typing.
       if (id && session) last.current = { id, at: Date.now() };
     }, () => { /* Storage failure: history is best effort and never blocks the tool. */ });
   }
 
-  function flush() {
+  function flush(): Promise<void> {
     const pending = idle.current;
-    if (!pending) return;
+    if (!pending) return Promise.resolve();
     clearTimeout(pending.timer);
     idle.current = undefined;
-    save(pending.draft, true);
+    return save(pending.draft, true);
   }
+  const flushRef = useRef(flush);
+  flushRef.current = flush;
+
+  useEffect(() => {
+    const run = () => flushRef.current();
+    pendingFlushes.add(run);
+    return () => { pendingFlushes.delete(run); };
+  }, []);
 
   // Open the database as soon as history is on, so a save right before leaving the page is not lost to a slow first open.
   useEffect(() => { if (enabled) void historyStore().refresh().catch(() => {}); }, [enabled]);
@@ -182,7 +209,7 @@ export function useToolHistory(toolId: string, { restore, accepts }: {
     }
     take();
     restoreListeners.add(take);
-    return () => { restoreListeners.delete(take); flush(); };
+    return () => { restoreListeners.delete(take); void flush(); };
   }, [toolId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return {
@@ -190,12 +217,12 @@ export function useToolHistory(toolId: string, { restore, accepts }: {
     commit(draft: Draft) {
       if (idle.current) { clearTimeout(idle.current.timer); idle.current = undefined; }
       last.current = { at: 0 };
-      save(draft, false);
+      void save(draft, false);
     },
     commitIdle(draft: Draft) {
       if (!enabledRef.current) return;
       if (idle.current) clearTimeout(idle.current.timer);
-      idle.current = { draft, timer: setTimeout(flush, IDLE_SAVE_MS) };
+      idle.current = { draft, timer: setTimeout(() => void flush(), IDLE_SAVE_MS) };
     },
     /** Drops a pending idle save, for example when the input became invalid or was cleared. */
     cancelIdle() {

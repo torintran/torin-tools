@@ -51,6 +51,10 @@ self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(version).then((cache) => cache.addAll([...files, ...pages].map((file) =>
     new Request(file, { credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer' })))));
 });
+// The page asks for this only when the user picks Reload on the "new version" notice (src/app/sw-update.ts).
+self.addEventListener('message', (event) => {
+  if (event.data?.type === 'skip-waiting') void self.skipWaiting();
+});
 self.addEventListener('activate', (event) => {
   event.waitUntil(caches.keys().then(async (keys) => {
     await Promise.all(keys.filter((key) => key.startsWith('torin-static-') && key !== version).map((key) => caches.delete(key)));
