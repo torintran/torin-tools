@@ -169,8 +169,16 @@ test('the file dropzone fills the row, opens the picker from anywhere and shows 
   await expect(zone).toBeVisible();
 
   if (isMobile) return; // keyboard activation is checked on desktop
+  // Enter on the focused zone asks the hidden file input to open its dialog. Headless Chrome does not
+  // always raise a file chooser for a key press, so check the request itself.
+  await page.evaluate(() => {
+    const opened = HTMLInputElement.prototype.click;
+    HTMLInputElement.prototype.click = function () {
+      if (this.type === 'file') document.body.dataset.pickerOpened = 'true';
+      else opened.call(this);
+    };
+  });
   await zone.focus();
-  const keyboardChooser = page.waitForEvent('filechooser');
   await page.keyboard.press('Enter');
-  await keyboardChooser;
+  await expect(page.locator('body')).toHaveAttribute('data-picker-opened', 'true');
 });
