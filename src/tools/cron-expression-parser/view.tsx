@@ -35,10 +35,7 @@ export default function CronExpressionParser() {
   const [options, setOption] = useToolOptions({
     zone: (value: string) => value === 'local' || isTimeZone(value), count: ['5', '10'], days: ['or', 'and'],
   }, { zone: 'local', count: '5', days: 'or' });
-  const [input, setInputValue] = useState('*/15 9-17 * * 1-5');
-  /** The starting expression is an example and is not kept until the user changes it. */
-  const [edited, setEdited] = useState(false);
-  const setInput = (value: string) => { setInputValue(value); setEdited(true); };
+  const [input, setInput] = useState('');
   const [now] = useState(() => new Date());
   const zones = useMemo(zoneList, []);
   const localZone = useMemo(() => Intl.DateTimeFormat().resolvedOptions().timeZone, []);
@@ -74,7 +71,7 @@ export default function CronExpressionParser() {
   });
   /** The description and the next run times in UTC, so the entry reads the same in any time zone. */
   const historyOutput = info ? [description ?? '', ...runs.map((run) => run.toISOString())].filter(Boolean).join('\n') : '';
-  useIdleHistory(history, () => edited && historyOutput ? {
+  useIdleHistory(history, () => historyOutput ? {
     action: 'parse', input: input.trim(), output: historyOutput,
     options: { zone: options.zone, count: options.count, days: options.days },
   } : undefined, [historyOutput]);
@@ -88,7 +85,7 @@ export default function CronExpressionParser() {
   const error = parsed?.error;
   return <Paper component="form" className="panel" autoComplete="off" onSubmit={(event) => event.preventDefault()}>
     <ToolNote>{t('cron.note')}</ToolNote>
-    <TextInput label={t('cron.expression')} description={t('cron.expressionHint')} value={input} maxLength={maxInputLength}
+    <TextInput label={t('cron.expression')} description={t('cron.expressionHint')} value={input} maxLength={maxInputLength} placeholder="*/15 9-17 * * 1-5"
       spellCheck={false} autoCapitalize="off" autoCorrect="off" classNames={{ input: 'mono-input cron-input' }}
       {...field.inputProps} onChange={(event) => setInput(event.currentTarget.value)} />
     <div className="cron-examples" role="group" aria-label={t('cron.examples')}>

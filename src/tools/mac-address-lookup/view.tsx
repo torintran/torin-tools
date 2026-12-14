@@ -1,4 +1,5 @@
-import { Alert, Button, Paper, TextInput } from '@mantine/core';
+import { Alert, Paper, TextInput } from '@mantine/core';
+import { ExampleButton } from '../../shared/example-button.tsx';
 import { ToolActions } from '../../shared/tool-actions.tsx';
 import { ToolError } from '../../shared/tool-feedback.tsx';
 import { useEffect, useState } from 'react';
@@ -11,7 +12,7 @@ const example = 'C8:5C:E2:7A:BC:DE';
 
 export default function MacLookup() {
   const t = useT();
-  const [input, setInput] = useState(example);
+  const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<Awaited<ReturnType<typeof lookupMac>>>();
   const [failed, setFailed] = useState(false);
@@ -50,7 +51,7 @@ export default function MacLookup() {
   }
 
   return <Paper className="panel">
-    <TextInput label={t('macLookup.input')} description={input === example ? t('macLookup.hint') : t('macLookup.hintPlain')} placeholder={example}
+    <TextInput label={t('macLookup.input')} description={t('macLookup.hintPlain')} placeholder={example}
       value={input} autoComplete="off" maxLength={32} spellCheck={false}
       error={input.trim() && !hex ? t('macLookup.invalid') : undefined}
       onChange={(event) => change(event.currentTarget.value)} />
@@ -63,7 +64,7 @@ export default function MacLookup() {
     <ToolActions auto autoLabel={t('macLookup.auto')} clipboard={clipboard}
       copyValue={result?.kind === 'match' ? result.organization : ''} copyLabel={t('macLookup.copy')}
       onClear={() => change('')} clearDisabled={!input}>
-      {input !== example && <Button type="button" onClick={() => change(example)}>{t('macLookup.example')}</Button>}
+      {input !== example && <ExampleButton onClick={() => change(example)} />}
     </ToolActions>
   </Paper>;
 }

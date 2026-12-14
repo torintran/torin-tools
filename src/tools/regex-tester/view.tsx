@@ -9,7 +9,8 @@ import { createWorkerRunner, WorkerSupersededError, WorkerTimeoutError } from '.
 import { ToolActions } from '../../shared/tool-actions.tsx';
 import { ToolError, ToolWarning, useFieldError } from '../../shared/tool-feedback.tsx';
 import { ToolNote } from '../../shared/tool-note.tsx';
-import { useSampleInput } from '../../shared/use-sample-input.ts';
+import { useToolInput } from '../../shared/use-tool-input.ts';
+import { ExampleButton } from '../../shared/example-button.tsx';
 import { useClipboard } from '../../shared/use-clipboard.ts';
 import {
   allFlags, compile, maxMatches, maxPatternLength, maxTextLength, RegexSyntaxError, segments, supportedFlags,
@@ -41,9 +42,9 @@ export default function RegexTester() {
   const t = useT();
   const [options, setOption] = useToolOptions({ mode: ['match', 'replace'], flags: (value: string) => flagPattern.test(value) },
     { mode: 'match', flags: 'g' });
-  const patternInput = useSampleInput('regex-tester:pattern', sample.pattern);
-  const textInput = useSampleInput('regex-tester:text', sample.text);
-  const replacementInput = useSampleInput('regex-tester:replacement', sample.replacement);
+  const patternInput = useToolInput(sample.pattern);
+  const textInput = useToolInput(sample.text);
+  const replacementInput = useToolInput(sample.replacement);
   const pattern = patternInput.value;
   const text = textInput.value;
   const replacement = replacementInput.value;
@@ -95,7 +96,7 @@ export default function RegexTester() {
       clipboard.reset();
     },
   });
-  const allSample = patternInput.isSample && textInput.isSample && (!isReplace || replacementInput.isSample);
+  const allSample = patternInput.isExample && textInput.isExample && (!isReplace || replacementInput.isExample);
   /** Replace keeps the new text; Match keeps the matched values, one per line. */
   const historyOutput = !result ? '' : isReplace ? output : result.matches.map((match) => match.value).join('\n');
   const draft = () => ({
@@ -121,7 +122,7 @@ export default function RegexTester() {
         {t(('regex.mode.' + next) as MessageKey)}
       </Button>)}
     </div>
-    <TextInput label={t('regex.pattern')} value={pattern} {...patternInput.fieldProps(undefined, t('regex.patternHint'))} maxLength={maxPatternLength}
+    <TextInput label={t('regex.pattern')} value={pattern} description={t('regex.patternHint')} {...patternInput.fieldProps()} maxLength={maxPatternLength}
       spellCheck={false} autoCapitalize="off" autoCorrect="off" classNames={{ input: 'mono-input' }}
       leftSection={<span aria-hidden="true" className="regex-slash">/</span>}
       rightSection={<span aria-hidden="true" className="regex-slash">/{flags}</span>} rightSectionWidth={Math.max(40, 16 + flags.length * 9)}
@@ -136,9 +137,13 @@ export default function RegexTester() {
     <Textarea label={t('regex.text')} value={text} {...textInput.fieldProps()} maxLength={maxTextLength} spellCheck={false} autoCapitalize="off"
       autoCorrect="off" className="compact-editor" classNames={{ input: 'code-input' }} placeholder={t('regex.textPlaceholder')}
       onChange={(event) => textInput.set(event.currentTarget.value)} />
-    {isReplace && <TextInput label={t('regex.replacement')} value={replacement} {...replacementInput.fieldProps(undefined, t('regex.replacementHint'))}
+    {isReplace && <TextInput label={t('regex.replacement')} value={replacement} description={t('regex.replacementHint')} {...replacementInput.fieldProps()}
       maxLength={maxPatternLength} spellCheck={false} autoCapitalize="off" autoCorrect="off" classNames={{ input: 'mono-input' }}
       onChange={(event) => replacementInput.set(event.currentTarget.value)} />}
+    <ToolActions clearDisabled={!pattern && !text && !replacement}
+      onClear={() => { patternInput.clear(); textInput.clear(); replacementInput.clear(); }}>
+      <ExampleButton onClick={() => { patternInput.loadExample(); textInput.loadExample(); replacementInput.loadExample(); }} />
+    </ToolActions>
     {outcome?.error && <ToolError live message={t(outcome.error.kind === 'timeout' ? 'regex.error.timeout' : 'regex.error.failed',
       { seconds: timeoutMs / 1000 })} hint={outcome.error.kind === 'timeout' ? t('regex.error.timeoutHint') : undefined} />}
     {pattern && !syntaxError && <p className="hint" role="status">

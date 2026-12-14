@@ -9,12 +9,9 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
+/** Input fields start empty, so typing is what the user does. */
 async function pasteInto(page: Page, label: string, text: string) {
-  await page.getByRole('textbox', { name: label, exact: true }).evaluate((field, value) => {
-    const data = new DataTransfer();
-    data.setData('text', value);
-    field.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
-  }, text);
+  await page.getByRole('textbox', { name: label, exact: true }).fill(text);
 }
 
 /** Reloads the tool (dropping what is on screen), then restores its newest history item. */

@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useToolHistory } from '../../app/history/react.ts';
 import { useT } from '../../i18n/context.tsx';
 import type { MessageKey } from '../../i18n/messages/en.ts';
-import { FileDropInput } from '../../shared/file-drop-input.tsx';
+import { FileDropzone } from '../../shared/file-dropzone.tsx';
 import { TextResultPreview } from '../../shared/text-result-preview.tsx';
 import type { ExtractError, ExtractResult, Pkcs12Contents } from './extract.ts';
 import type { ExtractRequest } from './extract-worker.ts';
@@ -150,7 +150,7 @@ export default function Pkcs12() {
 
   return <>
     <Paper component="form" className="panel fields" onSubmit={submit} autoComplete="off">
-      <FileDropInput label={t('pkcs12.file')} accept=".p12,.pfx" disabled={busy} file={file}
+      <FileDropzone hint={t('common.fileLocal')} label={t('pkcs12.file')} accept=".p12,.pfx" disabled={busy} file={file}
         onChange={selectFile} onInvalidDrop={() => setError('common.dropSingleFile')} />
       <TextInput label={t('pkcs12.passphrase')} description={t('pkcs12.passphraseHint')} type="password"
         autoComplete="off" spellCheck={false} disabled={busy} maxLength={maxPasswordLength}

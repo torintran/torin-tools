@@ -1,5 +1,4 @@
-import { Button, Checkbox, Paper, Select, Textarea } from '@mantine/core';
-import { ArrowLeftRight } from 'lucide-react';
+import { Checkbox, Paper, Select, Textarea } from '@mantine/core';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { currentRoute, replaceRoute } from '../../app/router.ts';
 import { restoreOptions, useIdleHistory, useToolHistory } from '../../app/history/react.ts';
@@ -16,7 +15,9 @@ import { delimiters, formats, maxInputLength, type ConvertOptions, type ConvertW
 import { directionPages } from './tool.ts';
 import type { ConvertJob, ConvertReply } from './worker.ts';
 import ConvertWorker from './worker.ts?worker';
-import { useSampleInput } from '../../shared/use-sample-input.ts';
+import { useToolInput } from '../../shared/use-tool-input.ts';
+import { DirectionPicker } from '../../shared/direction-picker.tsx';
+import { ExampleButton } from '../../shared/example-button.tsx';
 
 /** The same three rows in each source format, so every direction page starts with a result. */
 const sampleData: Record<DataFormat, string> = {
@@ -49,7 +50,7 @@ export default function JsonYamlCsvConverter() {
   const runner = useMemo(() => createWorkerRunner<ConvertJob, ConvertReply>(() => new ConvertWorker(), timeoutMs), []);
   const from = options.from as DataFormat;
   const to = options.to as DataFormat;
-  const sample = useSampleInput('json-yaml-csv-converter', sampleData[from]);
+  const sample = useToolInput(sampleData[from]);
   const input = sample.value;
 
   useEffect(() => () => runner.dispose(), [runner]);
@@ -119,7 +120,7 @@ export default function JsonYamlCsvConverter() {
   const result = outcome?.result;
   const error = outcome?.error;
   const output = result?.output ?? '';
-  useIdleHistory(history, () => auto && output && !sample.isSample ? draft(output) : undefined, [output]);
+  useIdleHistory(history, () => auto && output && !sample.isExample ? draft(output) : undefined, [output]);
   const inputField = useFieldError(Boolean(error && error.code !== 'timeout' && error.code !== 'failed'));
   const formatLabel = (format: DataFormat) => t(('convert.format.' + format) as MessageKey);
 
@@ -137,16 +138,10 @@ export default function JsonYamlCsvConverter() {
   return <Paper component="form" className="panel" autoComplete="off"
     onSubmit={(event) => { event.preventDefault(); if (!auto) run(true); }}>
     <ToolNote>{t('convert.note')}</ToolNote>
-    <div className="tool-options convert-direction">
-      <Select label={t('convert.from')} value={from} data={formats.map((value) => ({ value, label: formatLabel(value) }))}
-        onChange={(value) => { if (value) setDirection(value as DataFormat, to); }} />
-      <Button type="button" variant="default" className="convert-swap" aria-label={t('convert.swap')} title={t('convert.swap')}
-        onClick={() => { setDirection(to, from); if (output) sample.set(output); }}>
-        <ArrowLeftRight size={18} aria-hidden="true" />
-      </Button>
-      <Select label={t('convert.to')} value={to} data={formats.map((value) => ({ value, label: formatLabel(value) }))}
-        onChange={(value) => { if (value) setDirection(from, value as DataFormat); }} />
-    </div>
+    <DirectionPicker from={from} to={to} options={formats.map((value) => ({ value, label: formatLabel(value) }))}
+      fromLabel={t('convert.from')} toLabel={t('convert.to')} swapLabel={t('convert.swap')}
+      onChange={(nextFrom, nextTo) => setDirection(nextFrom, nextTo)}
+      onSwap={() => { setDirection(to, from); if (output) sample.set(output); }} />
     <div className="tool-options">
       {to !== 'csv' && <Select label={t('convert.indent')} value={options.indent}
         data={[{ value: '2', label: t('convert.indent.2') }, { value: '4', label: t('convert.indent.4') }]}
@@ -167,18 +162,22 @@ export default function JsonYamlCsvConverter() {
     <div className="tool-toolbar">
       <AutoConvertToggle checked={auto} onChange={(next) => { setOption('auto', next ? '1' : '0'); setAuto(next); clipboard.reset(); }} />
     </div>
-    <Textarea label={t('convert.input', { format: formatLabel(from) })} value={input} {...sample.fieldProps(() => { if (!auto) setOutcome(undefined); })} maxLength={maxInputLength} spellCheck={false}
-      autoCapitalize="off" autoCorrect="off" className="compact-editor" classNames={{ input: 'code-input' }}
-      placeholder={placeholders[from]} {...inputField.inputProps}
-      onChange={(event) => { sample.set(event.currentTarget.value); if (!auto) setOutcome(undefined); }} />
+    <div className="editors">
+      <Textarea label={t('convert.input', { format: formatLabel(from) })} value={input} {...sample.fieldProps(() => { if (!auto) setOutcome(undefined); })} maxLength={maxInputLength} spellCheck={false}
+        autoCapitalize="off" autoCorrect="off" className="compact-editor" classNames={{ input: 'code-input' }}
+        placeholder={placeholders[from]} {...inputField.inputProps}
+        onChange={(event) => { sample.set(event.currentTarget.value); if (!auto) setOutcome(undefined); }} />
+      <Textarea label={t('convert.output', { format: formatLabel(to) })} readOnly value={output} spellCheck={false} {...outputRows(output, 6, 20)} classNames={{ input: 'mono-input' }} />
+    </div>
     {error && <ToolError id={inputField.errorId} live={auto} message={errorMessage()}
       hint={error.detail ? <code>{error.detail}</code> : undefined} />}
     {result?.delimiter && options.delimiter === 'auto' && <p className="hint" role="status">
       {t('convert.detected', { delimiter: t(('convert.delimiter.' + result.delimiter) as MessageKey) })}</p>}
     {result?.warnings.map((warning) => <ToolWarning key={warning.code}>{warningText(warning)}</ToolWarning>)}
-    <Textarea label={t('convert.output', { format: formatLabel(to) })} readOnly value={output} spellCheck={false} {...outputRows(output, 6, 20)} classNames={{ input: 'mono-input' }} />
     <ToolActions auto={auto} primary={{ label: t('convert.action'), busy: running && !auto }}
-      copyValue={output} clipboard={clipboard} onCopy={() => { if (!sample.isSample) history.commit(draft(output)); }}
-      onClear={() => { sample.clear(); setOutcome(undefined); clipboard.reset(); }} clearDisabled={!input && !outcome} />
+      copyValue={output} clipboard={clipboard} onCopy={() => { if (!sample.isExample) history.commit(draft(output)); }}
+      onClear={() => { sample.clear(); setOutcome(undefined); clipboard.reset(); }} clearDisabled={!input && !outcome}>
+      <ExampleButton onClick={() => { sample.loadExample(); setOutcome(undefined); clipboard.reset(); }} />
+    </ToolActions>
   </Paper>;
 }

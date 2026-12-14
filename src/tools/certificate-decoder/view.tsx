@@ -4,7 +4,8 @@ import { useDeferredValue, useEffect, useState, type ReactNode } from 'react';
 import { useIdleHistory, useToolHistory } from '../../app/history/react.ts';
 import { useLocale, useT } from '../../i18n/context.tsx';
 import type { MessageKey } from '../../i18n/messages/en.ts';
-import { FileDropInput } from '../../shared/file-drop-input.tsx';
+import { FileDropzone } from '../../shared/file-dropzone.tsx';
+import { ExampleButton } from '../../shared/example-button.tsx';
 import { ToolActions } from '../../shared/tool-actions.tsx';
 import { ToolError, ToolWarning, useFieldError } from '../../shared/tool-feedback.tsx';
 import { ToolNote } from '../../shared/tool-note.tsx';
@@ -230,7 +231,7 @@ export default function CertificateDecoder() {
           clipboard.reset();
           setSource({ kind: 'text', value });
         }} />
-      <FileDropInput label={t('cert.file')} accept=".pem,.crt,.cer,.der,.cert,.txt" disabled={false} file={file}
+      <FileDropzone hint={t('common.fileLocal')} label={t('cert.file')} accept=".pem,.crt,.cer,.der,.cert,.txt" disabled={false} file={file}
         onChange={(next) => void chooseFile(next)} onInvalidDrop={() => setNotice(t('common.dropSingleFile'))} />
       {errorText && <ToolError id={field.errorId} live={!notice} message={errorText}
         hint={current?.errorCode === 'invalid' ? t('cert.errorHint') : undefined} />}
@@ -238,7 +239,7 @@ export default function CertificateDecoder() {
       <ToolActions auto autoLabel={t('cert.auto')} clipboard={clipboard}
         copyValue={reportText} copyLabel={t('csrDecoder.copyReport')} onCopy={() => { if (!isExample) history.commit(draft()); }}
         onClear={clear} clearDisabled={!text && !file && !notice}>
-        <Button type="button" onClick={() => void loadExample()}>{t('cert.example')}</Button>
+        <ExampleButton onClick={() => void loadExample()} />
       </ToolActions>
     </Paper>
     {certs?.map((cert, index) => <Certificate key={index + cert.fingerprints.sha256} cert={cert} index={index} total={certs.length} />)}

@@ -10,7 +10,8 @@ import { ToolNote } from '../../shared/tool-note.tsx';
 import { useClipboard } from '../../shared/use-clipboard.ts';
 import { ValueRows } from '../../shared/value-rows.tsx';
 import { BaseInputError, bitLength, formatBits, formatNumber, maxDigits, parseNumber, twosComplement, widths, type Width } from './base.ts';
-import { useSampleInput } from '../../shared/use-sample-input.ts';
+import { useToolInput } from '../../shared/use-tool-input.ts';
+import { ExampleButton } from '../../shared/example-button.tsx';
 
 const inputBases = ['auto', '2', '8', '10', '16', '36'] as const;
 const customBase = (value: string) => /^\d{1,2}$/.test(value) && Number(value) >= 2 && Number(value) <= 36;
@@ -20,7 +21,7 @@ export default function NumberBaseConverter() {
   const [options, setOption] = useToolOptions({
     from: inputBases, custom: customBase, width: widths.map(String), group: ['0', '1'],
   }, { from: 'auto', custom: '36', width: '32', group: '1' });
-  const sample = useSampleInput('number-base-converter', '255');
+  const sample = useToolInput('255');
   const input = sample.value;
   const [custom, setCustom] = useState(options.custom);
   const clipboard = useClipboard();
@@ -65,7 +66,7 @@ export default function NumberBaseConverter() {
   const allRows = [...rows, ...twos];
   const output = value === undefined ? '' : allRows.filter((row) => row.value).map((row) => row.label + ': ' + row.value).join('\n');
   const draft = () => ({ action: 'convert', input, output, options: { from: options.from, custom: options.custom, width: options.width, group: options.group } });
-  useIdleHistory(history, () => output && !sample.isSample ? draft() : undefined, [output]);
+  useIdleHistory(history, () => output && !sample.isExample ? draft() : undefined, [output]);
 
   function errorMessage(failure: BaseInputError) {
     return t(('base.error.' + failure.code) as MessageKey, {
@@ -88,14 +89,16 @@ export default function NumberBaseConverter() {
     <div className="checkbox-group">
       <Checkbox label={t('base.group')} checked={group} onChange={(event) => setOption('group', event.currentTarget.checked ? '1' : '0')} />
     </div>
-    <TextInput label={t('base.number')} value={input} {...sample.fieldProps(() => clipboard.reset(), t('base.numberHint'))} maxLength={maxDigits + 200}
+    <TextInput label={t('base.number')} value={input} description={t('base.numberHint')} {...sample.fieldProps(() => clipboard.reset())} maxLength={maxDigits + 200}
       spellCheck={false} autoCapitalize="off" autoCorrect="off" classNames={{ input: 'mono-input cron-input' }}
       {...field.inputProps} onChange={(event) => { sample.set(event.currentTarget.value); clipboard.reset(); }} />
     {error && error.code !== 'empty' && <ToolError id={field.errorId} live message={errorMessage(error)} />}
     {value !== undefined && <p className="hint" role="status">{t('base.bits', { bits: bitLength(value) })}</p>}
     <ValueRows rows={allRows} label={t('base.results')} clipboard={clipboard}
-      onCopy={() => { if (output && !sample.isSample) history.commit(draft()); }} />
+      onCopy={() => { if (output && !sample.isExample) history.commit(draft()); }} />
     {value !== undefined && bits === undefined && <ToolWarning>{t('base.tooWide', { width })}</ToolWarning>}
-    <ToolActions clipboard={clipboard} onClear={() => { sample.clear(); clipboard.reset(); }} clearDisabled={!input} />
+    <ToolActions clipboard={clipboard} onClear={() => { sample.clear(); clipboard.reset(); }} clearDisabled={!input}>
+    <ExampleButton onClick={() => { sample.loadExample(); clipboard.reset(); }} />
+  </ToolActions>
   </Paper>;
 }

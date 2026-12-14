@@ -4,7 +4,8 @@ import { useDeferredValue, useEffect, useRef, useState, type ReactNode } from 'r
 import { useIdleHistory, useToolHistory } from '../../app/history/react.ts';
 import { useT } from '../../i18n/context.tsx';
 import type { MessageKey } from '../../i18n/messages/en.ts';
-import { FileDropInput } from '../../shared/file-drop-input.tsx';
+import { FileDropzone } from '../../shared/file-dropzone.tsx';
+import { ExampleButton } from '../../shared/example-button.tsx';
 import { ToolActions } from '../../shared/tool-actions.tsx';
 import { ToolError, ToolWarning, useFieldError } from '../../shared/tool-feedback.tsx';
 import { ToolNote } from '../../shared/tool-note.tsx';
@@ -179,14 +180,14 @@ export default function CsrDecoder() {
         clipboard.reset();
         setSource({ kind: 'text', value });
       }} />
-    <FileDropInput label={t('csrDecoder.file')} accept=".csr,.req,.pem,.der,.txt" disabled={busy} file={file}
+    <FileDropzone hint={t('common.fileLocal')} label={t('csrDecoder.file')} accept=".csr,.req,.pem,.der,.txt" disabled={busy} file={file}
       onChange={(next) => void chooseFile(next)} onInvalidDrop={() => setNotice(t('common.dropSingleFile'))} />
     {errorText && <ToolError id={field.errorId} live={!notice} message={errorText}
       hint={current?.error ? t('csrDecoder.errorHint') : undefined} />}
     <ToolActions auto autoLabel={t('csrDecoder.auto')} clipboard={clipboard}
       copyValue={reportText} copyLabel={t('csrDecoder.copyReport')} onCopy={() => { if (!isExample) history.commit(draft()); }}
       onClear={clear} clearDisabled={busy || (!text && !file && !notice)}>
-      <Button type="button" disabled={busy} onClick={() => void example()}>{busy ? t('common.working') : t('csrDecoder.example')}</Button>
+      <ExampleButton disabled={busy} onClick={() => void example()} label={busy ? t('common.working') : t('csrDecoder.example')} />
     </ToolActions>
   </Paper>
     {info && <Paper className="panel csr-info" aria-label={t('csrDecoder.results')}>

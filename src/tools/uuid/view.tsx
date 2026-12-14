@@ -7,7 +7,7 @@ import type { MessageKey } from '../../i18n/messages/en.ts';
 import { ToolActions } from '../../shared/tool-actions.tsx';
 import { ToolError } from '../../shared/tool-feedback.tsx';
 import { ToolNote } from '../../shared/tool-note.tsx';
-import { useSampleInput } from '../../shared/use-sample-input.ts';
+import { useToolInput } from '../../shared/use-tool-input.ts';
 import { useClipboard } from '../../shared/use-clipboard.ts';
 import {
   generateUuids,
@@ -30,7 +30,7 @@ export default function UuidGenerator() {
   const [count, setCount] = useState(options.count);
   const [namespaceId, setNamespaceId] = useState<NamespaceId>('dns');
   const [customNamespace, setCustomNamespace] = useState('');
-  const nameInput = useSampleInput('uuid:name', 'example.com');
+  const nameInput = useToolInput('');
   const name = nameInput.value;
   // First view shows UUIDs right away (generated in the browser on first render, never at build time).
   const [output, setOutput] = useState(() => {

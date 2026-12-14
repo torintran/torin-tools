@@ -3,7 +3,8 @@ import { useState } from 'react';
 import { restoreOptions, useIdleHistory, useToolHistory } from '../../app/history/react.ts';
 import { useToolOptions } from '../../app/url-options.ts';
 import { useLocale, useT } from '../../i18n/context.tsx';
-import { useSampleInput } from '../../shared/use-sample-input.ts';
+import { useToolInput } from '../../shared/use-tool-input.ts';
+import { ExampleButton } from '../../shared/example-button.tsx';
 import type { MessageKey } from '../../i18n/messages/en.ts';
 import { outputRows } from '../../shared/autosize.ts';
 import { ToolActions } from '../../shared/tool-actions.tsx';
@@ -24,7 +25,7 @@ export default function CaseConverter() {
     mode: ['case', 'slug'], case: cases, separator: ['-', '_'], max: lengthValid, lower: ['0', '1'],
   }, { mode: 'case', case: 'camel', separator: '-', max: '0', lower: '1' });
   const { locale } = useLocale();
-  const sample = useSampleInput('case-converter', sampleText[locale === 'vi' ? 'vi' : 'en']);
+  const sample = useToolInput(sampleText[locale === 'vi' ? 'vi' : 'en']);
   const input = sample.value;
   const [max, setMax] = useState(options.max);
   const clipboard = useClipboard();
@@ -52,8 +53,8 @@ export default function CaseConverter() {
     action: options.mode, input, output: fullOutput,
     options: { mode: options.mode, case: options.case, separator: options.separator, max: options.max, lower: options.lower },
   });
-  useIdleHistory(history, () => input && fullOutput && !sample.isSample ? draft() : undefined, [fullOutput]);
-  const keep = () => { if (input && !sample.isSample) history.commit(draft()); };
+  useIdleHistory(history, () => input && fullOutput && !sample.isExample ? draft() : undefined, [fullOutput]);
+  const keep = () => { if (input && !sample.isExample) history.commit(draft()); };
 
   return <Paper component="form" className="panel" autoComplete="off" onSubmit={(event) => event.preventDefault()}>
     <ToolNote>{t('case.note')}</ToolNote>
@@ -79,7 +80,7 @@ export default function CaseConverter() {
       </div>
       {!lengthValid(max) && <ToolError id={maxField.errorId} live message={t('case.error.maxLength', { max: maxSlugLength })} />}
     </>}
-    <Textarea label={t('common.input')} value={input} {...sample.fieldProps(() => clipboard.reset(), t('case.inputHint'))} maxLength={maxInputLength}
+    <Textarea label={t('common.input')} value={input} description={t('case.inputHint')} {...sample.fieldProps(() => clipboard.reset())} maxLength={maxInputLength}
       spellCheck={false} autoCapitalize="off" autoCorrect="off" autosize minRows={2} maxRows={12}
       classNames={{ input: 'mono-input' }} placeholder={t(isSlug ? 'case.placeholder.slug' : 'case.placeholder.case')}
       onChange={(event) => { sample.set(event.currentTarget.value); clipboard.reset(); }} />
@@ -91,9 +92,13 @@ export default function CaseConverter() {
       <Textarea label={t('common.output')} readOnly value={output} spellCheck={false} {...outputRows(output, 2, 12)}
         classNames={{ input: 'mono-input' }} />
       <ToolActions copyValue={output} clipboard={clipboard} onCopy={keep}
-        onClear={() => { sample.clear(); clipboard.reset(); }} clearDisabled={!input} />
+        onClear={() => { sample.clear(); clipboard.reset(); }} clearDisabled={!input}>
+        <ExampleButton onClick={() => { sample.loadExample(); clipboard.reset(); }} />
+      </ToolActions>
     </>}
     {!isSlug && !multiline && <ToolActions clipboard={clipboard}
-      onClear={() => { sample.clear(); clipboard.reset(); }} clearDisabled={!input} />}
+      onClear={() => { sample.clear(); clipboard.reset(); }} clearDisabled={!input}>
+      <ExampleButton onClick={() => { sample.loadExample(); clipboard.reset(); }} />
+    </ToolActions>}
   </Paper>;
 }

@@ -90,6 +90,7 @@ test('Cron Expression Parser explains a schedule and lists next runs in a chosen
   await page.getByLabel('Cron expression').fill('@reboot');
   await expect(page.getByText(/@reboot runs once/)).toBeVisible();
   await page.goto('/vi/cron-expression-parser/');
+  await page.getByRole('button', { name: '0 9 * * 1-5' }).click();
   await expect(page.locator('.cron-description')).toContainText('Thứ 2 đến Thứ 6');
 });
 

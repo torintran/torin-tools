@@ -7,14 +7,15 @@ import { ToolNote } from '../../shared/tool-note.tsx';
 import { useAutoConvert } from '../../shared/use-auto-convert.ts';
 import { useClipboard } from '../../shared/use-clipboard.ts';
 import { removeWhitespace } from './strip.ts';
-import { useSampleInput } from '../../shared/use-sample-input.ts';
+import { useToolInput } from '../../shared/use-tool-input.ts';
+import { ExampleButton } from '../../shared/example-button.tsx';
 
 const sampleText = '  Torin   Tools\tremoves   extra   spaces.  \n\n\n  Keep   one   space   between   words.  ';
 
 export default function WhitespaceRemover() {
   const t = useT();
   const [options, setOption] = useToolOptions({ auto: ['0', '1'] }, { auto: '1' });
-  const sample = useSampleInput('whitespace-remover', sampleText);
+  const sample = useToolInput(sampleText);
   const input = sample.value;
   const clipboard = useClipboard();
   const conversion = useAutoConvert(input, removeWhitespace, [], options.auto === '1');
@@ -31,7 +32,7 @@ export default function WhitespaceRemover() {
     },
   });
   const draft = (text = output) => ({ action: 'strip', input, output: text, options: { auto: conversion.auto ? '1' : '0' } });
-  useIdleHistory(history, () => conversion.auto && output && !sample.isSample ? draft() : undefined, [output]);
+  useIdleHistory(history, () => conversion.auto && output && !sample.isExample ? draft() : undefined, [output]);
 
   function run(event: React.FormEvent) {
     event.preventDefault();
@@ -57,7 +58,9 @@ export default function WhitespaceRemover() {
     </div>
     {conversion.emptyPrompt && <p className="hint" role="status">{t('common.emptyInput')}</p>}
     <ToolActions auto={conversion.auto} primary={{ label: t('whitespaceRemover.stripAction') }}
-      copyValue={output} clipboard={clipboard} onCopy={() => { if (!sample.isSample) history.commit(draft()); }}
-      onClear={() => { sample.clear(); clearResult(); }} clearDisabled={!input} />
+      copyValue={output} clipboard={clipboard} onCopy={() => { if (!sample.isExample) history.commit(draft()); }}
+      onClear={() => { sample.clear(); clearResult(); }} clearDisabled={!input}>
+      <ExampleButton onClick={() => { sample.loadExample(); clearResult(); }} />
+    </ToolActions>
   </Paper>;
 }

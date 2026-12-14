@@ -238,17 +238,77 @@ a { color: var(--mantine-color-anchor); text-underline-offset: .17em; }
 .segmented { display: flex; gap: 4px; flex-wrap: wrap; width: fit-content; padding: 4px; border-radius: 12px; background: #e9eee5; }
 .tool-options, .editors, .fields { display: grid; gap: 14px; }
 .tool-options { grid-template-columns: repeat(auto-fit, minmax(min(100%, 166px), 1fr)); margin-bottom: 16px; }
+/* A row with a single field keeps a field's width instead of stretching across the panel. */
+/* Mantine Select adds a hidden input beside its root, so "only field" means the only div. */
+.tool-options > div:only-of-type { max-width: 320px; }
 .editors { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.file-drop {
-  max-width: 590px;
-  padding: 14px;
-  border: 1px dashed var(--edge);
-  border-radius: var(--mantine-radius-default);
+/*
+ * Fields side by side share their rows (label · description · field · error) through subgrid,
+ * so a description or error under one label never pushes that field below its neighbour.
+ */
+.editors > .mantine-InputWrapper-root {
+  display: grid;
+  grid-row: span 4;
+  grid-template-rows: subgrid;
+  row-gap: 0;
+  align-content: start;
 }
-.file-drop .mantine-FileInput-placeholder,
+.editors:has(> .mantine-InputWrapper-root) { row-gap: 0; }
+.editors > .mantine-InputWrapper-root:nth-child(n + 3) { margin-top: 14px; }
+.editors > .mantine-InputWrapper-root > .mantine-InputWrapper-label { grid-row: 1; }
+.editors > .mantine-InputWrapper-root > .mantine-InputWrapper-description { grid-row: 2; align-self: start; }
+.editors > .mantine-InputWrapper-root > .mantine-Input-wrapper { grid-row: 3; }
+.editors > .mantine-InputWrapper-root > .mantine-InputWrapper-error { grid-row: 4; }
+.editors .mantine-Textarea-wrapper, .editors .mantine-Textarea-wrapper textarea { height: 100%; }
 .mantine-Input-input::placeholder,
 .mantine-InputPlaceholder-placeholder { color: var(--muted); opacity: 1; }
-.file-drop[data-dragging="true"] { border-color: var(--jade); background: #e6efe7; }
+
+/* FileDropzone (src/shared/file-dropzone.tsx): full width, the whole area opens the file dialog. */
+.file-dropzone-field { margin-bottom: 16px; }
+.mantine-InputWrapper-root + .file-dropzone-field { margin-top: 16px; }
+.file-dropzone-label { font-size: 16px; font-weight: 600; line-height: 1.55; }
+.file-dropzone {
+  width: 100%;
+  border: 1px dashed var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-default);
+  background: var(--surface);
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+.file-dropzone-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 150px;
+  padding: 20px 16px;
+  text-align: center;
+  cursor: pointer;
+}
+.file-dropzone-empty:hover { border-color: var(--jade); background: var(--mantine-color-default-hover); }
+.file-dropzone-empty:focus-visible { outline: 2px solid var(--jade); outline-offset: 2px; }
+.file-dropzone[data-dragging] {
+  border: 2px solid var(--jade);
+  background: var(--mantine-color-teal-light);
+}
+.file-dropzone-empty[data-dragging] { padding: 19px 15px; }
+.file-dropzone[data-disabled] { cursor: not-allowed; opacity: 0.6; }
+.file-dropzone-icon { color: var(--jade); margin-bottom: 4px; }
+.file-dropzone-title { font-weight: 600; }
+.file-dropzone-hint { color: var(--muted); font-size: var(--mantine-font-size-xs); }
+.file-dropzone-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 12px 12px 16px;
+  border-style: solid;
+}
+.file-dropzone-card[data-dragging] { padding: 11px 11px 11px 15px; }
+.file-dropzone-card-icon { color: var(--jade); }
+.file-dropzone-meta { display: grid; min-width: 0; }
+.file-dropzone-name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 600; }
+.file-dropzone-size { color: var(--muted); font-size: var(--mantine-font-size-xs); font-variant-numeric: tabular-nums; }
 .layout .cheat-tabs, .cheat-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .cheat-hint { margin-bottom: 16px; }
 .cheat-sheets h2 { font-size: 18px; margin: 0 0 16px; }
@@ -401,6 +461,8 @@ dd { margin: 0; font-family: var(--mantine-font-family-monospace); }
 
 @media (max-width: 570px) {
   .editors, .tool-options { grid-template-columns: minmax(0, 1fr); }
+  .tool-options > div:only-of-type { max-width: none; }
+  .editors > .mantine-InputWrapper-root:nth-child(n + 2) { margin-top: 14px; }
   .code-input { min-height: 140px; font-size: 16px; }
   .tool-card.mantine-Card-root { min-height: 0; }
   .date-time-input-row,
@@ -432,6 +494,7 @@ dd { margin: 0; font-family: var(--mantine-font-family-monospace); }
   align-items: center;
   gap: 6px;
   min-height: 36px;
+  padding: 0;
   padding: 0 12px;
   border-radius: var(--mantine-radius-default);
   background: #e6efe7;
@@ -594,10 +657,45 @@ dd { margin: 0; font-family: var(--mantine-font-family-monospace); }
 .hint-inline { color: var(--muted); font-size: 14px; }
 .cron-fields { margin-bottom: 12px; }
 
-/* JSON ↔ YAML ↔ CSV */
-.convert-direction, .editors .convert-direction { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: end; }
-@media (max-width: 570px) { .tool-options.convert-direction { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); } }
-.convert-direction .convert-swap { flex: 0 0 auto; height: 36px; padding: 0 10px; }
+/*
+ * DirectionPicker (src/shared/direction-picker.tsx): From · swap · To.
+ * Labels share row 1 and fields share row 2 through subgrid, and the swap button has its own fixed
+ * column in row 2, so it is always level with the fields and never squeezes them. The query follows
+ * the panel's own width, so the row stacks wherever it is narrow (phone, sidebar, small window).
+ */
+.direction-picker { container-type: inline-size; margin-bottom: 16px; }
+.direction-picker-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  column-gap: 10px;
+}
+.direction-picker-grid > .mantine-InputWrapper-root { display: grid; grid-row: 1 / span 2; grid-template-rows: subgrid; }
+.direction-picker-from { grid-column: 1; }
+.direction-picker-to { grid-column: 3; }
+.direction-picker-grid > .direction-picker-swap {
+  grid-column: 2;
+  grid-row: 2;
+  align-self: stretch;
+  width: 44px;
+  height: auto;
+  min-height: 36px;
+  padding: 0;
+}
+@container (max-width: 420px) {
+  .direction-picker-grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto auto auto; row-gap: 0; }
+  .direction-picker-grid > .direction-picker-from { grid-column: 1; grid-row: 1 / span 2; }
+  .direction-picker-grid > .direction-picker-to { grid-column: 1; grid-row: 4 / span 2; }
+  .direction-picker-grid > .direction-picker-swap {
+    grid-column: 1;
+    grid-row: 3;
+    justify-self: center;
+    align-self: center;
+    margin: 8px 0;
+    height: 40px;
+    transform: rotate(90deg);
+  }
+}
 
 /* Color Converter */
 .color-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(120px, 220px); gap: 16px; align-items: start; }

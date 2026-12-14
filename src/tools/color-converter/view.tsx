@@ -6,6 +6,8 @@ import { useIdleHistory, useToolHistory } from '../../app/history/react.ts';
 import { useT } from '../../i18n/context.tsx';
 import type { MessageKey } from '../../i18n/messages/en.ts';
 import { randomBytes } from '../../shared/secure-random.ts';
+import { useToolInput } from '../../shared/use-tool-input.ts';
+import { ExampleButton } from '../../shared/example-button.tsx';
 import { ToolActions } from '../../shared/tool-actions.tsx';
 import { ToolError, ToolWarning, useFieldError } from '../../shared/tool-feedback.tsx';
 import { ToolNote } from '../../shared/tool-note.tsx';
@@ -24,10 +26,11 @@ const formats = ['hex', 'rgb', 'hsl', 'hwb', 'oklch', 'cmyk'] as const;
 
 export default function ColorConverter() {
   const t = useT();
-  const [input, setInputValue] = useState('#1E6F5C');
-  /** The starting color is an example and is not kept until the user changes it. */
-  const [edited, setEdited] = useState(false);
-  const setInput = (value: string) => { setInputValue(value); setEdited(true); };
+  const sample = useToolInput('#1E6F5C');
+  const input = sample.value;
+  const setInput = sample.set;
+  /** A loaded example is not kept until the user changes it. */
+  const edited = !sample.isExample;
   const [last, setLast] = useState<ParsedColor>(() => parseColor('#1E6F5C'));
   const clipboard = useClipboard();
 
@@ -91,6 +94,7 @@ export default function ColorConverter() {
     <ToolActions copyValue={css} copyLabel={t('color.copyCss')} clipboard={clipboard} onCopy={keep}
       onClear={() => { setInput(''); clipboard.reset(); }} clearDisabled={!input}>
       <Button type="button" onClick={() => { setInput(randomHex()); clipboard.reset(); }}>{t('color.random')}</Button>
+      <ExampleButton onClick={() => { sample.loadExample(); clipboard.reset(); }} />
     </ToolActions>
   </Paper>;
 }

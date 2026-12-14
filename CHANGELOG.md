@@ -4,6 +4,10 @@
 
 - The web app now notices a new deploy on its own: it checks when it opens, when you come back to the tab and every hour, then shows **"Torin Tools X.Y.Z is ready · Reload"**. Nothing reloads until you press Reload, so nothing you typed is lost; pending history is saved first. Before this, the offline cache kept the old version until every tab was closed or you pressed Ctrl+F5.
 - History also saves pending typing when you leave or hide the page, instead of only after a 2-second pause.
+- Tools that work on your own data now open with an empty field, so you can paste straight away instead of clearing an example first. Every one of them has a **Load example** button. UUID and Password Generator still show a result on arrival, and Date-Time Converter still starts at the current time.
+- Input and Output now always line up side by side; JSON ↔ YAML ↔ CSV shows them in two columns like the other converters.
+- New file drop area in Base64, Hash, Certificate Decoder, CSR Decoder and P12 to PEM: it spans the whole row, opens the file dialog from anywhere inside it, highlights clearly while you drag, and shows the chosen file's name and size with Change and Remove.
+- The From / To row in JSON ↔ YAML ↔ CSV keeps the swap button level with both fields and stacks neatly on narrow screens. A lone option no longer stretches across the whole panel.
 
 ## 0.8.0
 
