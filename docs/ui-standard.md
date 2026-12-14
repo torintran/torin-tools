@@ -22,6 +22,11 @@ Dùng `ToolActions` từ `src/shared/tool-actions.tsx`:
 - Copy: "Copy output" / "Sao chép kết quả", vô hiệu khi chưa có kết quả. Giá trị từng dòng dùng nút icon có `aria-label` "Copy {label}".
 - Clear: subtle, luôn ở cuối hàng, xóa cả input lẫn kết quả. Không đặt Clear ở hàng tùy chọn.
 
+## Hàng tùy chọn
+
+- Tùy chọn nằm trong `div.tool-options` (lưới auto-fit, ô tối thiểu 166 px). Một ô đứng một mình trong hàng giữ độ rộng tối đa 320 px, không kéo hết panel.
+- Converter có chiều chuyển đổi dùng `DirectionPicker` (`src/shared/direction-picker.tsx`): From · nút đảo · To. Nút đảo có cột cố định 44 px, luôn ngang hàng với hai ô; khi panel hẹp hơn 420 px hàng tự xếp dọc From → ⇅ → To (container query, không phụ thuộc kích thước màn hình). Không tự dựng hàng From/To bằng `div` riêng.
+
 ## Chọn tệp
 
 Mọi ô chọn tệp dùng `FileDropzone` (`src/shared/file-dropzone.tsx`): khung rộng bằng hàng tùy chọn, cao tối thiểu 150 px, bấm bất kỳ đâu (hoặc Enter/Space) để mở hộp chọn tệp, nhận một tệp kéo thả. Dòng `hint` ghi giới hạn kích thước và "Files are processed locally in your browser". Sau khi chọn, khung đổi thành thẻ tên tệp · dung lượng · Change · Remove.

@@ -1,5 +1,4 @@
-import { Button, Checkbox, Paper, Select, Textarea } from '@mantine/core';
-import { ArrowLeftRight } from 'lucide-react';
+import { Checkbox, Paper, Select, Textarea } from '@mantine/core';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { currentRoute, replaceRoute } from '../../app/router.ts';
 import { restoreOptions, useIdleHistory, useToolHistory } from '../../app/history/react.ts';
@@ -17,6 +16,7 @@ import { directionPages } from './tool.ts';
 import type { ConvertJob, ConvertReply } from './worker.ts';
 import ConvertWorker from './worker.ts?worker';
 import { useToolInput } from '../../shared/use-tool-input.ts';
+import { DirectionPicker } from '../../shared/direction-picker.tsx';
 import { ExampleButton } from '../../shared/example-button.tsx';
 
 /** The same three rows in each source format, so every direction page starts with a result. */
@@ -138,16 +138,10 @@ export default function JsonYamlCsvConverter() {
   return <Paper component="form" className="panel" autoComplete="off"
     onSubmit={(event) => { event.preventDefault(); if (!auto) run(true); }}>
     <ToolNote>{t('convert.note')}</ToolNote>
-    <div className="tool-options convert-direction">
-      <Select label={t('convert.from')} value={from} data={formats.map((value) => ({ value, label: formatLabel(value) }))}
-        onChange={(value) => { if (value) setDirection(value as DataFormat, to); }} />
-      <Button type="button" variant="default" className="convert-swap" aria-label={t('convert.swap')} title={t('convert.swap')}
-        onClick={() => { setDirection(to, from); if (output) sample.set(output); }}>
-        <ArrowLeftRight size={18} aria-hidden="true" />
-      </Button>
-      <Select label={t('convert.to')} value={to} data={formats.map((value) => ({ value, label: formatLabel(value) }))}
-        onChange={(value) => { if (value) setDirection(from, value as DataFormat); }} />
-    </div>
+    <DirectionPicker from={from} to={to} options={formats.map((value) => ({ value, label: formatLabel(value) }))}
+      fromLabel={t('convert.from')} toLabel={t('convert.to')} swapLabel={t('convert.swap')}
+      onChange={(nextFrom, nextTo) => setDirection(nextFrom, nextTo)}
+      onSwap={() => { setDirection(to, from); if (output) sample.set(output); }} />
     <div className="tool-options">
       {to !== 'csv' && <Select label={t('convert.indent')} value={options.indent}
         data={[{ value: '2', label: t('convert.indent.2') }, { value: '4', label: t('convert.indent.4') }]}

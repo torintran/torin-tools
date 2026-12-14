@@ -148,7 +148,7 @@ test('generators open with a result; input tools open empty and load an example 
   expect(await page.evaluate(() => Object.keys(localStorage).filter((key) => key !== 'torin.tools.v1'))).toEqual([]);
 });
 
-test('the file dropzone fills the row, opens the picker from anywhere and shows a removable file card', async ({ page }) => {
+test('the file dropzone fills the row, opens the picker from anywhere and shows a removable file card', async ({ page, isMobile }) => {
   await page.goto('/base64/');
   await page.getByRole('tab', { name: 'File', exact: true }).click();
   const zone = page.getByRole('button', { name: 'File to convert' });
@@ -168,6 +168,7 @@ test('the file dropzone fills the row, opens the picker from anywhere and shows 
   await page.getByRole('button', { name: 'Remove notes.txt' }).click();
   await expect(zone).toBeVisible();
 
+  if (isMobile) return; // keyboard activation is checked on desktop
   await zone.focus();
   const keyboardChooser = page.waitForEvent('filechooser');
   await page.keyboard.press('Enter');
