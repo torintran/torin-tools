@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Fixed: in JSON Formatter (since 0.9.0) the Input box sat far below Output. Input and Output start level again, and the precision-loss warning now appears under Output.
+
 ## 0.9.0
 
 - The web app now notices a new deploy on its own: it checks when it opens, when you come back to the tab and every hour, then shows **"Torin Tools X.Y.Z is ready · Reload"**. Nothing reloads until you press Reload, so nothing you typed is lost; pending history is saved first. Before this, the offline cache kept the old version until every tab was closed or you pressed Ctrl+F5.

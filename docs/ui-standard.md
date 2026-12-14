@@ -6,7 +6,7 @@
 
 Từ trên xuống: ghi chú kỹ thuật gập (`ToolNote`) → chế độ (Encode/Decode…) → tùy chọn → Input/Output → phản hồi (lỗi, cảnh báo) → thanh hành động (`ToolActions`).
 
-Input và Output đặt cạnh nhau trong `div.editors` (một cột dưới 570px). `.editors` dùng CSS subgrid để label, mô tả, ô nhập và lỗi của hai cột luôn cùng hàng: mô tả hay lỗi dưới một label không đẩy ô đó thấp hơn ô bên cạnh.
+Input và Output đặt cạnh nhau trong `div.editors` (một cột dưới 570px). `.editors` dùng CSS subgrid để label, mô tả, ô nhập và lỗi của hai cột luôn cùng hàng: mô tả hay lỗi dưới một label không đẩy ô đó thấp hơn ô bên cạnh. Một cột có thể là `div` bọc một ô nhập cùng nội dung phụ (ví dụ `.output-column` của JSON Formatter): nội dung phụ tự xuống dưới ô. `tests/browser/ux.spec.ts` kiểm tra đỉnh các ô thẳng hàng ở mọi công cụ dùng `.editors`; công cụ mới dùng `.editors` thì thêm vào danh sách đó.
 
 Ghi chú kỹ thuật dài luôn nằm trong `ToolNote` để ô nhập nằm trong màn hình đầu trên điện thoại (iPhone 13, 390×664).
 
@@ -60,7 +60,7 @@ Công cụ **tạo** giá trị hiển thị kết quả ngay khi mở. Công c�
 | --- | --- |
 | Trống | Không viền đỏ, không cảnh báo, Copy vô hiệu. Bấm nút chính khi trống chỉ hiện gợi ý trung tính (`p.hint`). |
 | Lỗi | `useFieldError` cho ô nhập (viền đỏ, `aria-invalid`, `aria-describedby`) + `ToolError`: câu lỗi dễ hiểu, cách sửa, và nút sửa nhanh khi có (`fix`). Khi tự động chuyển đổi, dùng `live` để thông báo lịch sự. |
-| Cảnh báo | `ToolWarning`, đặt ngay trên Output, chỉ khi đã có kết quả (số mất chính xác, chữ ký chưa xác minh). |
+| Cảnh báo | `ToolWarning`, đặt ngay dưới Output (trong cột Output khi Input/Output nằm cạnh nhau), chỉ khi đã có kết quả (số mất chính xác, chữ ký chưa xác minh). |
 | Thành công | Kết quả + Copy hoạt động; không thêm banner thừa. |
 
 Thông báo lỗi lấy từ catalog dịch. Logic thuần ném lỗi có mã (ví dụ `DateTimeError`, `JwtError`) để view chọn đúng câu EN/VI.
