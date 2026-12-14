@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.9.0
 
 - The web app now notices a new deploy on its own: it checks when it opens, when you come back to the tab and every hour, then shows **"Torin Tools X.Y.Z is ready · Reload"**. Nothing reloads until you press Reload, so nothing you typed is lost; pending history is saved first. Before this, the offline cache kept the old version until every tab was closed or you pressed Ctrl+F5.
 - History also saves pending typing when you leave or hide the page, instead of only after a 2-second pause.
