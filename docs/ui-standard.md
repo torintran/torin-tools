@@ -6,6 +6,8 @@
 
 Từ trên xuống: ghi chú kỹ thuật gập (`ToolNote`) → chế độ (Encode/Decode…) → tùy chọn → Input/Output → phản hồi (lỗi, cảnh báo) → thanh hành động (`ToolActions`).
 
+Input và Output đặt cạnh nhau trong `div.editors` (một cột dưới 570px). `.editors` dùng CSS subgrid để label, mô tả, ô nhập và lỗi của hai cột luôn cùng hàng: mô tả hay lỗi dưới một label không đẩy ô đó thấp hơn ô bên cạnh.
+
 Ghi chú kỹ thuật dài luôn nằm trong `ToolNote` để ô nhập nằm trong màn hình đầu trên điện thoại (iPhone 13, 390×664).
 
 ## Thanh hành động

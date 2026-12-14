@@ -168,16 +168,18 @@ export default function JsonYamlCsvConverter() {
     <div className="tool-toolbar">
       <AutoConvertToggle checked={auto} onChange={(next) => { setOption('auto', next ? '1' : '0'); setAuto(next); clipboard.reset(); }} />
     </div>
-    <Textarea label={t('convert.input', { format: formatLabel(from) })} value={input} {...sample.fieldProps(() => { if (!auto) setOutcome(undefined); })} maxLength={maxInputLength} spellCheck={false}
-      autoCapitalize="off" autoCorrect="off" className="compact-editor" classNames={{ input: 'code-input' }}
-      placeholder={placeholders[from]} {...inputField.inputProps}
-      onChange={(event) => { sample.set(event.currentTarget.value); if (!auto) setOutcome(undefined); }} />
+    <div className="editors">
+      <Textarea label={t('convert.input', { format: formatLabel(from) })} value={input} {...sample.fieldProps(() => { if (!auto) setOutcome(undefined); })} maxLength={maxInputLength} spellCheck={false}
+        autoCapitalize="off" autoCorrect="off" className="compact-editor" classNames={{ input: 'code-input' }}
+        placeholder={placeholders[from]} {...inputField.inputProps}
+        onChange={(event) => { sample.set(event.currentTarget.value); if (!auto) setOutcome(undefined); }} />
+      <Textarea label={t('convert.output', { format: formatLabel(to) })} readOnly value={output} spellCheck={false} {...outputRows(output, 6, 20)} classNames={{ input: 'mono-input' }} />
+    </div>
     {error && <ToolError id={inputField.errorId} live={auto} message={errorMessage()}
       hint={error.detail ? <code>{error.detail}</code> : undefined} />}
     {result?.delimiter && options.delimiter === 'auto' && <p className="hint" role="status">
       {t('convert.detected', { delimiter: t(('convert.delimiter.' + result.delimiter) as MessageKey) })}</p>}
     {result?.warnings.map((warning) => <ToolWarning key={warning.code}>{warningText(warning)}</ToolWarning>)}
-    <Textarea label={t('convert.output', { format: formatLabel(to) })} readOnly value={output} spellCheck={false} {...outputRows(output, 6, 20)} classNames={{ input: 'mono-input' }} />
     <ToolActions auto={auto} primary={{ label: t('convert.action'), busy: running && !auto }}
       copyValue={output} clipboard={clipboard} onCopy={() => { if (!sample.isExample) history.commit(draft(output)); }}
       onClear={() => { sample.clear(); setOutcome(undefined); clipboard.reset(); }} clearDisabled={!input && !outcome}>

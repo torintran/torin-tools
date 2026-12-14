@@ -239,6 +239,24 @@ a { color: var(--mantine-color-anchor); text-underline-offset: .17em; }
 .tool-options, .editors, .fields { display: grid; gap: 14px; }
 .tool-options { grid-template-columns: repeat(auto-fit, minmax(min(100%, 166px), 1fr)); margin-bottom: 16px; }
 .editors { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/*
+ * Fields side by side share their rows (label · description · field · error) through subgrid,
+ * so a description or error under one label never pushes that field below its neighbour.
+ */
+.editors > .mantine-InputWrapper-root {
+  display: grid;
+  grid-row: span 4;
+  grid-template-rows: subgrid;
+  row-gap: 0;
+  align-content: start;
+}
+.editors:has(> .mantine-InputWrapper-root) { row-gap: 0; }
+.editors > .mantine-InputWrapper-root:nth-child(n + 3) { margin-top: 14px; }
+.editors > .mantine-InputWrapper-root > .mantine-InputWrapper-label { grid-row: 1; }
+.editors > .mantine-InputWrapper-root > .mantine-InputWrapper-description { grid-row: 2; align-self: start; }
+.editors > .mantine-InputWrapper-root > .mantine-Input-wrapper { grid-row: 3; }
+.editors > .mantine-InputWrapper-root > .mantine-InputWrapper-error { grid-row: 4; }
+.editors .mantine-Textarea-wrapper, .editors .mantine-Textarea-wrapper textarea { height: 100%; }
 .file-drop {
   max-width: 590px;
   padding: 14px;
@@ -401,6 +419,7 @@ dd { margin: 0; font-family: var(--mantine-font-family-monospace); }
 
 @media (max-width: 570px) {
   .editors, .tool-options { grid-template-columns: minmax(0, 1fr); }
+  .editors > .mantine-InputWrapper-root:nth-child(n + 2) { margin-top: 14px; }
   .code-input { min-height: 140px; font-size: 16px; }
   .tool-card.mantine-Card-root { min-height: 0; }
   .date-time-input-row,
