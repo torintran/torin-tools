@@ -6,11 +6,7 @@ const enableHistory = (page: Page) => page.addInitScript(() => {
 });
 
 async function pasteInto(page: Page, label: string, text: string) {
-  await page.getByRole('textbox', { name: label, exact: true }).evaluate((field, value) => {
-    const data = new DataTransfer();
-    data.setData('text', value);
-    field.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
-  }, text);
+  await page.getByRole('textbox', { name: label, exact: true }).fill(text);
 }
 
 const drawer = (page: Page) => page.getByRole('dialog', { name: 'History & data' });

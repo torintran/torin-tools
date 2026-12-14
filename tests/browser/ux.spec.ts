@@ -81,7 +81,6 @@ test('recent and pinned tools keep only tool IDs and URL options restore setting
   await expect(page.getByLabel('Output')).toHaveValue(/^([0-9a-f-]{36}\n){2}[0-9a-f-]{36}$/);
   await page.getByRole('button', { name: 'Pin', exact: true }).click();
   await page.goto('/text-diff/');
-  await page.getByRole('button', { name: 'Clear' }).click();
   await page.getByRole('button', { name: 'Compare texts' }).click();
   await expect(page.getByText('Enter text in both boxes to compare.')).toBeVisible();
   await page.goto('/');
@@ -118,7 +117,7 @@ test('on phones the input is in the first screen and search opens from the top b
   await expect(page).toHaveURL(/\/jwt\/$/);
 });
 
-test('tools open with a working example that a paste replaces and Clear removes for the session', async ({ page }) => {
+test('generators open with a result; input tools open empty and load an example on request', async ({ page }) => {
   await page.goto('/uuid/');
   const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
   await expect(page.getByLabel('Output')).toHaveValue(uuidPattern);
@@ -130,24 +129,21 @@ test('tools open with a working example that a paste replaces and Clear removes 
 
   await page.goto('/json-formatter/');
   const input = page.getByRole('textbox', { name: 'Input', exact: true });
+  await expect(input).toHaveValue('');
+  await expect(page.getByLabel('Output')).toHaveValue('');
+  await page.getByRole('button', { name: 'Load example' }).click();
   await expect(input).toHaveValue(/"Torin Tools"/);
-  await expect(page.getByText('Example input. Paste or type to replace it.')).toBeVisible();
   await expect(page.getByLabel('Output')).toHaveValue(/\n  "name": "Torin Tools"/);
+  // While the example is shown, a paste replaces it whole.
   await input.evaluate((field) => {
     const data = new DataTransfer();
     data.setData('text', '[1,2]');
     field.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
   });
   await expect(input).toHaveValue('[1,2]');
-  await expect(page.getByText('Example input. Paste or type to replace it.')).toHaveCount(0);
   await expect(page.getByLabel('Output')).toHaveValue('[\n  1,\n  2\n]');
 
   await page.getByRole('button', { name: 'Clear' }).click();
   await expect(input).toHaveValue('');
-  // Navigating inside the app and back keeps the field empty for this page session.
-  await page.getByRole('link', { name: 'Torin Tools home' }).click();
-  await expect(page).toHaveURL(/\/$/);
-  await page.goBack();
-  await expect(page.getByRole('textbox', { name: 'Input', exact: true })).toHaveValue('');
   expect(await page.evaluate(() => Object.keys(localStorage).filter((key) => key !== 'torin.tools.v1'))).toEqual([]);
 });

@@ -10,7 +10,8 @@ import { ToolError, ToolWarning, useFieldError } from '../../shared/tool-feedbac
 import { ToolNote } from '../../shared/tool-note.tsx';
 import { contrastRatio, formatColor, luminance, parseColor } from '../color-converter/color.ts';
 import { drawQr, eccLevels, makeQr, QrInputError, qrPath, qrSvg, type Ecc } from './qr.ts';
-import { useSampleInput } from '../../shared/use-sample-input.ts';
+import { useToolInput } from '../../shared/use-tool-input.ts';
+import { ExampleButton } from '../../shared/example-button.tsx';
 
 const sampleUrl = 'https://tools.torintran.com/';
 
@@ -30,7 +31,7 @@ function solidHex(value: string) {
 export default function QrCodeGenerator() {
   const t = useT();
   const [options, setOption] = useToolOptions({ ecc: eccLevels, size: sizeValid, margin: marginValid }, { ecc: 'M', size: '512', margin: '4' });
-  const sample = useSampleInput('qr-code-generator', sampleUrl);
+  const sample = useToolInput(sampleUrl);
   const text = sample.value;
   const [size, setSize] = useState(options.size);
   const [margin, setMargin] = useState(options.margin);
@@ -75,8 +76,8 @@ export default function QrCodeGenerator() {
     action: 'generate', input: text, output: svg,
     extra: { foreground: foregroundText, background: backgroundText }, options: { ecc, size, margin },
   });
-  const keep = () => { if (svg && !sample.isSample) history.commit(draft()); };
-  useIdleHistory(history, () => svg && !sample.isSample ? draft() : undefined, [svg]);
+  const keep = () => { if (svg && !sample.isExample) history.commit(draft()); };
+  useIdleHistory(history, () => svg && !sample.isExample ? draft() : undefined, [svg]);
 
   function download(blob: Blob, name: string) {
     const url = URL.createObjectURL(blob);
@@ -105,7 +106,7 @@ export default function QrCodeGenerator() {
   const tooLong = result?.error?.code === 'tooLong' ? result.error : undefined;
   return <Paper component="form" className="panel" autoComplete="off" onSubmit={(event) => event.preventDefault()}>
     <ToolNote>{t('qr.note')}</ToolNote>
-    <Textarea label={t('qr.content')} value={text} {...sample.fieldProps(() => setStatus(''), t('qr.contentHint'))} maxLength={4000} autosize minRows={2} maxRows={8}
+    <Textarea label={t('qr.content')} value={text} description={t('qr.contentHint')} {...sample.fieldProps(() => setStatus(''))} maxLength={4000} autosize minRows={2} maxRows={8}
       spellCheck={false} placeholder="https://example.com" onChange={(event) => { sample.set(event.currentTarget.value); setStatus(''); }} />
     {tooLong && <ToolError live message={t('qr.error.tooLong', { bytes: tooLong.bytes.toLocaleString(), max: tooLong.max.toLocaleString(), ecc })}
       hint={ecc !== 'L' ? t('qr.error.tooLongHint') : undefined} />}
@@ -144,6 +145,7 @@ export default function QrCodeGenerator() {
       <Button type="button" variant="default" disabled={!render} leftSection={<Download size={16} aria-hidden="true" />}
         onClick={() => { if (svg) { keep(); download(new Blob([svg], { type: 'image/svg+xml' }), 'qr-code.svg'); } }}>{t('qr.downloadSvg')}</Button>
       <Button type="button" variant="default" disabled={!render} onClick={() => { keep(); void copyImage(); }}>{t('qr.copyImage')}</Button>
+      <ExampleButton onClick={() => { sample.loadExample(); setStatus(''); }} />
       <span role="status" className="clipboard-status">{status}</span>
     </ToolActions>
   </Paper>;

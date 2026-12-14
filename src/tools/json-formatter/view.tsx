@@ -10,7 +10,8 @@ import { ToolNote } from '../../shared/tool-note.tsx';
 import { useAutoConvert } from '../../shared/use-auto-convert.ts';
 import { useClipboard } from '../../shared/use-clipboard.ts';
 import { findPrecisionLoss, formatJson, jsonIndents, parsesAsJsonc, type JsonIndent, type JsonMode } from './format.ts';
-import { useSampleInput } from '../../shared/use-sample-input.ts';
+import { useToolInput } from '../../shared/use-tool-input.ts';
+import { ExampleButton } from '../../shared/example-button.tsx';
 
 /** Example shown on first view: compact for Format, indented for Minify, so the result visibly differs. */
 const sampleJson = { format: "{\"name\":\"Torin Tools\",\"version\":\"0.7.0\",\"tags\":[\"json\",\"uuid\",\"base64\"],\"local\":true,\"author\":{\"city\":\"Hồ Chí Minh\",\"since\":2024},\"license\":null}", minify: "{\n  \"name\": \"Torin Tools\",\n  \"version\": \"0.7.0\",\n  \"tags\": [\n    \"json\",\n    \"uuid\",\n    \"base64\"\n  ],\n  \"local\": true,\n  \"author\": {\n    \"city\": \"Hồ Chí Minh\",\n    \"since\": 2024\n  },\n  \"license\": null\n}" };
@@ -42,7 +43,7 @@ export default function JsonFormatter() {
   const mode = options.mode as JsonMode;
   const indent = options.indent as JsonIndent;
   const jsonc = options.jsonc === '1';
-  const sample = useSampleInput('json-formatter', sampleJson[options.mode as JsonMode]);
+  const sample = useToolInput(sampleJson[options.mode as JsonMode]);
   const input = sample.value;
   const clipboard = useClipboard();
   const conversion = useAutoConvert(input,
@@ -69,7 +70,7 @@ export default function JsonFormatter() {
 
   // Auto-convert: keep the result once typing pauses (one entry per editing session). Examples are never kept.
   useEffect(() => {
-    if (conversion.auto && output && !sample.isSample) history.commitIdle(draft());
+    if (conversion.auto && output && !sample.isExample) history.commitIdle(draft());
     else history.cancelIdle();
   }, [output]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -141,7 +142,9 @@ export default function JsonFormatter() {
     {conversion.emptyPrompt && <p className="hint" role="status">{t('jsonFormatter.empty')}</p>}
     <ToolActions auto={conversion.auto}
       primary={{ label: mode === 'format' ? t('jsonFormatter.formatAction') : t('jsonFormatter.minifyAction') }}
-      copyValue={output} clipboard={clipboard} onCopy={() => { if (!sample.isSample) history.commit(draft()); }}
-      onClear={() => { sample.clear(); clearResult(); }} clearDisabled={!input} />
+      copyValue={output} clipboard={clipboard} onCopy={() => { if (!sample.isExample) history.commit(draft()); }}
+      onClear={() => { sample.clear(); clearResult(); }} clearDisabled={!input}>
+      <ExampleButton onClick={() => { sample.loadExample(); clearResult(); }} />
+    </ToolActions>
   </Paper>;
 }

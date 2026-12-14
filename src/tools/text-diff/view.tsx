@@ -5,7 +5,8 @@ import { useToolHistory } from '../../app/history/react.ts';
 import { useT } from '../../i18n/context.tsx';
 import { ToolActions } from '../../shared/tool-actions.tsx';
 import { ToolError } from '../../shared/tool-feedback.tsx';
-import { useSampleInput } from '../../shared/use-sample-input.ts';
+import { useToolInput } from '../../shared/use-tool-input.ts';
+import { ExampleButton } from '../../shared/example-button.tsx';
 import { DiffResult } from './result.tsx';
 
 const maxLength = 32_000;
@@ -23,12 +24,11 @@ function diff(before: string, after: string) {
 
 export default function TextDiff() {
   const t = useT();
-  const beforeInput = useSampleInput('text-diff:before', sample.before);
-  const afterInput = useSampleInput('text-diff:after', sample.after);
+  const beforeInput = useToolInput(sample.before);
+  const afterInput = useToolInput(sample.after);
   const before = beforeInput.value;
   const after = afterInput.value;
-  const [result, setResult] = useState<Change[] | undefined>(() =>
-    beforeInput.isSample && afterInput.isSample ? diff(before, after) : undefined);
+  const [result, setResult] = useState<Change[] | undefined>();
   const [failed, setFailed] = useState(false);
   const [emptyPrompt, setEmptyPrompt] = useState(false);
 
@@ -61,7 +61,7 @@ export default function TextDiff() {
     // The changes as a unified-style listing: "+" added, "-" removed, " " unchanged.
     const listing = changes.flatMap((change) => change.value.replace(/\r?\n$/, '').split(/\r?\n/)
       .map((line) => (change.added ? '+ ' : change.removed ? '- ' : '  ') + line)).join('\n');
-    if (!beforeInput.isSample || !afterInput.isSample) history.commit({ action: 'compare', input: before, output: listing, extra: { after } });
+    if (!beforeInput.isExample || !afterInput.isExample) history.commit({ action: 'compare', input: before, output: listing, extra: { after } });
   }
 
   return <Paper component="form" className="panel" onSubmit={compare} autoComplete="off">
@@ -76,7 +76,12 @@ export default function TextDiff() {
     {failed && <ToolError message={t('textDiff.limit')} />}
     {emptyPrompt && <p className="hint" role="status">{t('textDiff.empty')}</p>}
     <ToolActions primary={{ label: t('textDiff.compare') }} clearDisabled={!before && !after}
-      onClear={() => { beforeInput.clear(); afterInput.clear(); reset(); }} />
+      onClear={() => { beforeInput.clear(); afterInput.clear(); reset(); }}>
+      <ExampleButton onClick={() => {
+        beforeInput.loadExample(); afterInput.loadExample(); reset();
+        setResult(diff(sample.before, sample.after));
+      }} />
+    </ToolActions>
     {result && <DiffResult result={result} />}
   </Paper>;
 }

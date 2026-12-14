@@ -9,7 +9,8 @@ import { ToolNote } from '../../shared/tool-note.tsx';
 import { useAutoConvert } from '../../shared/use-auto-convert.ts';
 import { useClipboard } from '../../shared/use-clipboard.ts';
 import { decodeEntities, encodeEntities, hasReferences, maxInputLength, type EntityForm, type EntityScope } from './entities.ts';
-import { useSampleInput } from '../../shared/use-sample-input.ts';
+import { useToolInput } from '../../shared/use-tool-input.ts';
+import { ExampleButton } from '../../shared/example-button.tsx';
 
 const sampleHtml = {
   encode: '<a href="/?q=1&lang=vi">Café & "quotes"</a>',
@@ -27,7 +28,7 @@ export default function HtmlEntities() {
   const mode = options.mode;
   const scope = options.scope as EntityScope;
   const form = options.form as EntityForm;
-  const sample = useSampleInput('html-entities', sampleHtml[mode as 'encode' | 'decode']);
+  const sample = useToolInput(sampleHtml[mode as 'encode' | 'decode']);
   const input = sample.value;
   const clipboard = useClipboard();
   const conversion = useAutoConvert(input,
@@ -51,7 +52,7 @@ export default function HtmlEntities() {
     action: mode, input, output: text,
     options: { mode, scope, form, auto: options.auto },
   });
-  useIdleHistory(history, () => conversion.auto && output && !sample.isSample ? draft() : undefined, [output]);
+  useIdleHistory(history, () => conversion.auto && output && !sample.isExample ? draft() : undefined, [output]);
 
   function run(event: React.FormEvent) {
     event.preventDefault();
@@ -98,7 +99,9 @@ export default function HtmlEntities() {
     </ToolWarning>}
     {conversion.emptyPrompt && <p className="hint" role="status">{t('common.emptyInput')}</p>}
     <ToolActions auto={conversion.auto} primary={{ label: t(('entities.action.' + mode) as MessageKey) }}
-      copyValue={output} clipboard={clipboard} onCopy={() => { if (!sample.isSample) history.commit(draft()); }}
-      onClear={() => { sample.clear(); clearResult(); }} clearDisabled={!input} />
+      copyValue={output} clipboard={clipboard} onCopy={() => { if (!sample.isExample) history.commit(draft()); }}
+      onClear={() => { sample.clear(); clearResult(); }} clearDisabled={!input}>
+      <ExampleButton onClick={() => { sample.loadExample(); clearResult(); }} />
+    </ToolActions>
   </Paper>;
 }

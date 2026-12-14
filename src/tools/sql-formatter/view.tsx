@@ -13,7 +13,8 @@ import { useClipboard } from '../../shared/use-clipboard.ts';
 import { dialectNames, maxInputLength, type SqlOptions } from './format.ts';
 import type { SqlJob, SqlReply } from './worker.ts';
 import SqlWorker from './worker.ts?worker';
-import { useSampleInput } from '../../shared/use-sample-input.ts';
+import { useToolInput } from '../../shared/use-tool-input.ts';
+import { ExampleButton } from '../../shared/example-button.tsx';
 
 const sampleSql = 'select u.id, u.name, count(o.id) as orders from users u left join orders o on o.user_id = u.id where u.active = true group by u.id, u.name order by orders desc limit 10;';
 
@@ -26,7 +27,7 @@ export default function SqlFormatter() {
   const [options, setOption] = useToolOptions({
     dialect: dialectNames, indent: ['2', '4', 'tab'], keywords: ['upper', 'lower', 'preserve'], auto: ['0', '1'],
   }, { dialect: 'sql', indent: '2', keywords: 'upper', auto: '1' });
-  const sample = useSampleInput('sql-formatter', sampleSql);
+  const sample = useToolInput(sampleSql);
   const input = sample.value;
   const [outcome, setOutcome] = useState<Outcome>();
   const [running, setRunning] = useState(false);
@@ -77,7 +78,7 @@ export default function SqlFormatter() {
   const error = outcome?.error;
   const output = outcome?.output ?? '';
   const field = useFieldError(error?.code === 'syntax');
-  useIdleHistory(history, () => auto && output && !sample.isSample ? draft(output) : undefined, [output]);
+  useIdleHistory(history, () => auto && output && !sample.isExample ? draft(output) : undefined, [output]);
   const where = error?.line ? t('sql.at', { line: error.line, column: error.column ?? 1 }) : '';
 
   return <Paper component="form" className="panel" autoComplete="off"
@@ -106,7 +107,9 @@ export default function SqlFormatter() {
     <Textarea label={t('common.output')} readOnly value={output} spellCheck={false} {...outputRows(output, 6, 24)}
       classNames={{ input: 'mono-input' }} />
     <ToolActions auto={auto} primary={{ label: t('sql.action'), busy: running && !auto }} copyValue={output} clipboard={clipboard}
-      onCopy={() => { if (!sample.isSample) history.commit(draft(output)); }}
-      onClear={() => { sample.clear(); setOutcome(undefined); clipboard.reset(); }} clearDisabled={!input && !outcome} />
+      onCopy={() => { if (!sample.isExample) history.commit(draft(output)); }}
+      onClear={() => { sample.clear(); setOutcome(undefined); clipboard.reset(); }} clearDisabled={!input && !outcome}>
+      <ExampleButton onClick={() => { sample.loadExample(); setOutcome(undefined); clipboard.reset(); }} />
+    </ToolActions>
   </Paper>;
 }

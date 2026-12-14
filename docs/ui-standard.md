@@ -29,17 +29,18 @@ Dùng `ToolActions` từ `src/shared/tool-actions.tsx`:
 
 ## Trạng thái ban đầu
 
-Mỗi công cụ hiển thị kết quả dùng được ngay khi mở, trừ công cụ nhận tệp, khóa hay thông tin đăng nhập.
+Công cụ **tạo** giá trị hiển thị kết quả ngay khi mở. Công cụ **xử lý dữ liệu của người dùng** mở ra với ô nhập trống để người dùng dán ngay, không phải xóa ví dụ trước.
 
 | Loại | Cách làm |
 | --- | --- |
 | Công cụ tạo giá trị (UUID, Password) | Tạo sẵn kết quả ở lần render đầu bằng lazy initializer `useState(() => …)`, không dùng `useEffect`, để không nhấp nháy ô trống. Nút tạo lại vẫn giữ nguyên. |
-| Công cụ nhận văn bản (JSON, Base64, URL, Regex…) | `useSampleInput` (`src/shared/use-sample-input.ts`): ô nhập có ví dụ hợp lệ kèm gợi ý "Example input. Paste or type to replace it." Focus chọn toàn bộ ví dụ, dán thay toàn bộ ví dụ. Clear xóa và giữ trống khi quay lại công cụ trong cùng phiên trang (chỉ trong bộ nhớ). Ví dụ có thể đổi theo chế độ hoặc ngôn ngữ cho tới khi người dùng sửa. |
-| Ví dụ dài (chứng chỉ) | Nút "Load example" tải ví dụ bằng `import()` để không tăng bundle. |
-| Tệp, khóa, mật khẩu, API key | Để trống. |
+| Công cụ nhận dữ liệu (JSON, Base64, URL, Regex, QR, Color, Temperature…) | Ô nhập trống, `placeholder` gợi ý định dạng. `useToolInput(example)` (`src/shared/use-tool-input.ts`) + nút `ExampleButton` ("Load example" / "Dùng ví dụ", `src/shared/example-button.tsx`) đặt trong `ToolActions`. Khi ví dụ đang hiện, focus chọn toàn bộ và dán thay toàn bộ. Ví dụ có thể đổi theo chế độ hoặc ngôn ngữ cho tới khi người dùng sửa. |
+| Ví dụ dài (chứng chỉ, JWT, CSR) | `ExampleButton` tải hoặc tạo ví dụ bằng `import()` để không tăng bundle. |
+| Date-Time Converter | Giữ thời điểm hiện tại: đó là giá trị sống, không phải dữ liệu mẫu. |
+| Tệp, khóa, mật khẩu, API key | Để trống, không có ví dụ. |
 
+- Không dùng dòng mô tả kiểu "Example input…" dưới label: nó làm lệch cột Input/Output.
 - Không tạo giá trị ngẫu nhiên hay thời gian ở cấp module hoặc trong `tool.ts`: `scripts/prerender.ts` import mọi `tool.ts` khi build.
-- Thứ tự ưu tiên: tùy chọn trên URL quyết định chế độ, ví dụ theo chế độ đó.
 - Ví dụ dùng dữ liệu giả lập (`example.com`, tên mẫu), không chứa secret thật.
 
 ## Trạng thái
@@ -63,7 +64,7 @@ Thông báo lỗi lấy từ catalog dịch. Logic thuần ném lỗi có mã (v
 
 - Không gửi input, output, khóa, token hay tên tệp lên server, log hoặc analytics. Không ghi chúng vào URL.
 - localStorage chỉ chứa `torin.locale.v1`, `torin.tools.v1` (ID công cụ gần đây, ghim) và `torin.history.v1` (cài đặt lịch sử). Xem [quyền riêng tư](privacy.md).
-- Lịch sử là opt-in và chỉ nằm trong IndexedDB của trình duyệt. Công cụ ghi lịch sử bằng `useToolHistory` (`src/app/history/react.ts`): `commit` cho hành động rõ ràng (nút chính, Copy qua `ToolActions onCopy`), `commitIdle` khi Auto-convert và người dùng ngừng gõ 2 giây, `restore` để nạp lại mục người dùng chọn. Không ghi dữ liệu mẫu (`useSampleInput().isSample`) hay kết quả tự tạo khi mở trang, trừ khi người dùng sao chép. Khi lịch sử bật, câu ghi chú quyền riêng tư trên trang công cụ chuyển sang "Nothing is uploaded… history stays in this browser".
+- Lịch sử là opt-in và chỉ nằm trong IndexedDB của trình duyệt. Công cụ ghi lịch sử bằng `useToolHistory` (`src/app/history/react.ts`): `commit` cho hành động rõ ràng (nút chính, Copy qua `ToolActions onCopy`), `commitIdle` khi Auto-convert và người dùng ngừng gõ 2 giây, `restore` để nạp lại mục người dùng chọn. Không ghi dữ liệu mẫu (`useToolInput().isExample`) hay kết quả tự tạo khi mở trang, trừ khi người dùng sao chép. Khi lịch sử bật, câu ghi chú quyền riêng tư trên trang công cụ chuyển sang "Nothing is uploaded… history stays in this browser".
 - Tùy chọn có thể chia sẻ qua URL bằng `useToolOptions` (`src/app/url-options.ts`) với danh sách khóa và giá trị cho phép, ví dụ `/uuid/#version=v4&count=10`. Tùy chọn luôn nằm sau `#` để không bao giờ tới server.
 
 ## Accessibility và mobile

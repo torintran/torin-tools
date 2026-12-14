@@ -5,6 +5,7 @@ import { useIdleHistory, useToolHistory } from '../../app/history/react.ts';
 import { useT } from '../../i18n/context.tsx';
 import type { MessageKey } from '../../i18n/messages/en.ts';
 import { FileDropInput } from '../../shared/file-drop-input.tsx';
+import { ExampleButton } from '../../shared/example-button.tsx';
 import { ToolActions } from '../../shared/tool-actions.tsx';
 import { ToolError, ToolWarning, useFieldError } from '../../shared/tool-feedback.tsx';
 import { ToolNote } from '../../shared/tool-note.tsx';
@@ -186,7 +187,7 @@ export default function CsrDecoder() {
     <ToolActions auto autoLabel={t('csrDecoder.auto')} clipboard={clipboard}
       copyValue={reportText} copyLabel={t('csrDecoder.copyReport')} onCopy={() => { if (!isExample) history.commit(draft()); }}
       onClear={clear} clearDisabled={busy || (!text && !file && !notice)}>
-      <Button type="button" disabled={busy} onClick={() => void example()}>{busy ? t('common.working') : t('csrDecoder.example')}</Button>
+      <ExampleButton disabled={busy} onClick={() => void example()} label={busy ? t('common.working') : t('csrDecoder.example')} />
     </ToolActions>
   </Paper>
     {info && <Paper className="panel csr-info" aria-label={t('csrDecoder.results')}>

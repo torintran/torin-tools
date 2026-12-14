@@ -1,9 +1,10 @@
 import { Button, Paper, Select, TextInput } from '@mantine/core';
 import { Copy } from 'lucide-react';
-import { useState } from 'react';
 import { restoreOptions, useIdleHistory, useToolHistory } from '../../app/history/react.ts';
 import { useToolOptions } from '../../app/url-options.ts';
 import { useT } from '../../i18n/context.tsx';
+import { useToolInput } from '../../shared/use-tool-input.ts';
+import { ExampleButton } from '../../shared/example-button.tsx';
 import { ToolActions } from '../../shared/tool-actions.tsx';
 import { ToolError, useFieldError } from '../../shared/tool-feedback.tsx';
 import { useClipboard } from '../../shared/use-clipboard.ts';
@@ -14,10 +15,11 @@ const labels = { C: '°C', F: '°F', K: 'K' };
 export default function TemperatureConverter() {
   const t = useT();
   const clipboard = useClipboard();
-  const [input, setInputValue] = useState('0');
-  /** The starting 0 is not kept until the user changes it. */
-  const [edited, setEdited] = useState(false);
-  const setInput = (value: string) => { setInputValue(value); setEdited(true); };
+  const sample = useToolInput('100');
+  const input = sample.value;
+  const setInput = sample.set;
+  /** A loaded example is not kept until the user changes it. */
+  const edited = !sample.isExample;
   const [options, setOption] = useToolOptions({ unit: units }, { unit: 'C' });
   const unit = options.unit as TemperatureUnit;
   const result = convertTemperature(input, unit);
@@ -62,6 +64,8 @@ export default function TemperatureConverter() {
       })}
     </ul>
     <ToolActions auto clipboard={clipboard}
-      onClear={() => { setInput(''); clipboard.reset(); }} clearDisabled={!input} />
+      onClear={() => { setInput(''); clipboard.reset(); }} clearDisabled={!input}>
+      <ExampleButton onClick={() => { sample.loadExample(); clipboard.reset(); }} />
+    </ToolActions>
   </Paper>;
 }

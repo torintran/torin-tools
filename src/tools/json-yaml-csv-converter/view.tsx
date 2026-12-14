@@ -16,7 +16,8 @@ import { delimiters, formats, maxInputLength, type ConvertOptions, type ConvertW
 import { directionPages } from './tool.ts';
 import type { ConvertJob, ConvertReply } from './worker.ts';
 import ConvertWorker from './worker.ts?worker';
-import { useSampleInput } from '../../shared/use-sample-input.ts';
+import { useToolInput } from '../../shared/use-tool-input.ts';
+import { ExampleButton } from '../../shared/example-button.tsx';
 
 /** The same three rows in each source format, so every direction page starts with a result. */
 const sampleData: Record<DataFormat, string> = {
@@ -49,7 +50,7 @@ export default function JsonYamlCsvConverter() {
   const runner = useMemo(() => createWorkerRunner<ConvertJob, ConvertReply>(() => new ConvertWorker(), timeoutMs), []);
   const from = options.from as DataFormat;
   const to = options.to as DataFormat;
-  const sample = useSampleInput('json-yaml-csv-converter', sampleData[from]);
+  const sample = useToolInput(sampleData[from]);
   const input = sample.value;
 
   useEffect(() => () => runner.dispose(), [runner]);
@@ -119,7 +120,7 @@ export default function JsonYamlCsvConverter() {
   const result = outcome?.result;
   const error = outcome?.error;
   const output = result?.output ?? '';
-  useIdleHistory(history, () => auto && output && !sample.isSample ? draft(output) : undefined, [output]);
+  useIdleHistory(history, () => auto && output && !sample.isExample ? draft(output) : undefined, [output]);
   const inputField = useFieldError(Boolean(error && error.code !== 'timeout' && error.code !== 'failed'));
   const formatLabel = (format: DataFormat) => t(('convert.format.' + format) as MessageKey);
 
@@ -178,7 +179,9 @@ export default function JsonYamlCsvConverter() {
     {result?.warnings.map((warning) => <ToolWarning key={warning.code}>{warningText(warning)}</ToolWarning>)}
     <Textarea label={t('convert.output', { format: formatLabel(to) })} readOnly value={output} spellCheck={false} {...outputRows(output, 6, 20)} classNames={{ input: 'mono-input' }} />
     <ToolActions auto={auto} primary={{ label: t('convert.action'), busy: running && !auto }}
-      copyValue={output} clipboard={clipboard} onCopy={() => { if (!sample.isSample) history.commit(draft(output)); }}
-      onClear={() => { sample.clear(); setOutcome(undefined); clipboard.reset(); }} clearDisabled={!input && !outcome} />
+      copyValue={output} clipboard={clipboard} onCopy={() => { if (!sample.isExample) history.commit(draft(output)); }}
+      onClear={() => { sample.clear(); setOutcome(undefined); clipboard.reset(); }} clearDisabled={!input && !outcome}>
+      <ExampleButton onClick={() => { sample.loadExample(); setOutcome(undefined); clipboard.reset(); }} />
+    </ToolActions>
   </Paper>;
 }

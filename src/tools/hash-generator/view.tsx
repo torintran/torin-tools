@@ -4,7 +4,8 @@ import { restoreOptions, useIdleHistory, useToolHistory } from '../../app/histor
 import { useToolOptions } from '../../app/url-options.ts';
 import { useT } from '../../i18n/context.tsx';
 import type { MessageKey } from '../../i18n/messages/en.ts';
-import { useSampleInput } from '../../shared/use-sample-input.ts';
+import { useToolInput } from '../../shared/use-tool-input.ts';
+import { ExampleButton } from '../../shared/example-button.tsx';
 import { FileDropInput } from '../../shared/file-drop-input.tsx';
 import { AutoConvertToggle, ToolActions } from '../../shared/tool-actions.tsx';
 import { ToolError, ToolWarning, useFieldError } from '../../shared/tool-feedback.tsx';
@@ -54,7 +55,7 @@ export default function HashGenerator() {
   const encoding = options.encoding as InputEncoding;
   const keyEncoding = options.keyEncoding as InputEncoding;
   const format = options.format as OutputFormat;
-  const sample = useSampleInput('hash-generator', mode === 'hash' && encoding === 'text' ? sampleText : '');
+  const sample = useToolInput(encoding === 'text' ? sampleText : '');
   const input = sample.value;
   const [key, setKey] = useState('');
   const [expected, setExpected] = useState('');
@@ -164,8 +165,8 @@ export default function HashGenerator() {
     return algorithmIds.map((id) => (mode === 'hmac' ? 'HMAC-' : '') + algorithms[id].label + ': ' + formatDigest(result.get(id)!, format)).join('\n');
   }
   const report = digests ? reportFor(digests) : '';
-  useIdleHistory(history, () => !isFile && conversion.auto && report && !sample.isSample ? draft(report) : undefined, [report]);
-  const keep = () => { if (report && (isFile || !sample.isSample)) history.commit(draft(report)); };
+  useIdleHistory(history, () => !isFile && conversion.auto && report && !sample.isExample ? draft(report) : undefined, [report]);
+  const keep = () => { if (report && (isFile || !sample.isExample)) history.commit(draft(report)); };
   const trailingNewline = !isFile && encoding === 'text' && /\r?\n$/.test(input);
 
   return <Paper component="form" className="panel" onSubmit={submit} autoComplete="off">
@@ -237,6 +238,7 @@ export default function HashGenerator() {
       onClear={() => { sample.clear(); setExpected(''); cancelFile(); resetOutput(); setNotice(''); }}
       clearDisabled={!input && !expected && !fileState && !notice}>
       {busy && <Button type="button" variant="default" onClick={cancelFile}>{t('hash.cancel')}</Button>}
+      {!isFile && encoding === 'text' && <ExampleButton onClick={() => { sample.loadExample(); resetOutput(); }} />}
     </ToolActions>
   </Paper>;
 }

@@ -10,7 +10,8 @@ import { useClipboard } from '../../shared/use-clipboard.ts';
 import { charsets, type Charset } from './charset.ts';
 import { convertText, type FileOptions, type TextOptions } from './convert.ts';
 import { Base64Options, defaultBase64Options } from './options.tsx';
-import { useSampleInput } from '../../shared/use-sample-input.ts';
+import { useToolInput } from '../../shared/use-tool-input.ts';
+import { ExampleButton } from '../../shared/example-button.tsx';
 
 const sampleText = { encode: "Hello, Torin Tools! Xin chào 👋", decode: 'SGVsbG8sIFRvcmluIFRvb2xzISBYaW4gY2jDoG8g8J+Riw==' };
 
@@ -31,7 +32,7 @@ export function Base64Text() {
   const [settings, setSettings] = useState<FileOptions>(() => urlOptions.mode === 'decode'
     ? { ...defaultBase64Options, mode: 'decode', alphabet: 'auto' }
     : defaultBase64Options);
-  const sample = useSampleInput('base64', sampleText[settings.mode]);
+  const sample = useToolInput(sampleText[settings.mode]);
   const input = sample.value;
   const [charset, setCharset] = useState<Charset | 'auto'>('utf-8');
   const clipboard = useClipboard();
@@ -56,7 +57,7 @@ export function Base64Text() {
 
   // Auto-convert: keep the result once typing pauses (one entry per editing session). Examples are never kept.
   useEffect(() => {
-    if (conversion.auto && output && !sample.isSample) history.commitIdle(draft());
+    if (conversion.auto && output && !sample.isExample) history.commitIdle(draft());
     else history.cancelIdle();
   }, [output]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -108,7 +109,9 @@ export function Base64Text() {
     })}</p>}
     <ToolActions auto={conversion.auto}
       primary={{ label: settings.mode === 'encode' ? t('base64.encodeText') : t('base64.decodeText') }}
-      copyValue={output} clipboard={clipboard} onCopy={() => { if (!sample.isSample) history.commit(draft()); }}
-      onClear={() => { sample.clear(); clearResult(); }} clearDisabled={!input} />
+      copyValue={output} clipboard={clipboard} onCopy={() => { if (!sample.isExample) history.commit(draft()); }}
+      onClear={() => { sample.clear(); clearResult(); }} clearDisabled={!input}>
+      <ExampleButton onClick={() => { sample.loadExample(); clearResult(); }} />
+    </ToolActions>
   </Paper>;
 }

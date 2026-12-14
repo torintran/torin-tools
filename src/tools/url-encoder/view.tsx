@@ -8,7 +8,8 @@ import { ToolNote } from '../../shared/tool-note.tsx';
 import { useAutoConvert } from '../../shared/use-auto-convert.ts';
 import { useClipboard } from '../../shared/use-clipboard.ts';
 import { convertUrl, type UrlMode, type UrlScope } from './codec.ts';
-import { useSampleInput } from '../../shared/use-sample-input.ts';
+import { useToolInput } from '../../shared/use-tool-input.ts';
+import { ExampleButton } from '../../shared/example-button.tsx';
 
 const sampleUrl = { encode: 'https://example.com/search?q=xin chào&lang=vi', decode: 'https%3A%2F%2Fexample.com%2Fsearch%3Fq%3Dxin%20ch%C3%A0o%26lang%3Dvi' };
 
@@ -29,7 +30,7 @@ export default function UrlEncoder() {
     { mode: 'encode', scope: 'component', auto: '1' });
   const mode = options.mode as UrlMode;
   const scope = options.scope as UrlScope;
-  const sample = useSampleInput('url-encoder', sampleUrl[mode]);
+  const sample = useToolInput(sampleUrl[mode]);
   const input = sample.value;
   const clipboard = useClipboard();
   const conversion = useAutoConvert(input, (value) => convert(value, mode, scope, t('urlEncoder.failed')),
@@ -49,7 +50,7 @@ export default function UrlEncoder() {
     },
   });
   const draft = (text = output) => ({ action: mode, input, output: text, options: { mode, scope, auto: options.auto } });
-  useIdleHistory(history, () => conversion.auto && output && !sample.isSample ? draft() : undefined, [output]);
+  useIdleHistory(history, () => conversion.auto && output && !sample.isExample ? draft() : undefined, [output]);
 
   function run(event: React.FormEvent) {
     event.preventDefault();
@@ -99,7 +100,9 @@ export default function UrlEncoder() {
     {conversion.emptyPrompt && <p className="hint" role="status">{t('common.emptyInput')}</p>}
     <ToolActions auto={conversion.auto}
       primary={{ label: mode === 'encode' ? t('urlEncoder.encodeAction') : t('urlEncoder.decodeAction') }}
-      copyValue={output} clipboard={clipboard} onCopy={() => { if (!sample.isSample) history.commit(draft()); }}
-      onClear={() => { sample.clear(); clearResult(); }} clearDisabled={!input} />
+      copyValue={output} clipboard={clipboard} onCopy={() => { if (!sample.isExample) history.commit(draft()); }}
+      onClear={() => { sample.clear(); clearResult(); }} clearDisabled={!input}>
+      <ExampleButton onClick={() => { sample.loadExample(); clearResult(); }} />
+    </ToolActions>
   </Paper>;
 }
