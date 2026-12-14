@@ -182,3 +182,41 @@ test('the file dropzone fills the row, opens the picker from anywhere and shows 
   await page.keyboard.press('Enter');
   await expect(page.locator('body')).toHaveAttribute('data-picker-opened', 'true');
 });
+
+/** Tops of the fields in each row of `.editors`, keyed by row: every field in one row must start at the same height. */
+async function editorRowTops(page: Page) {
+  return page.locator('.editors').first().evaluate((grid) => {
+    const fields = [...grid.querySelectorAll<HTMLElement>('.mantine-Input-wrapper')];
+    const columns = getComputedStyle(grid).gridTemplateColumns.split(' ').length;
+    const rows: number[][] = [];
+    fields.forEach((field, index) => {
+      (rows[Math.floor(index / columns)] ??= []).push(Math.round(field.getBoundingClientRect().top));
+    });
+    return rows;
+  });
+}
+
+for (const { path, setup } of [
+  { path: '/base64/' },
+  { path: '/url-encoder/' },
+  { path: '/html-entities/' },
+  { path: '/whitespace-remover/' },
+  { path: '/text-diff/' },
+  { path: '/json-yaml-csv-converter/' },
+  { path: '/csr/' },
+  { path: '/json-formatter/' },
+  // A precision warning sits in the Output column; it must not move either field.
+  { path: '/json-formatter/', setup: (page: Page) => page.getByRole('textbox', { name: 'Input', exact: true }).fill('{"id": 12345678901234567890}') },
+  { path: '/jwt/', setup: (page: Page) => page.getByRole('tab', { name: 'Sign' }).click() },
+] as { path: string; setup?: (page: Page) => Promise<unknown> }[]) {
+  test(`Input and Output fields start level on ${path}${setup ? ' (with content)' : ''}`, async ({ page }) => {
+    await page.goto(path);
+    await expect(page.getByText('Loading tool…')).toHaveCount(0);
+    if (setup) await setup(page);
+    else if (await page.getByRole('button', { name: 'Load example' }).count()) await page.getByRole('button', { name: 'Load example' }).first().click();
+    await page.waitForTimeout(300);
+    const rows = await editorRowTops(page);
+    expect(rows.length).toBeGreaterThan(0);
+    for (const row of rows) expect(Math.max(...row) - Math.min(...row), JSON.stringify(rows)).toBeLessThanOrEqual(1);
+  });
+}
