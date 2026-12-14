@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.9.1
 
 - Fixed: in JSON Formatter (since 0.9.0) the Input box sat far below Output. Input and Output start level again, and the precision-loss warning now appears under Output.
 
