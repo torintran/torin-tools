@@ -4,7 +4,7 @@ import { useDeferredValue, useEffect, useRef, useState, type ReactNode } from 'r
 import { useIdleHistory, useToolHistory } from '../../app/history/react.ts';
 import { useT } from '../../i18n/context.tsx';
 import type { MessageKey } from '../../i18n/messages/en.ts';
-import { FileDropInput } from '../../shared/file-drop-input.tsx';
+import { FileDropzone } from '../../shared/file-dropzone.tsx';
 import { ExampleButton } from '../../shared/example-button.tsx';
 import { ToolActions } from '../../shared/tool-actions.tsx';
 import { ToolError, ToolWarning, useFieldError } from '../../shared/tool-feedback.tsx';
@@ -180,7 +180,7 @@ export default function CsrDecoder() {
         clipboard.reset();
         setSource({ kind: 'text', value });
       }} />
-    <FileDropInput label={t('csrDecoder.file')} accept=".csr,.req,.pem,.der,.txt" disabled={busy} file={file}
+    <FileDropzone hint={t('common.fileLocal')} label={t('csrDecoder.file')} accept=".csr,.req,.pem,.der,.txt" disabled={busy} file={file}
       onChange={(next) => void chooseFile(next)} onInvalidDrop={() => setNotice(t('common.dropSingleFile'))} />
     {errorText && <ToolError id={field.errorId} live={!notice} message={errorText}
       hint={current?.error ? t('csrDecoder.errorHint') : undefined} />}

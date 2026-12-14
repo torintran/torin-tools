@@ -22,6 +22,10 @@ Dùng `ToolActions` từ `src/shared/tool-actions.tsx`:
 - Copy: "Copy output" / "Sao chép kết quả", vô hiệu khi chưa có kết quả. Giá trị từng dòng dùng nút icon có `aria-label` "Copy {label}".
 - Clear: subtle, luôn ở cuối hàng, xóa cả input lẫn kết quả. Không đặt Clear ở hàng tùy chọn.
 
+## Chọn tệp
+
+Mọi ô chọn tệp dùng `FileDropzone` (`src/shared/file-dropzone.tsx`): khung rộng bằng hàng tùy chọn, cao tối thiểu 150 px, bấm bất kỳ đâu (hoặc Enter/Space) để mở hộp chọn tệp, nhận một tệp kéo thả. Dòng `hint` ghi giới hạn kích thước và "Files are processed locally in your browser". Sau khi chọn, khung đổi thành thẻ tên tệp · dung lượng · Change · Remove.
+
 ## Tự động chuyển đổi
 
 - Một tên duy nhất: **Auto-convert** / **Tự động chuyển đổi** (`AutoConvertToggle`).

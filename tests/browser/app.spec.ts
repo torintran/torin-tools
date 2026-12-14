@@ -140,7 +140,7 @@ test('Base64 live text and binary file conversion work offline', async ({ page, 
   expect(encodedBytes.toString()).toBe(bytes.toString('base64'));
 
   await page.getByRole('button', { name: 'Decode', exact: true }).click();
-  const dropArea = page.locator('.file-drop');
+  const dropArea = page.locator('.file-dropzone');
   const dataTransfer = await page.evaluateHandle((contents) => {
     const transfer = new DataTransfer();
     transfer.items.add(new File([contents], 'example.base64', { type: 'text/plain' }));
@@ -156,7 +156,8 @@ test('Base64 live text and binary file conversion work offline', async ({ page, 
   await dropArea.dispatchEvent('drop', { dataTransfer });
   await dataTransfer.dispose();
   await expect(file).toHaveValue('');
-  await expect(page.getByRole('button', { name: 'File to convert' })).toHaveText('example.base64');
+  await expect(page.getByRole('group', { name: 'File to convert' })).toContainText('example.base64');
+  await expect(page.getByRole('button', { name: 'Remove example.base64' })).toBeVisible();
   await expect(page.getByText('Drop one file at a time.')).toHaveCount(0);
   await page.getByRole('button', { name: 'Decode file' }).click();
   await expect(page.getByRole('link', { name: 'Download result' })).toBeVisible();

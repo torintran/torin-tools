@@ -4,7 +4,7 @@ import { ToolError } from '../../shared/tool-feedback.tsx';
 import { useEffect, useRef, useState } from 'react';
 import { useT } from '../../i18n/context.tsx';
 import { TextResultPreview } from '../../shared/text-result-preview.tsx';
-import { FileDropInput } from '../../shared/file-drop-input.tsx';
+import { FileDropzone } from '../../shared/file-dropzone.tsx';
 import { Base64Options, defaultBase64Options } from './options.tsx';
 import { MAX_BASE64_FILE_BYTES, type FileOptions } from './convert.ts';
 import type { FileWorkerResult } from './file-worker.ts';
@@ -78,9 +78,8 @@ export function Base64File() {
 
   return <Paper component="form" className="panel" autoComplete="off" onSubmit={start}>
     <Base64Options disabled={busy} value={options} change={(next) => { setOptions(next); resetResult(); }} />
-    <FileDropInput label={t('base64.fileLabel')} file={file} disabled={busy} onChange={selectFile}
+    <FileDropzone label={t('base64.fileLabel')} hint={t('base64.fileHint')} file={file} disabled={busy} onChange={selectFile}
       onInvalidDrop={() => setError(t('common.dropSingleFile'))} />
-    <p className="hint">{t('base64.fileHint')}</p>
     {error && <ToolError message={error} />}
     {busy && <p className="hint" role="status">{t('base64.fileBusy')}</p>}
     <ToolActions primary={{ label: options.mode === 'encode' ? t('base64.encodeFile') : t('base64.decodeFile'), disabled: !file || busy }}

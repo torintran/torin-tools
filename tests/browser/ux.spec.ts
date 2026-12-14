@@ -147,3 +147,29 @@ test('generators open with a result; input tools open empty and load an example 
   await expect(input).toHaveValue('');
   expect(await page.evaluate(() => Object.keys(localStorage).filter((key) => key !== 'torin.tools.v1'))).toEqual([]);
 });
+
+test('the file dropzone fills the row, opens the picker from anywhere and shows a removable file card', async ({ page }) => {
+  await page.goto('/base64/');
+  await page.getByRole('tab', { name: 'File', exact: true }).click();
+  const zone = page.getByRole('button', { name: 'File to convert' });
+  const box = (await zone.boundingBox())!;
+  const options = (await page.locator('.tool-options').first().boundingBox())!;
+  expect(box.height).toBeGreaterThanOrEqual(150);
+  expect(Math.abs(box.width - options.width)).toBeLessThan(2);
+  await expect(zone).toContainText('Drag & drop a file here, or click to browse');
+  await expect(zone).toContainText('Up to 100 MiB • Files are processed locally in your browser');
+
+  const chooser = page.waitForEvent('filechooser');
+  await zone.click({ position: { x: 12, y: 12 } }); // a corner, far from the text
+  await (await chooser).setFiles({ name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('hello') });
+  const card = page.getByRole('group', { name: 'File to convert' });
+  await expect(card).toContainText('notes.txt');
+  await expect(card).toContainText('5 B');
+  await page.getByRole('button', { name: 'Remove notes.txt' }).click();
+  await expect(zone).toBeVisible();
+
+  await zone.focus();
+  const keyboardChooser = page.waitForEvent('filechooser');
+  await page.keyboard.press('Enter');
+  await keyboardChooser;
+});

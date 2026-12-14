@@ -6,7 +6,7 @@ import { useT } from '../../i18n/context.tsx';
 import type { MessageKey } from '../../i18n/messages/en.ts';
 import { useToolInput } from '../../shared/use-tool-input.ts';
 import { ExampleButton } from '../../shared/example-button.tsx';
-import { FileDropInput } from '../../shared/file-drop-input.tsx';
+import { FileDropzone } from '../../shared/file-dropzone.tsx';
 import { AutoConvertToggle, ToolActions } from '../../shared/tool-actions.tsx';
 import { ToolError, ToolWarning, useFieldError } from '../../shared/tool-feedback.tsx';
 import { ToolNote } from '../../shared/tool-note.tsx';
@@ -205,7 +205,7 @@ export default function HashGenerator() {
     {keyError && <ToolError id={keyField.errorId} live message={errorMessage(keyError)} />}
     {isFile
       ? <>
-        <FileDropInput label={t('hash.file')} file={fileState?.file} disabled={busy}
+        <FileDropzone hint={t('common.fileLocal')} label={t('hash.file')} file={fileState?.file} disabled={busy}
           onChange={(next) => void runFile(next ?? undefined)} onInvalidDrop={() => setNotice(t('common.dropSingleFile'))} />
         {busy && fileState && <Progress value={fileState.file.size ? fileState.done / fileState.file.size * 100 : 100}
           aria-label={t('hash.progress')} />}

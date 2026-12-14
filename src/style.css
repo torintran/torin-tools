@@ -257,16 +257,55 @@ a { color: var(--mantine-color-anchor); text-underline-offset: .17em; }
 .editors > .mantine-InputWrapper-root > .mantine-Input-wrapper { grid-row: 3; }
 .editors > .mantine-InputWrapper-root > .mantine-InputWrapper-error { grid-row: 4; }
 .editors .mantine-Textarea-wrapper, .editors .mantine-Textarea-wrapper textarea { height: 100%; }
-.file-drop {
-  max-width: 590px;
-  padding: 14px;
-  border: 1px dashed var(--edge);
-  border-radius: var(--mantine-radius-default);
-}
-.file-drop .mantine-FileInput-placeholder,
 .mantine-Input-input::placeholder,
 .mantine-InputPlaceholder-placeholder { color: var(--muted); opacity: 1; }
-.file-drop[data-dragging="true"] { border-color: var(--jade); background: #e6efe7; }
+
+/* FileDropzone (src/shared/file-dropzone.tsx): full width, the whole area opens the file dialog. */
+.file-dropzone-field { margin-bottom: 16px; }
+.mantine-InputWrapper-root + .file-dropzone-field { margin-top: 16px; }
+.file-dropzone-label { font-size: 16px; font-weight: 600; line-height: 1.55; }
+.file-dropzone {
+  width: 100%;
+  border: 1px dashed var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-default);
+  background: var(--surface);
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+.file-dropzone-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 150px;
+  padding: 20px 16px;
+  text-align: center;
+  cursor: pointer;
+}
+.file-dropzone-empty:hover { border-color: var(--jade); background: var(--mantine-color-default-hover); }
+.file-dropzone-empty:focus-visible { outline: 2px solid var(--jade); outline-offset: 2px; }
+.file-dropzone[data-dragging] {
+  border: 2px solid var(--jade);
+  background: var(--mantine-color-teal-light);
+}
+.file-dropzone-empty[data-dragging] { padding: 19px 15px; }
+.file-dropzone[data-disabled] { cursor: not-allowed; opacity: 0.6; }
+.file-dropzone-icon { color: var(--jade); margin-bottom: 4px; }
+.file-dropzone-title { font-weight: 600; }
+.file-dropzone-hint { color: var(--muted); font-size: var(--mantine-font-size-xs); }
+.file-dropzone-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 12px 12px 16px;
+  border-style: solid;
+}
+.file-dropzone-card[data-dragging] { padding: 11px 11px 11px 15px; }
+.file-dropzone-card-icon { color: var(--jade); }
+.file-dropzone-meta { display: grid; min-width: 0; }
+.file-dropzone-name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 600; }
+.file-dropzone-size { color: var(--muted); font-size: var(--mantine-font-size-xs); font-variant-numeric: tabular-nums; }
 .layout .cheat-tabs, .cheat-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .cheat-hint { margin-bottom: 16px; }
 .cheat-sheets h2 { font-size: 18px; margin: 0 0 16px; }
