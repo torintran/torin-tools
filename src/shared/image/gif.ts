@@ -25,7 +25,7 @@ export async function readGif(file: File): Promise<Animation> {
 }
 /** `loop`: true for ever, false once. */
 export async function writeGif({ width, height, frames }: Animation, loop: boolean, context: Pick<FileContext, 'check' | 'progress'>, smooth = false) {
-  const { GIFEncoder, quantize } = await import('gifenc'), { toPalette } = await import('./dither.ts'), gif = GIFEncoder();
+  const { GIFEncoder, quantize } = await import('gifenc/dist/gifenc.esm.js'), { toPalette } = await import('./dither.ts'), gif = GIFEncoder();
   for (const [index, { data, delay }] of frames.entries()) {
     let clear = false;
     for (let at = 3; at < data.length; at += 4) if (data[at] < 128) { clear = true; break; }

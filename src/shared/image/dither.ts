@@ -1,4 +1,4 @@
-import { applyPalette } from 'gifenc';
+import { applyPalette } from 'gifenc/dist/gifenc.esm.js';
 
 /**
  * Colour index of every pixel. With `smooth`, the rounding error of each pixel is passed to its
