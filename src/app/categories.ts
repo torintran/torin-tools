@@ -1,4 +1,4 @@
-import { ArrowLeftRight, Binary, Calculator, Code, Dices, FileCog, ImageIcon, Network, Palette, ReceiptText, ShieldCheck, Type, type LucideIcon } from 'lucide-react';
+import { ArrowLeftRight, Binary, Calculator, Code, Dices, FileCog, FileText, ImageIcon, Network, Palette, ReceiptText, ShieldCheck, Type, type LucideIcon } from 'lucide-react';
 import type { MessageKey } from '../i18n/messages/en.ts';
 
 /**
@@ -12,6 +12,7 @@ export const categories = [
   { id: 'calculators', groupKey: 'groups.calculators', nameKey: 'groups.calculators.page', descriptionKey: 'groups.calculators.description', icon: Calculator },
   { id: 'converters', groupKey: 'groups.converters', nameKey: 'groups.converters.page', descriptionKey: 'groups.converters.description', icon: ArrowLeftRight },
   { id: 'generators', groupKey: 'groups.generators', nameKey: 'groups.generators.page', descriptionKey: 'groups.generators.description', icon: Dices },
+  { id: 'pdf-tools', groupKey: 'groups.pdf', nameKey: 'groups.pdf.page', descriptionKey: 'groups.pdf.description', icon: FileText },
   { id: 'image-tools', groupKey: 'groups.images', nameKey: 'groups.images.page', descriptionKey: 'groups.images.description', icon: ImageIcon },
   { id: 'file-tools', groupKey: 'groups.files', nameKey: 'groups.files.page', descriptionKey: 'groups.files.description', icon: FileCog },
   { id: 'design-tools', groupKey: 'groups.design', nameKey: 'groups.design.page', descriptionKey: 'groups.design.description', icon: Palette },

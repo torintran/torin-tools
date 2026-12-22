@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { copyFile, readdir, readFile, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 
 const root = new URL('../dist/', import.meta.url);
 const { version: appVersion } = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
@@ -28,11 +28,25 @@ await copyFile(new URL('../node_modules/@scure/bip39/LICENSE', import.meta.url),
 await copyFile(new URL('../node_modules/fflate/LICENSE', import.meta.url), new URL('FFLATE-LICENSE.txt', root));
 await copyFile(new URL('../node_modules/gifenc/LICENSE.md', import.meta.url), new URL('GIFENC-LICENSE.txt', root));
 await copyFile(new URL('../node_modules/jsqr/LICENSE', import.meta.url), new URL('JSQR-LICENSE.txt', root));
+await copyFile(new URL('../node_modules/@cantoo/pdf-lib/LICENSE.md', import.meta.url), new URL('PDF-LIB-LICENSE.txt', root));
+await copyFile(new URL('../node_modules/pdfjs-dist/LICENSE', import.meta.url), new URL('PDFJS-LICENSE.txt', root));
+await copyFile(new URL('../node_modules/mammoth/LICENSE', import.meta.url), new URL('MAMMOTH-LICENSE.txt', root));
 // omggif has its licence in the source file header, so that is what is copied.
 await writeFile(new URL('OMGGIF-LICENSE.txt', root), (await readFile(new URL('../node_modules/omggif/omggif.js', import.meta.url), 'utf8')).match(/^(\/\/.*\r?\n)+/)[0]);
+// What pdf.js reads only for some files: character maps, the standard fonts and image decoders without WebAssembly (the CSP blocks it).
+const pdfjs = new URL('../node_modules/pdfjs-dist/', import.meta.url), pdfData = [];
+for (const [from, to, wanted] of [['cmaps', 'cmaps', /\.bcmap$|^LICENSE/], ['standard_fonts', 'fonts', /\.(pfb|ttf)$|^LICENSE/], ['wasm', 'wasm', /_nowasm_fallback\.js$|^LICENSE_(PDFJS_)?(JBIG2|OPENJPEG)$/]]) {
+  await mkdir(new URL(`pdfjs/${to}/`, root), { recursive: true });
+  for (const file of (await readdir(new URL(from + '/', pdfjs))).filter((name) => wanted.test(name)).sort()) {
+    const target = `pdfjs/${to}/` + (file.startsWith('LICENSE') ? file + '.txt' : file);
+    await copyFile(new URL(`${from}/${file}`, pdfjs), new URL(target, root));
+    if (!target.endsWith('.txt')) pdfData.push(target);
+  }
+}
 // Fonts are precached as .woff2 only: every supported browser picks it over the .woff fallback in the @font-face rule.
 const assets = (await readdir(new URL('assets/', root))).filter((file) => /\.(js|css|woff2)$/.test(file)).sort();
-const lookupAssets = assets.filter((file) => /^oui-data-.*\.js$/.test(file)).map((file) => 'assets/' + file);
+// Big files that few visitors need are cached the first time they are used.
+const lookupAssets = [...assets.filter((file) => /^(oui-data|document|render|pdf\.worker\.min|mammoth\.browser)-.*\.js$/.test(file)).map((file) => 'assets/' + file), ...pdfData];
 const files = [
   'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png',
   'Torin_Favicon.svg', 'Torin_Favicon_Round.svg', 'Torin_Logo_Ngang.svg', 'Torin_Logo_Ngang_Nen_Toi.svg',

@@ -1,7 +1,7 @@
 import '@mantine/core/styles/Progress.css';
 import { ActionIcon, Button, Checkbox, Paper, Progress, Select, Table, Textarea } from '@mantine/core';
 import { ArrowDown, ArrowUp, Download, Play, Upload, X } from 'lucide-react';
-import { useContext, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useContext, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { formatBytes } from '../../app/history/format.ts';
 import { useToolHistory } from '../../app/history/react.ts';
 import { replaceRoute } from '../../app/router.ts';
@@ -22,6 +22,7 @@ import { uniqueNames } from './names.ts';
 import { RegionPicker } from './region-picker.tsx';
 import type { FileMode, FileOutput, OutputFile, Region } from './types.ts';
 
+const PagePicker = lazy(() => import('../pdf/page-picker.tsx'));
 class Superseded extends Error {}
 const noRegions: readonly Region[] = [];
 /** Whether a file fits an `accept` list, for dropped files the picker never filtered. */
@@ -82,7 +83,7 @@ export function FileTool({ toolId, modes }: { toolId: string; modes: readonly Fi
   const clipboard = useClipboard();
   const values = useMemo(() => ({ ...initialValues(mode), ...Object.fromEntries(mode.fields.flatMap((field) => typed[field.id] === undefined || (field.options && !field.options.some(([value]) => value === typed[field.id])) ? [] : [[field.id, typed[field.id]]])) }) as Record<string, string>, [mode, typed]);
   const history = useToolHistory(toolId, { restore(entry) { setTyped({ ...entry.extra }); if (modes.some((item) => item.id === entry.action)) replaceRoute({ page: entry.action!, query: '' }); } });
-  const keep = () => history.commit({ action: mode.id, input: files.map(({ name }) => name).join('\n'), output: state.output?.text ?? state.output?.files?.map(({ name }) => name).join('\n') ?? '', extra: Object.fromEntries(mode.fields.filter(({ kind }) => kind !== 'password').map((field) => [field.id, values[field.id]])) });
+  const keep = () => history.commit({ action: mode.id, input: files.map(({ name }) => name).join('\n'), output: state.output?.text ?? state.output?.files?.map(({ name }) => name).join('\n') ?? '', extra: Object.fromEntries(mode.fields.filter(({ kind }) => kind !== 'password' && kind !== 'drawing').map((field) => [field.id, values[field.id]])) });
 
   async function start() {
     const turn = ++run.current, live = () => turn === run.current;
@@ -121,6 +122,17 @@ export function FileTool({ toolId, modes }: { toolId: string; modes: readonly Fi
     return () => removeEventListener('paste', paste);
   }, []);
   const move = (index: number, by: number) => { const next = [...files]; [next[index], next[index + by]] = [next[index + by], next[index]]; setFiles(next); };
+  const pageValue = mode.pageField && values[mode.pageField], shownPage = pageValue ? Number(pageValue) : undefined;
+  const [picture, setPicture] = useState<File>();
+  useEffect(() => {
+    if (!mode.region || !files[0]) { setPicture(undefined); return; }
+    if (!mode.picture) { setPicture(files[0]); return; }
+    let gone = false;
+    setPicture(undefined);
+    // A wrong page or a broken file is reported by the run itself.
+    mode.picture(files[0], values).then((made) => { if (!gone) setPicture(made); }, () => {});
+    return () => { gone = true; };
+  }, [mode, files[0], pageValue]);
   const { output, error, busy, share } = state.mode === mode.id ? state : {} as typeof state;
   const settings = mode.fields.filter(({ kind }) => kind !== 'check'), checks = mode.fields.filter(({ kind }) => kind === 'check');
   const control = (field: FileMode['fields'][number]) => <FieldControl key={field.id} field={field} value={values[field.id] ?? ''} context={context} toolId={toolId} rows={4} onChange={(value) => setTyped((current) => ({ ...current, [field.id]: value }))} />;
@@ -153,7 +165,9 @@ export function FileTool({ toolId, modes }: { toolId: string; modes: readonly Fi
     {refused && <ToolError live message={context.t(refused)} />}
     {settings.length > 0 && <div className="tool-options quick-options">{settings.map(control)}</div>}
     {checks.length > 0 && <div className="checkbox-group quick-checks">{checks.map((field) => <Checkbox key={field.id} label={context.t(field.label)} checked={values[field.id] === '1'} onChange={(event) => setTyped((current) => ({ ...current, [field.id]: event.currentTarget.checked ? '1' : '0' }))} />)}</div>}
-    {mode.region && files[0] && <RegionPicker file={files[0]} many={mode.region === 'many'} ratio={ratio} regions={regions} onChange={(next) => setDrawn({ file: files[0], regions: next })} />}
+    {mode.pages && files[0] && <Suspense><PagePicker file={files[0]} value={values[mode.pages.field] ?? ''} arrange={Boolean(mode.pages.arrange)} onChange={(value) => setTyped((current) => ({ ...current, [mode.pages!.field]: value }))} /></Suspense>}
+    {mode.region && picture && <RegionPicker file={picture} many={mode.region === 'many'} ratio={ratio} regions={regions.filter(({ page }) => page === shownPage)}
+      onChange={(next) => setDrawn({ file: files[0], regions: [...regions.filter(({ page }) => page !== shownPage), ...next.map((area) => ({ ...area, page: shownPage }))] })} />}
     <div role="status" className="file-status">
       {busy && <><span>{t('files.working')}{share !== undefined && ' ' + Math.round(share * 100) + '%'}</span>{share !== undefined && <Progress value={share * 100} aria-label={t('files.working')} />}</>}
     </div>

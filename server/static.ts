@@ -7,16 +7,15 @@ import { GATEWAY_PREFIX } from '../src/tools/postman/routes.ts';
 
 const shellFiles = new Set([
   'index.html', 'sw.js', 'downloads.json', 'version.json', 'manifest.webmanifest',
-  'icon-192.png', 'icon-512.png', 'JOSE-LICENSE.txt', 'robots.txt', 'sitemap.xml',
+  'icon-192.png', 'icon-512.png', 'robots.txt', 'sitemap.xml',
   'Torin_Favicon.svg', 'Torin_Favicon_Round.svg', 'Torin_Logo_Ngang.svg', 'Torin_Logo_Ngang_Nen_Toi.svg',
-  'MANTINE-LICENSE.txt', 'LUCIDE-LICENSE.txt', 'BE-VIETNAM-PRO-LICENSE.txt',
-  'PECULIAR-X509-LICENSE.txt', 'REFLECT-METADATA-LICENSE.txt',
-  'OUI-DATA-LICENSE.txt', 'NOBLE-HASHES-LICENSE.txt', 'CRONER-LICENSE.txt', 'CRONSTRUE-LICENSE.txt', 'YAML-LICENSE.txt', 'PAPAPARSE-LICENSE.txt', 'SQL-FORMATTER-LICENSE.txt', 'ENTITIES-LICENSE.txt', 'UQR-LICENSE.txt', 'JSDIFF-LICENSE.txt', 'NODE-FORGE-LICENSE.txt',
 ]);
 // Prerendered pages: `/`, `/vi/`, `/jwt/`, `/vi/cheat-sheets/docker/` (see scripts/prerender.ts).
 const page = /^(?:vi\/)?(?:[a-z][a-z0-9-]*\/){0,2}$/;
 const pageWithoutSlash = /^(?:vi|(?:vi\/)?[a-z][a-z0-9-]*(?:\/[a-z][a-z0-9-]*)?)$/;
 const asset = /^assets\/[a-zA-Z0-9_.-]+\.(?:js|css|png|webp|woff2?)$/;
+const licence = /^[A-Z0-9-]+-LICENSE\.txt$/;
+const pdfData = /^pdfjs\/(?:cmaps|fonts|wasm)\/[\w-]+\.(?:bcmap|pfb|ttf|js|txt)$/;
 const download = /^downloads\/[a-zA-Z0-9_-][a-zA-Z0-9_.-]*\.(?:zip|exe|AppImage|dmg|txt)$/;
 const content: Record<string, string> = {
   '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8',
@@ -103,7 +102,7 @@ export function createStaticServer(root = resolve('dist'), gateway?: { origin: s
       return;
     }
     const path = page.test(requested) ? requested + 'index.html' : requested;
-    if (!shellFiles.has(path) && !asset.test(path) && !download.test(path) && !page.test(requested)) {
+    if (!shellFiles.has(path) && !asset.test(path) && !licence.test(path) && !pdfData.test(path) && !download.test(path) && !page.test(requested)) {
       response.writeHead(404).end();
       return;
     }
