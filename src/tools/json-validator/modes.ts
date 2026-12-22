@@ -1,4 +1,5 @@
 import Papa from 'papaparse';
+import { queryJson } from './jsonpath.ts';
 import { InputError, type Field, type Mode } from '../../shared/quick-tool/types.ts';
 
 export type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
@@ -266,6 +267,21 @@ export const modes: readonly Mode[] = [
     } },
   { id: 'json-to-typescript', fields: [json(), { id: 'root', kind: 'text', label: ['Type name', 'Tên kiểu'], initial: 'Root' }], run: (values) => ({ text: toTypeScript(parseJson(values.text), values.root) }) },
   { id: 'json-schema-generator', fields: [json()], run: (values) => ({ text: pretty(toSchema(parseJson(values.text))) }) },
+  { id: 'json-viewer', textless: true, fields: [json(), { id: 'filter', kind: 'text', optional: true, label: ['Filter', 'Lọc'], placeholder: ['Key, path or value…', 'Khóa, đường dẫn hoặc giá trị…'] }], run: (values, { num }) => {
+    const rows: string[][] = [], wanted = (values.filter ?? '').trim().toLowerCase();
+    const walk = (value: Json, path: string) => {
+      const inside = typeof value === 'object' && value !== null, size = inside ? Object.keys(value).length : 0;
+      rows.push([path, value === null ? 'null' : Array.isArray(value) ? 'array' : typeof value, inside ? Array.isArray(value) ? `[${size}]` : `{${size}}` : short(value)]);
+      if (inside) for (const [key, item] of Object.entries(value)) walk(item as Json, path + (Array.isArray(value) ? `[${key}]` : /^[\p{L}_$][\p{L}\p{N}_$]*$/u.test(key) ? '.' + key : `[${JSON.stringify(key)}]`));
+    };
+    walk(parseJson(values.text), '$');
+    const found = wanted ? rows.filter((row) => row.join(' ').toLowerCase().includes(wanted)) : rows;
+    return { table: { head: [['Path', 'Đường dẫn'], ['Type', 'Kiểu'], ['Value', 'Giá trị']], rows: found }, note: [`${num(found.length)} of ${num(rows.length)} values.`, `${num(found.length)} trên ${num(rows.length)} giá trị.`] };
+  } },
+  { id: 'jsonpath-tester', fields: [{ id: 'path', kind: 'text', label: 'JSONPath', example: '$.books[?@.price < 10].title' }, json('{\n  "books": [\n    { "title": "Tea at Noon", "price": 8 },\n    { "title": "The Long Road", "price": 14 }\n  ]\n}'), { id: 'paths', kind: 'check', label: ['Show where each match is', 'Hiện vị trí từng kết quả'] }], run: (values, { num }) => {
+    const found = queryJson(parseJson(values.text), values.path.trim());
+    return { text: pretty(found.map(({ value }) => value)), table: values.paths === '1' ? { head: [['Path', 'Đường dẫn'], ['Value', 'Giá trị']], rows: found.map(({ path, value }) => [path, short(value)]) } : undefined, note: [`${num(found.length)} matches.`, `${num(found.length)} kết quả.`] };
+  } },
   { id: 'json-to-sql', fields: [json('[\n  { "id": 1, "name": "Ana", "active": true },\n  { "id": 2, "name": "O\'Neil", "active": false }\n]'), table, dialect, create], run: (values) => {
     const value = parseJson(values.text);
     const rows = Array.isArray(value) ? value : [value];

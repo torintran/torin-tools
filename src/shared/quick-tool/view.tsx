@@ -1,6 +1,11 @@
-import { Button, Checkbox, Paper, Select, Table, Textarea, TextInput } from '@mantine/core';
+import '@mantine/core/styles/ActionIcon.css';
+import '@mantine/core/styles/PasswordInput.css';
+import '@mantine/core/styles/ColorSwatch.css';
+import '@mantine/core/styles/ColorPicker.css';
+import '@mantine/core/styles/ColorInput.css';
+import { Button, Checkbox, ColorInput, Input, Paper, PasswordInput, Select, Table, Textarea, TextInput } from '@mantine/core';
 import { Copy } from 'lucide-react';
-import { useContext, useDeferredValue, useMemo, useState } from 'react';
+import { useContext, useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { useIdleHistory, useToolHistory } from '../../app/history/react.ts';
 import { replaceRoute } from '../../app/router.ts';
 import { ToolPresetContext } from '../../app/url-options.ts';
@@ -13,19 +18,39 @@ import { ToolError, useFieldError } from '../tool-feedback.tsx';
 import { useClipboard } from '../use-clipboard.ts';
 import { ValueRows } from '../value-rows.tsx';
 import { entryNameKey } from './define.ts';
+import { CssPreview, FileButton, HtmlPreview, SvgPreview } from './previews.tsx';
 import { createContext, exampleValues, initialValues, InputError, runMode, type Context, type Field, type L, type Mode, type Output, type Values } from './types.ts';
 
 export const maxTextLength = 500_000;
 
-type Result = { output?: Output; error?: L };
+type Result = { output?: Output; error?: L; pending?: Promise<Output | undefined> };
+
+function failure(error: unknown): Result {
+  if (error instanceof InputError) return { error: error.text };
+  return { error: ['This input could not be processed.', 'Không xử lý được dữ liệu này.'] };
+}
 
 function compute(mode: Mode, values: Values, context: Context): Result {
   try {
-    return { output: runMode(mode, values, context) };
+    const output = runMode(mode, values, context);
+    return output instanceof Promise ? { pending: output } : { output };
   } catch (error) {
-    if (error instanceof InputError) return { error: error.text };
-    return { error: ['This input could not be processed.', 'Không xử lý được dữ liệu này.'] };
+    return failure(error);
   }
+}
+
+/** Result of a run; while an asynchronous run works, the last result of the same mode stays on screen. */
+function useSettled(run: Result, mode: string): Result {
+  const [settled, setSettled] = useState<{ run: Result; mode: string; result: Result }>();
+  useEffect(() => {
+    if (!run.pending) return;
+    let current = true;
+    const settle = (result: Result) => { if (current) setSettled({ run, mode, result }); };
+    run.pending.then((output) => settle({ output }), (error: unknown) => settle(failure(error)));
+    return () => { current = false; };
+  }, [run, mode]);
+  if (!run.pending) return run;
+  return settled?.mode === mode ? settled.result : {};
 }
 
 function outputText(output: Output | undefined, context: Context) {
@@ -59,7 +84,13 @@ export function QuickTool({ toolId, modes }: { toolId: string; modes: readonly M
     return { ...initialValues(mode), ...own, ...(isExample ? { ...exampleValues(mode, locale), ...own } : {}) } as Record<string, string>;
   }, [mode, typed, isExample, locale]);
   const deferred = useDeferredValue(values);
-  const live = useMemo(() => compute(mode, deferred, context), [mode, deferred, context, seed]);
+  const run = useMemo(() => compute(mode, deferred, context), [mode, deferred, context, seed]);
+  useEffect(() => {
+    if (!mode.tick) return;
+    const timer = setInterval(() => setSeed((value) => value + 1), 1000);
+    return () => clearInterval(timer);
+  }, [mode.tick]);
+  const live = useSettled(run, mode.id);
   const result: Result = restored?.mode === mode.id ? { output: restored.output } : live;
   const { output, error } = result;
   const copyText = output?.text ?? outputText(output, context);
@@ -70,6 +101,7 @@ export function QuickTool({ toolId, modes }: { toolId: string; modes: readonly M
   const checks = mode.fields.filter(({ kind }) => kind === 'check');
   const areas = mode.fields.filter(({ kind }) => kind === 'area');
   const calculator = !area && !mode.generate && !mode.wide;
+  const styled = Boolean(output?.preview || output?.svg);
   const showOutput = !mode.textless && (area || Boolean(mode.generate));
   const hasExample = mode.fields.some(({ example }) => example !== undefined);
   const hasInput = mode.fields.some(({ id }) => typed[id]) || isExample;
@@ -114,7 +146,7 @@ export function QuickTool({ toolId, modes }: { toolId: string; modes: readonly M
     };
   };
   const keepable = Boolean(output) && !isExample && !restored;
-  useIdleHistory(history, () => keepable && (mode.generate ? generatedByUser : hasInput) ? draft() : undefined, [live, keepable]);
+  useIdleHistory(history, () => keepable && (mode.tick ? false : mode.generate && !mode.live ? generatedByUser : hasInput) ? draft() : undefined, [live, keepable]);
   const keep = () => { if (keepable) history.commit(draft()); };
 
   function generate() {
@@ -141,11 +173,19 @@ export function QuickTool({ toolId, modes }: { toolId: string; modes: readonly M
       {...(field === areas[0] ? fieldError.inputProps : {})}
       onFocus={(event) => { if (isExample) event.currentTarget.select(); }}
       onChange={(event) => change(field.id, event.currentTarget.value)} />;
+    if (field.kind === 'range') return <Input.Wrapper key={field.id} label={label + ': ' + value + (field.unit ? ' ' + context.t(field.unit) : '')} description={common.description} labelProps={{ htmlFor: toolId + '-' + field.id }}>
+      <input id={toolId + '-' + field.id} className="quick-range" type="range" min={field.min} max={field.max} step={field.step ?? 1} value={value}
+        onChange={(event) => change(field.id, event.currentTarget.value)} />
+    </Input.Wrapper>;
+    if (field.kind === 'color') return <ColorInput key={field.id} size="md" {...common} value={value} format="hex" eyeDropperButtonProps={{ 'aria-label': t('quick.pickColor') }}
+      onChange={(next) => change(field.id, next)} />;
+    if (field.kind === 'password') return <PasswordInput key={field.id} size="md" {...common} value={value} maxLength={2_000} autoComplete="off"
+      onChange={(event) => change(field.id, event.currentTarget.value)} />;
     return <TextInput key={field.id} {...common} value={value} type={field.kind} maxLength={2_000}
       {...(field.kind === 'number' ? { step: 'any', min: field.min, max: field.max, inputMode: 'decimal' as const } : {})}
       autoComplete="off" spellCheck={false} rightSection={field.unit && <span className="field-unit">{context.t(field.unit)}</span>}
       rightSectionWidth={field.unit ? Math.max(40, context.t(field.unit).length * 9 + 18) : undefined}
-      onFocus={(event) => { if (isExample && field.kind !== 'date') event.currentTarget.select(); }}
+      onFocus={(event) => { if (isExample && !field.kind.startsWith('date')) event.currentTarget.select(); }}
       onChange={(event) => change(field.id, event.currentTarget.value)} />;
   }
 
@@ -167,8 +207,9 @@ export function QuickTool({ toolId, modes }: { toolId: string; modes: readonly M
     </div>
     : <p className="hint" role="status">{t('quick.noMatch')}</p>);
   const actions = <ToolActions clipboard={clipboard} copyValue={copyText} onCopy={keep}
-    primary={mode.generate ? { label: t('quick.generate'), type: 'submit' } : undefined}
+    primary={mode.generate && !mode.live ? { label: t('quick.generate'), type: 'submit' } : undefined}
     onClear={mode.wide && !hasInput ? undefined : clear} clearDisabled={!hasInput}>
+    {output?.file && output.text && <FileButton text={output.text} {...output.file} />}
     {hasExample && <ExampleButton onClick={() => { setTyped({}); setRestored(undefined); setIsExample(true); clipboard.reset(); }} />}
   </ToolActions>;
 
@@ -182,7 +223,9 @@ export function QuickTool({ toolId, modes }: { toolId: string; modes: readonly M
       ? <div className="calculator">
         <div className="calculator-fields">{settings.map(control)}{checkboxes}</div>
         <div className="calculator-results">
-          <div role="status" className="calculator-live">
+          <div role={mode.tick ? undefined : 'status'} className="calculator-live">
+            {output?.preview && <CssPreview {...output.preview} />}
+            {output?.svg && <SvgPreview {...output.svg} alt={context.t(output.svg.alt)} />}
             {output?.rows?.length ? <>
               <div className="result-hero">
                 <span className="result-label">{context.t(output.rows[0][0])}</span>
@@ -192,13 +235,14 @@ export function QuickTool({ toolId, modes }: { toolId: string; modes: readonly M
               </div>
               {output.rows.length > 1 && <dl className="result-tiles">{output.rows.slice(1).map(([label, value], index) =>
                 <div key={index}><dt>{context.t(label)}</dt><dd>{value}</dd></div>)}</dl>}
-            </> : !error && <p className="result-empty">{t('quick.fillIn')}</p>}
+            </> : !error && !styled && <p className="result-empty">{t('quick.fillIn')}</p>}
           </div>
+          {output?.text && <Textarea className="quick-code" label={t('common.output')} readOnly value={output.text} spellCheck={false} classNames={{ input: 'mono-input' }} {...outputRows(output.text, 2, 14)} />}
           {errorBox}{note}
         </div>
       </div>
       : <>
-        {settings.length > 0 && <div className="tool-options">{settings.map(control)}</div>}
+        {settings.length > 0 && <div className="tool-options quick-options">{settings.map(control)}</div>}
         {checkboxes}
         {(area || showOutput) && <div className={areas.length + (showOutput ? 1 : 0) > 1 ? 'editors' : undefined}>
           {areas.map(control)}
@@ -206,6 +250,9 @@ export function QuickTool({ toolId, modes }: { toolId: string; modes: readonly M
             <Textarea label={t('common.output')} readOnly value={output?.text ?? ''} spellCheck={false} classNames={{ input: 'mono-input' }}
               {...(area ? { rows: 12 } : outputRows(output?.text ?? '', 2, 14))} />}
         </div>}
+        {output?.preview && <CssPreview {...output.preview} />}
+        {output?.svg && <SvgPreview {...output.svg} alt={context.t(output.svg.alt)} />}
+        {output?.html !== undefined && <HtmlPreview html={output.html} />}
         {output?.rows && <ValueRows rows={output.rows.map(([label, value], index) => ({ id: String(index), label: context.t(label), value }))}
           label={t('quick.results')} clipboard={clipboard} onCopy={keep} />}
         {errorBox}{note}

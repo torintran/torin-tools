@@ -1,4 +1,5 @@
 import { number } from '../../shared/quick-tool/fields.ts';
+import { evaluate } from './expression.ts';
 import { InputError, type Field, type Mode } from '../../shared/quick-tool/types.ts';
 
 export function parseNumbers(value: string): number[] {
@@ -104,6 +105,12 @@ export function numberToWords(value: string, language: 'en' | 'vi') {
 const list = (id: string, en: string, vi: string, example: string): Field => ({ id, kind: 'area', label: [en, vi], placeholder: ['Separated by spaces, commas or lines', 'Cách nhau bằng dấu cách, dấu phẩy hoặc xuống dòng'], example });
 const text = (id: string, label: Field['label'], example: string): Field => ({ id, kind: 'text', label, example });
 
+const currencies: Readonly<Record<string, { en: readonly [string, string, string?, string?]; vi: readonly [string, string?] }>> = {
+  USD: { en: ['US dollar', 'US dollars', 'cent', 'cents'], vi: ['đô la Mỹ', 'xu'] }, EUR: { en: ['euro', 'euros', 'cent', 'cents'], vi: ['euro', 'xu'] },
+  GBP: { en: ['pound', 'pounds', 'penny', 'pence'], vi: ['bảng Anh', 'xu'] }, VND: { en: ['Vietnamese dong', 'Vietnamese dong'], vi: ['đồng'] },
+  JPY: { en: ['yen', 'yen'], vi: ['yên Nhật'] }, INR: { en: ['rupee', 'rupees', 'paisa', 'paise'], vi: ['rupee Ấn Độ', 'paisa'] },
+  AUD: { en: ['Australian dollar', 'Australian dollars', 'cent', 'cents'], vi: ['đô la Úc', 'xu'] }, SGD: { en: ['Singapore dollar', 'Singapore dollars', 'cent', 'cents'], vi: ['đô la Singapore', 'xu'] },
+};
 export const modes: readonly Mode[] = [
   { id: 'statistics-calculator', textless: true, fields: [list('numbers', 'Numbers', 'Dãy số', '4 8 15 16 23 42 8')], run: (values, { num }) => {
     const data = summarize(parseNumbers(values.numbers)), [q1, q3] = [percentile(data.sorted, 0.25), percentile(data.sorted, 0.75)];
@@ -194,4 +201,20 @@ export const modes: readonly Mode[] = [
     return { rows: [[['Roman numeral', 'Số La Mã'], toRoman(value)]] };
   } },
   { id: 'number-to-words', wide: true, fields: [text('amount', ['Number', 'Số'], '1234567.89')], run: (values) => ({ rows: [[['English', 'Tiếng Anh'], numberToWords(values.amount, 'en')], [['Vietnamese', 'Tiếng Việt'], numberToWords(values.amount, 'vi')]] }) },
+  { id: 'amount-in-words', wide: true, fields: [text('amount', ['Amount', 'Số tiền'], '1250.50'), { id: 'currency', kind: 'select', label: ['Currency', 'Tiền tệ'], options: Object.keys(currencies).map((code) => [code, code]) }], run: (values) => {
+    const { en: [one, many, cent, cents], vi: [unit, part] } = currencies[values.currency], match = /^0*(\d{1,18})(?:\.(\d{1,2}))?$/.exec(values.amount.trim().replace(/,(?=\d{3})/g, ''));
+    if (!match) throw new InputError('Enter an amount with up to 2 decimals, such as 1250.50.', 'Hãy nhập số tiền tối đa 2 số lẻ, ví dụ 1250.50.');
+    const whole = match[1], minor = String(Number((match[2] ?? '').padEnd(2, '0')));
+    if (minor !== '0' && !part) throw new InputError(`${values.currency} has no smaller unit.`, `${values.currency} không có đơn vị nhỏ hơn.`);
+    const capital = (value: string) => value[0].toUpperCase() + value.slice(1);
+    return { rows: [[['English', 'Tiếng Anh'], capital(numberToWords(whole, 'en') + ' ' + (whole === '1' ? one : many) + (minor === '0' ? ' only' : ' and ' + numberToWords(minor, 'en') + ' ' + (minor === '1' ? cent : cents)))], [['Vietnamese', 'Tiếng Việt'], capital(numberToWords(whole, 'vi') + ' ' + unit + (minor === '0' ? ' chẵn' : ' và ' + numberToWords(minor, 'vi') + ' ' + part))]] };
+  } },
+  { id: 'percentile-calculator', textless: true, fields: [list('numbers', 'Numbers', 'Dãy số', '4 8 15 16 23 42 8'), { id: 'percent', kind: 'number', label: ['Percentile', 'Phân vị'], initial: '90', min: 0, max: 100, unit: '%' }, { id: 'value', kind: 'number', optional: true, label: ['Rank of this value (optional)', 'Hạng của giá trị (tùy chọn)'] }], run: (values, { num }) => {
+    const sorted = parseNumbers(values.numbers).sort((a, b) => a - b), value = Number(values.value), below = sorted.filter((item) => item < value).length, equal = sorted.filter((item) => item === value).length;
+    return { rows: [[[`Percentile ${values.percent}`, `Phân vị ${values.percent}`], num(percentile(sorted, Number(values.percent) / 100))], ...[25, 50, 75, 95, 99].map((p) => [`P${p}`, num(percentile(sorted, p / 100))] as const), ...(values.value?.trim() ? [[[`Percentile rank of ${values.value}`, `Hạng phân vị của ${values.value}`], num((below + equal / 2) / sorted.length * 100, 2) + '%'] as const] : [])], note: ['Interpolates between values, like PERCENTILE.INC in spreadsheets.', 'Nội suy giữa các giá trị, giống PERCENTILE.INC trong bảng tính.'] };
+  } },
+  { id: 'scientific-calculator', fields: [text('expression', ['Expression', 'Biểu thức'], '2 * sin(30) + sqrt(16)^2'), { id: 'angle', kind: 'select', label: ['Angles in', 'Góc tính bằng'], options: [['deg', ['Degrees', 'Độ']], ['rad', ['Radians', 'Radian']]] }], run: (values, { num }) => {
+    const value = evaluate(values.expression, values.angle === 'deg');
+    return { rows: [[['Result', 'Kết quả'], num(value, 12)], [['Full precision', 'Đủ chữ số'], String(value)], [['Scientific', 'Dạng khoa học'], value.toExponential(8).replace(/\.?0+e/, 'e')]], note: ['Functions: sin cos tan asin acos atan sqrt cbrt ln log log2 exp abs round floor ceil min max. Also ^ ! % mod, pi and e.', 'Hàm: sin cos tan asin acos atan sqrt cbrt ln log log2 exp abs round floor ceil min max. Có cả ^ ! % mod, pi và e.'] };
+  } },
 ];
