@@ -13,7 +13,7 @@ export type Values = Readonly<Record<string, string>>;
 export type Field = {
   id: string;
   label: L;
-  kind: 'number' | 'range' | 'text' | 'password' | 'area' | 'select' | 'check' | 'date' | 'datetime-local' | 'color';
+  kind: 'number' | 'range' | 'text' | 'password' | 'area' | 'select' | 'check' | 'date' | 'datetime-local' | 'color' | /** Drawn signature, as a PNG data address. File tools only. */ 'drawing';
   /** Starting value. Use it for settings; data the user brings starts empty and gets an `example`. */
   initial?: string;
   /** Filled in by "Load example"; also the placeholder when `placeholder` is not set. */

@@ -7,6 +7,7 @@ Mỗi chế độ có trang riêng: chế độ trùng ID công cụ ở `/<côn
 | Công cụ | ID | Trang khác |
 | --- | --- | --- |
 | [.gitignore Generator](../../../src/tools/gitignore-generator/modes.ts) | `gitignore-generator` | – |
+| [Add Watermark to PDF](../../../src/tools/watermark-pdf/modes.ts) | `watermark-pdf` | `add-page-numbers-to-pdf`, `add-header-footer-to-pdf`, `bates-numbering` |
 | [Aspect Ratio Calculator](../../../src/tools/aspect-ratio-calculator/modes.ts) | `aspect-ratio-calculator` | `print-size-calculator`, `px-to-rem-converter`, `pixel-density-calculator` |
 | [Barcode Generator](../../../src/tools/barcode-generator/modes.ts) | `barcode-generator` | `ean-barcode-generator`, `upc-barcode-generator` |
 | [BMI Calculator](../../../src/tools/bmi-calculator/modes.ts) | `bmi-calculator` | `calorie-calculator`, `running-pace-calculator` |
@@ -14,6 +15,7 @@ Mỗi chế độ có trang riêng: chế độ trùng ID công cụ ở `/<côn
 | [Chmod Calculator](../../../src/tools/chmod-calculator/modes.ts) | `chmod-calculator` | – |
 | [Color Palette Generator](../../../src/tools/color-palette-generator/modes.ts) | `color-palette-generator` | `contrast-checker`, `tint-shade-generator`, `color-blindness-simulator` |
 | [Compare Two Images](../../../src/tools/image-compare/modes.ts) | `image-compare` | – |
+| [Compress PDF](../../../src/tools/compress-pdf/modes.ts) | `compress-pdf` | `grayscale-pdf` |
 | [CSS Box Shadow Generator](../../../src/tools/box-shadow-generator/modes.ts) | `box-shadow-generator` | `text-shadow-generator`, `neumorphism-generator`, `glassmorphism-generator`, `neo-brutalism-generator`, `css-button-generator`, `border-radius-generator`, `css-blob-generator` |
 | [CSS Gradient Generator](../../../src/tools/css-gradient-generator/modes.ts) | `css-gradient-generator` | `mesh-gradient-generator`, `css-pattern-generator`, `noise-texture-generator`, `wave-generator` |
 | [CSV Cleaner](../../../src/tools/csv-cleaner/modes.ts) | `csv-cleaner` | `csv-analyzer`, `csv-validator`, `csv-duplicate-finder`, `csv-missing-values`, `csv-sort-filter`, `csv-split-column`, `csv-merge-columns`, `csv-delimiter-converter`, `csv-to-tsv`, `tsv-to-csv`, `csv-to-markdown-table`, `csv-chart-maker` |
@@ -37,6 +39,7 @@ Mỗi chế độ có trang riêng: chế độ trùng ID công cụ ở `/<côn
 | [Image Converter](../../../src/tools/image-converter/modes.ts) | `image-converter` | `png-to-jpg`, `jpg-to-png`, `webp-to-png`, `webp-to-jpg`, `png-to-webp`, `jpg-to-webp`, `avif-to-jpg`, `avif-to-png`, `bmp-to-png`, `bmp-to-jpg`, `gif-to-png`, `gif-to-jpg`, `svg-to-jpg`, `png-to-bmp`, `image-to-base64` |
 | [Image Cropper](../../../src/tools/image-cropper/modes.ts) | `image-cropper` | `rotate-image`, `flip-image`, `circle-crop-image`, `round-image-corners`, `add-border-to-image`, `square-image`, `trim-image` |
 | [Image Resizer](../../../src/tools/image-resizer/modes.ts) | `image-resizer` | `resize-image-by-percentage`, `social-media-image-resizer`, `instagram-image-resizer`, `youtube-thumbnail-resizer` |
+| [Image to PDF Converter](../../../src/tools/image-to-pdf/modes.ts) | `image-to-pdf` | `jpg-to-pdf`, `png-to-pdf` |
 | [Invoice Generator](../../../src/tools/invoice-generator/view.tsx) | `invoice-generator` | `quote-generator`, `receipt-generator`, `purchase-order-generator`, `proforma-invoice-generator`, `credit-note-generator`, `packing-slip-generator`, `bill-generator`, `expense-report-generator` |
 | [JSON Validator](../../../src/tools/json-validator/modes.ts) | `json-validator` | `json-minifier`, `json-sort-keys`, `json-flatten`, `json-unflatten`, `json-diff`, `json-to-typescript`, `json-schema-generator`, `json-to-sql`, `csv-to-sql`, `json-viewer`, `jsonpath-tester` |
 | [Key Pair Generator](../../../src/tools/key-pair-generator/modes.ts) | `key-pair-generator` | `rsa-key-generator`, `ssh-key-generator` |
@@ -45,9 +48,17 @@ Mỗi chế độ có trang riêng: chế độ trùng ID công cụ ở `/<côn
 | [Lorem Ipsum Generator](../../../src/tools/lorem-ipsum-generator/modes.ts) | `lorem-ipsum-generator` | – |
 | [Markdown Preview](../../../src/tools/markdown-preview/modes.ts) | `markdown-preview` | `markdown-to-html`, `html-to-markdown`, `markdown-table-of-contents`, `markdown-link-extractor`, `markdown-formatter` |
 | [Merge Images](../../../src/tools/merge-images/modes.ts) | `merge-images` | `split-image`, `contact-sheet-maker`, `sprite-sheet-generator`, `stitch-screenshots` |
+| [Merge PDF](../../../src/tools/merge-pdf/modes.ts) | `merge-pdf` | `interleave-pdf` |
 | [Mock Data Generator](../../../src/tools/mock-data-generator/modes.ts) | `mock-data-generator` | `mock-json-generator`, `mock-csv-generator`, `random-name-generator` |
 | [My Browser Information](../../../src/tools/browser-info/modes.ts) | `browser-info` | `user-agent-parser` |
+| [Organize PDF Pages](../../../src/tools/organize-pdf/modes.ts) | `organize-pdf` | `rotate-pdf`, `reverse-pdf` |
 | [Passphrase Generator](../../../src/tools/passphrase-generator/modes.ts) | `passphrase-generator` | – |
+| [Password Protect PDF](../../../src/tools/protect-pdf/modes.ts) | `protect-pdf` | `unlock-pdf`, `change-pdf-password` |
+| [PDF Inspector](../../../src/tools/pdf-inspector/modes.ts) | `pdf-inspector` | `edit-pdf-metadata`, `remove-pdf-metadata`, `pdf-page-counter`, `extract-pdf-attachments`, `flatten-pdf` |
+| [PDF Pages per Sheet](../../../src/tools/pdf-page-layout/modes.ts) | `pdf-page-layout` | `pdf-booklet-maker`, `resize-pdf-pages`, `add-margins-to-pdf`, `crop-pdf` |
+| [PDF to JPG Converter](../../../src/tools/pdf-to-jpg/modes.ts) | `pdf-to-jpg` | `pdf-to-png`, `pdf-to-webp`, `extract-images-from-pdf`, `pdf-to-long-image` |
+| [PDF to Text Converter](../../../src/tools/pdf-to-text/modes.ts) | `pdf-to-text` | `pdf-to-markdown`, `pdf-word-counter`, `compare-pdf` |
+| [PDF Viewer](../../../src/tools/pdf-viewer/view.tsx) | `pdf-viewer` | – |
 | [Percentage Calculator](../../../src/tools/percentage-calculator/modes.ts) | `percentage-calculator` | `percentage-change-calculator`, `discount-calculator`, `tip-calculator`, `vat-calculator`, `unit-price-calculator` |
 | [Photo Editor](../../../src/tools/photo-editor/modes.ts) | `photo-editor` | `grayscale-image`, `sepia-image`, `invert-image`, `black-and-white-image`, `duotone-image`, `colorize-image`, `change-image-hue`, `image-gamma-correction`, `posterize-image`, `solarize-image`, `blur-image`, `sharpen-image`, `pixelate-image`, `halftone-image`, `emboss-image`, `image-edge-detection`, `photo-to-sketch`, `add-vignette-to-image`, `add-film-grain` |
 | [Placeholder Image Generator](../../../src/tools/placeholder-image-generator/modes.ts) | `placeholder-image-generator` | `text-favicon-generator`, `code-to-image` |
@@ -58,7 +69,9 @@ Mỗi chế độ có trang riêng: chế độ trùng ID công cụ ở `/<côn
 | [Regex Match Extractor](../../../src/tools/regex-extractor/modes.ts) | `regex-extractor` | `regex-splitter`, `regex-library` |
 | [Remove White Background](../../../src/tools/remove-white-background/modes.ts) | `remove-white-background` | `green-screen-remover`, `signature-extractor` |
 | [SemVer Calculator](../../../src/tools/semver-calculator/modes.ts) | `semver-calculator` | – |
+| [Sign PDF](../../../src/tools/sign-pdf/modes.ts) | `sign-pdf` | `add-text-to-pdf`, `add-image-to-pdf`, `highlight-pdf`, `redact-pdf` |
 | [Social Media Character Counter](../../../src/tools/social-character-counter/modes.ts) | `social-character-counter` | `thread-splitter`, `line-break-formatter`, `hashtag-formatter` |
+| [Split PDF](../../../src/tools/split-pdf/modes.ts) | `split-pdf` | `extract-pdf-pages`, `delete-pdf-pages`, `delete-blank-pdf-pages` |
 | [SQL IN Clause Generator](../../../src/tools/sql-in-clause-generator/modes.ts) | `sql-in-clause-generator` | `sql-minifier` |
 | [Statistics Calculator](../../../src/tools/statistics-calculator/modes.ts) | `statistics-calculator` | `weighted-average-calculator`, `fraction-calculator`, `ratio-calculator`, `gcd-lcm-calculator`, `prime-number-checker`, `factorial-calculator`, `exponent-calculator`, `logarithm-calculator`, `modulo-calculator`, `quadratic-equation-solver`, `roman-numeral-converter`, `number-to-words`, `amount-in-words`, `percentile-calculator`, `scientific-calculator` |
 | [Stopwatch](../../../src/tools/stopwatch/view.tsx) | `stopwatch` | `countdown-timer`, `pomodoro-timer` |
@@ -68,6 +81,7 @@ Mỗi chế độ có trang riêng: chế độ trùng ID công cụ ở `/<côn
 | [Text Encoder / Decoder](../../../src/tools/text-encoder/modes.ts) | `text-encoder` | `text-to-hex`, `hex-to-text`, `text-to-binary`, `binary-to-text`, `text-to-octal`, `octal-to-text`, `text-to-ascii`, `ascii-to-text`, `text-to-unicode`, `unicode-to-text`, `base32-encoder`, `base32-decoder`, `unicode-escape`, `unicode-unescape`, `json-escape`, `json-unescape`, `regex-escape`, `rot13`, `morse-code-translator`, `morse-code-decoder` |
 | [Text Extractor](../../../src/tools/text-extractor/modes.ts) | `text-extractor` | `extract-emails`, `extract-urls`, `extract-phone-numbers`, `extract-numbers`, `extract-hashtags`, `extract-mentions` |
 | [Text Redactor](../../../src/tools/text-redactor/modes.ts) | `text-redactor` | – |
+| [Text to PDF Converter](../../../src/tools/text-to-pdf/view.tsx) | `text-to-pdf` | `markdown-to-pdf`, `html-to-pdf`, `docx-to-pdf` |
 | [Time Zone Converter](../../../src/tools/time-zone-converter/modes.ts) | `time-zone-converter` | `world-clock`, `iso-8601-formatter`, `relative-time-calculator` |
 | [TOTP Code Generator](../../../src/tools/totp-generator/modes.ts) | `totp-generator` | – |
 | [Type Scale Generator](../../../src/tools/type-scale-generator/modes.ts) | `type-scale-generator` | `clamp-generator`, `spacing-scale-generator`, `grid-calculator`, `golden-ratio-calculator` |
@@ -77,6 +91,7 @@ Mỗi chế độ có trang riêng: chế độ trùng ID công cụ ở `/<côn
 | [Watermark Images](../../../src/tools/image-watermark/modes.ts) | `image-watermark` | `add-logo-to-image`, `add-text-to-image`, `add-caption-to-image`, `meme-generator` |
 | [Wi-Fi QR Code Generator](../../../src/tools/wifi-qr-code-generator/modes.ts) | `wifi-qr-code-generator` | `vcard-qr-code-generator`, `email-qr-code-generator`, `sms-qr-code-generator`, `event-qr-code-generator`, `location-qr-code-generator` |
 | [Word Counter](../../../src/tools/word-counter/modes.ts) | `word-counter` | `character-counter`, `line-counter`, `sentence-counter`, `paragraph-counter`, `reading-time-calculator`, `duplicate-word-finder`, `repeated-phrase-finder` |
+| [Word to HTML Converter](../../../src/tools/docx-converter/modes.ts) | `docx-converter` | `docx-to-markdown`, `docx-to-text` |
 | [ZIP File Creator](../../../src/tools/zip-files/modes.ts) | `zip-files` | `unzip-files`, `batch-rename-files` |
 
 ## Quy tắc chung
@@ -124,10 +139,23 @@ Công cụ nhận tệp dùng khung chung [`src/shared/file-tool`](../../../src/
 - **Giải nén:** kiểm tra dung lượng khai báo trước khi giải nén (tối đa 1 GB), không hỗ trợ ZIP có mật khẩu.
 - **Mã hóa tệp:** cùng định dạng AES-256-GCM với Encrypt Text; tên tệp nằm trong phần đã mã hóa.
 
+## Công cụ PDF và Word
+
+Dùng khung công cụ tệp ở trên. `@cantoo/pdf-lib` sửa và ghi PDF, `pdfjs-dist` đọc chữ và vẽ trang, `mammoth` đọc DOCX. Mã chung nằm ở [`src/shared/pdf`](../../../src/shared/pdf/document.ts). Các tệp lớn này chỉ tải khi cần và được giữ lại để dùng ngoại tuyến sau lần đầu.
+
+- **Khoảng trang:** `1-3, 5, 8-`, `odd`, `even`, `last`; `2r90` xoay trang. Trang không tồn tại thì báo lỗi, không bỏ qua.
+- **Che thông tin:** mọi trang được vẽ lại thành ảnh nên chữ, liên kết và siêu dữ liệu cũ không còn trong tệp. Có test đọc lại tệp đã che.
+- **Mật khẩu:** AES-256. Mở khóa cần đúng mật khẩu, công cụ không dò mật khẩu. Mật khẩu không được lưu vào lịch sử. Các công cụ khác từ chối tệp đang khóa và chỉ sang Unlock PDF.
+- **Nén:** chỉ lưu lại ảnh 8 bit RGB, xám và JPEG; ảnh CMYK, JBIG2, JPEG 2000 giữ nguyên. Giữ bản gốc nếu không nhỏ hơn.
+- **Chữ đóng lên trang:** Helvetica có sẵn cho chữ Latin. Chữ ngoài bộ này, gồm tiếng Việt, được vẽ thành ảnh nên không chọn được.
+- **Ký PDF:** chèn hình chữ ký, không phải chữ ký số có chứng thư; giao diện có nói rõ.
+- **Văn bản, Markdown, HTML, Word sang PDF:** dùng cửa sổ in của trình duyệt để giữ chữ thật. HTML và DOCX đi qua danh sách thẻ cho phép; không chạy mã, không tải ảnh từ bên ngoài. DOCX giữ chữ, bảng và ảnh, không giữ bố cục trang.
+- **PDF sang chữ:** không nhận dạng chữ trong ảnh quét.
+
 ## Chưa làm
 
 - AI Background Remover: phải tải mô hình từ bên ngoài.
-
+- PPTX sang PDF: chưa có cách dựng lại slide đúng bố cục ngay trong trình duyệt.
 - HTTP Client: phải gửi dữ liệu người dùng tới máy chủ họ nhập, trái quy tắc chỉ xử lý trên máy.
 - JavaScript Playground: Content-Security-Policy của trang chặn mã người dùng nhập.
 - Audio Transcription: phải tải mô hình nhận dạng giọng nói từ bên ngoài.
@@ -142,4 +170,4 @@ Công cụ nhận tệp dùng khung chung [`src/shared/file-tool`](../../../src/
 - **BMI, calo:** chỉ cho người lớn, là ước tính, không phải chẩn đoán.
 - **ROT13, Base32, Morse:** là mã hóa ký tự, không bảo mật.
 
-[Kiểm thử logic](../../../tests/quick-tools.test.ts) · [Kiểm thử trình duyệt](../../../tests/browser/quick-tools.spec.ts) · [Kiểm thử công cụ tệp](../../../tests/file-tools.test.ts) · [Bản lưu nguồn đầu tiên](archive/2026-12-22-initial.md) · [Bản lưu đợt 2](archive/2026-12-22-round-2.md) · [Bản lưu đợt 3](archive/2026-12-22-round-3.md).
+[Kiểm thử logic](../../../tests/quick-tools.test.ts) · [Kiểm thử trình duyệt](../../../tests/browser/quick-tools.spec.ts) · [Kiểm thử công cụ tệp](../../../tests/file-tools.test.ts) · [Kiểm thử PDF](../../../tests/pdf-tools.test.ts) · [Bản lưu nguồn đầu tiên](archive/2026-12-22-initial.md) · [Bản lưu đợt 2](archive/2026-12-22-round-2.md) · [Bản lưu đợt 3](archive/2026-12-22-round-3.md).

@@ -64,7 +64,7 @@ export function RegionPicker({ file, many, ratio, regions, onChange }: {
   }
   const shown = draft ? many ? [...regions, draft] : [draft] : regions;
   const edited = many ? regions.length - 1 : 0, current = regions[edited];
-  function type(key: keyof Region, text: string) {
+  function type(key: Exclude<keyof Region, 'page'>, text: string) {
     const across = key === 'x' || key === 'width', value = clamp(Number(text) / (across ? size.width : size.height) || 0);
     const next = { ...(current ?? { x: 0, y: 0, width: 1, height: 1 }), [key]: value };
     if (ratio && key === 'width') next.height = value * size.width / ratio / size.height;
@@ -73,7 +73,7 @@ export function RegionPicker({ file, many, ratio, regions, onChange }: {
     next.width = Math.min(next.width, 1 - next.x); next.height = Math.min(next.height, 1 - next.y);
     onChange(current ? regions.map((region, index) => index === edited ? next : region) : [next]);
   }
-  const pixels = (key: keyof Region) => current ? String(Math.round(current[key] * (key === 'x' || key === 'width' ? size.width : size.height))) : '';
+  const pixels = (key: Exclude<keyof Region, 'page'>) => current ? String(Math.round(current[key] * (key === 'x' || key === 'width' ? size.width : size.height))) : '';
 
   return <div className="region-picker">
     <p className="hint">{t(many ? 'files.drawMany' : 'files.drawOne')}</p>

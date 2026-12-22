@@ -5,6 +5,7 @@ import '@mantine/core/styles/ColorPicker.css';
 import '@mantine/core/styles/ColorInput.css';
 import { ColorInput, Input, PasswordInput, Select, Textarea, TextInput, type TextareaProps } from '@mantine/core';
 import { useT } from '../../i18n/context.tsx';
+import { SignaturePad } from '../file-tool/signature-pad.tsx';
 import { maxTextLength, type Context, type Field } from './types.ts';
 
 /** One labelled input of a quick tool or file tool. Checkboxes are drawn by the caller, in a group. */
@@ -40,6 +41,7 @@ export function FieldControl({ field, value, context, toolId, rows = 12, isExamp
   </Input.Wrapper>;
   if (field.kind === 'color') return <ColorInput size="md" {...common} value={value} format="hex" eyeDropperButtonProps={{ 'aria-label': t('quick.pickColor') }}
     onChange={(next) => onChange(next)} />;
+  if (field.kind === 'drawing') return <SignaturePad label={label} value={value} onChange={onChange} />;
   if (field.kind === 'password') return <PasswordInput size="md" {...common} value={value} maxLength={2_000} autoComplete="off"
     onChange={(event) => onChange(event.currentTarget.value)} />;
   return <TextInput {...common} value={value} type={field.kind} maxLength={2_000}

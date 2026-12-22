@@ -5,7 +5,7 @@ import type { Context, Field, L, Row, Values } from '../quick-tool/types.ts';
  * chooses: `run` gets the files and settings and returns new files, facts or text. The shared view draws
  * the picker, settings, previews, downloads and errors. Files are read in the browser and never sent.
  */
-export type Region = { /** Fractions of the picture, from its top left corner. */ x: number; y: number; width: number; height: number };
+export type Region = { /** Fractions of the picture, from its top left corner. */ x: number; y: number; width: number; height: number; /** Page the area is on, where the tool shows pages one at a time. */ page?: number };
 export type OutputFile = { name: string; blob: Blob; /** Shown with the size, such as "1200 × 800". */ detail?: string; /** Size before, to show the saving. */ before?: number };
 export type FileOutput = { files?: readonly OutputFile[]; rows?: readonly Row[]; table?: { head: readonly L[]; rows: readonly (readonly string[])[] }; text?: string; textFile?: { name: string; type: string }; note?: L };
 
@@ -30,6 +30,11 @@ export type FileMode = {
   /** The user draws one or many areas on the first picture. `aspect` names the field with a "w:h" ratio. */
   region?: 'one' | 'many';
   aspect?: string;
+  /** Picture of the first file to draw areas on, for files that are not pictures. `pageField` names the field with its page. */
+  picture?: (file: File, values: Values) => Promise<File>;
+  pageField?: string;
+  /** Shows the pages of the first PDF, to pick or arrange them in the text field named here. */
+  pages?: { field: string; arrange?: boolean };
   /** Slow work starts from a button with this label instead of after every change. */
   action?: L;
   hint?: L;
