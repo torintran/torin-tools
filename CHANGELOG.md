@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.10.0
 
 - 26 new tools with 169 pages, each with its own URL in English and Vietnamese. **Text:** cleaner, sort and de-duplicate lines, extract emails and links, word counter, find and replace, fancy text, Unicode inspector. **Developer:** JSON validator, minifier, diff, flatten, TypeScript, Schema and SQL, CSV to SQL, URL and UTM tools, HTTP and ASCII references, chmod, SemVer, Git and SQL helpers. **Encoding:** hex, binary, octal, Base32, Unicode, Morse and more. **Calculators:** percentages, loans, savings, dates, age, statistics, BMI, business and everyday costs. Also unit converters, random generators, Lorem Ipsum and subnet tools.
 - 18 more tools with 71 pages. **Data:** clean, check, sort, split and merge CSV, charts from CSV, mock data and random names, JSON viewer and JSONPath. **Markdown and code:** Markdown preview and conversion, HTML, CSS, JavaScript, XML and YAML formatters, cURL to fetch, Axios, Python and HTTPie, regex extractor and pattern library, `.gitignore`, HTML and CSS playground. **Security:** password-locked text (AES-256), key pairs and SSH keys, TOTP codes, passphrases, text redactor. **Time:** time zones, world clock, ISO 8601, stopwatch, countdown and Pomodoro. Also a scientific calculator, amounts in words, percentiles, social media character counts, thread splitter, browser information and keyboard tester.
