@@ -38,21 +38,33 @@ Local-first developer utilities for the web and Windows, with an English and Vie
 | [Aspect Ratio Calculator](docs/tools/quick-tools/spec.md) | Find an aspect ratio and scale a width or height to match. 3 more pages. |
 | [Barcode Generator](docs/tools/quick-tools/spec.md) | Make Code 128, Code 39 and ITF-14 barcodes as SVG or PNG. 2 more pages. |
 | [BMI Calculator](docs/tools/quick-tools/spec.md) | Calculate your body mass index and the normal weight for your height. 2 more pages. |
+| [Browser Mockup Generator](docs/tools/quick-tools/spec.md) | Put a screenshot in a browser window on a nice background. 5 more pages. |
 | [Chmod Calculator](docs/tools/quick-tools/spec.md) | Convert Unix permissions between 755 and rwxr-xr-x and see who can do what. |
 | [Color Palette Generator](docs/tools/quick-tools/spec.md) | Build a matching color palette from one color. 3 more pages. |
+| [Compare Two Images](docs/tools/quick-tools/spec.md) | Find and mark every pixel that differs between two pictures. |
 | [CSS Box Shadow Generator](docs/tools/quick-tools/spec.md) | Adjust a box shadow and copy the CSS. 7 more pages. |
 | [CSS Gradient Generator](docs/tools/quick-tools/spec.md) | Make a linear, radial or conic gradient and copy the CSS. 4 more pages. |
 | [CSV Cleaner](docs/tools/quick-tools/spec.md) | Trim cells, drop empty rows and remove duplicates in a CSV file. 12 more pages. |
 | [cURL Converter](docs/tools/quick-tools/spec.md) | Turn a cURL command into code for JavaScript, Python and more. 5 more pages. |
 | [Date Difference Calculator](docs/tools/quick-tools/spec.md) | Count the days, weeks, months and working days between two dates. 5 more pages. |
+| [Encrypt File](docs/tools/quick-tools/spec.md) | Lock a file with a password using AES-256. 1 more page. |
 | [Encrypt Text](docs/tools/quick-tools/spec.md) | Lock a message with a password using AES-256. 1 more page. |
+| [EXIF Viewer](docs/tools/quick-tools/spec.md) | See the camera, date, settings and GPS location stored in a photo. 2 more pages. |
 | [Fancy Text Generator](docs/tools/quick-tools/spec.md) | Turn text into 21 Unicode styles to paste into bios, posts and chats. 8 more pages. |
+| [Favicon Generator](docs/tools/quick-tools/spec.md) | Make favicon.ico, phone icons, a web manifest and the HTML from one picture. 2 more pages. |
+| [File Type Checker](docs/tools/quick-tools/spec.md) | See what a file really is from its content, with size and SHA-256. 4 more pages. |
 | [Find and Replace Text](docs/tools/quick-tools/spec.md) | Find and replace text online, with whole-word and regular expression search. |
 | [Fuel Cost Calculator](docs/tools/quick-tools/spec.md) | Calculate the fuel and cost of a trip. 1 more page. |
+| [GIF Maker](docs/tools/quick-tools/spec.md) | Turn pictures into an animated GIF. 3 more pages. |
 | [Git Branch Name Generator](docs/tools/quick-tools/spec.md) | Make a clean Git branch name from a ticket and a description. 2 more pages. |
 | [HTML Formatter](docs/tools/quick-tools/spec.md) | Indent and tidy HTML code. 8 more pages. |
 | [HTML Playground](docs/tools/quick-tools/spec.md) | Write HTML and CSS and see the page as you type. 1 more page. |
 | [HTTP Status Codes](docs/tools/quick-tools/spec.md) | Look up every HTTP status code and what it means. 3 more pages. |
+| [Image Color Extractor](docs/tools/quick-tools/spec.md) | Get the main colors of a picture as HEX and RGB. 1 more page. |
+| [Image Compressor](docs/tools/quick-tools/spec.md) | Make JPG, PNG and WebP files smaller and see how much you save. 4 more pages. |
+| [Image Converter](docs/tools/quick-tools/spec.md) | Convert images to JPG, PNG, WebP, BMP or ICO, many at once. 15 more pages. |
+| [Image Cropper](docs/tools/quick-tools/spec.md) | Crop a picture by dragging, by ratio or by exact pixels. 7 more pages. |
+| [Image Resizer](docs/tools/quick-tools/spec.md) | Resize pictures to exact pixels, many at once. 4 more pages. |
 | [Invoice Generator](docs/tools/quick-tools/spec.md) | Fill in an invoice and save it as PDF, without an account. 8 more pages. |
 | [JSON Validator](docs/tools/quick-tools/spec.md) | Validate JSON and see the exact line, column and reason of an error. 11 more pages. |
 | [Key Pair Generator](docs/tools/quick-tools/spec.md) | Generate Ed25519, ECDSA or RSA keys in PEM format. 2 more pages. |
@@ -60,14 +72,19 @@ Local-first developer utilities for the web and Windows, with an English and Vie
 | [Loan / EMI Calculator](docs/tools/quick-tools/spec.md) | Calculate the monthly payment, total interest and yearly balance of a loan. 8 more pages. |
 | [Lorem Ipsum Generator](docs/tools/quick-tools/spec.md) | Generate placeholder paragraphs, sentences or words for a design. |
 | [Markdown Preview](docs/tools/quick-tools/spec.md) | Write Markdown and see the formatted page beside it. 5 more pages. |
+| [Merge Images](docs/tools/quick-tools/spec.md) | Join pictures side by side or one below the other. 4 more pages. |
 | [Mock Data Generator](docs/tools/quick-tools/spec.md) | Generate realistic test rows with names, emails, dates and more. 3 more pages. |
 | [My Browser Information](docs/tools/quick-tools/spec.md) | See your browser, system, screen and settings as websites see them. 1 more page. |
 | [Passphrase Generator](docs/tools/quick-tools/spec.md) | Generate strong passwords made of random words you can remember. |
 | [Percentage Calculator](docs/tools/quick-tools/spec.md) | Work out a percent of a number, what percent one number is of another, or the whole. 5 more pages. |
+| [Photo Editor](docs/tools/quick-tools/spec.md) | Adjust brightness, contrast, color, sharpness and more, on one photo or many. 19 more pages. |
 | [Placeholder Image Generator](docs/tools/quick-tools/spec.md) | Make a placeholder image of any size as SVG or PNG. 2 more pages. |
 | [Profit Margin Calculator](docs/tools/quick-tools/spec.md) | Calculate margin, markup and profit from cost and price. 13 more pages. |
+| [QR Code Scanner](docs/tools/quick-tools/spec.md) | Read QR codes from a photo or screenshot. |
 | [Random String Generator](docs/tools/quick-tools/spec.md) | Generate secure random strings from the characters you choose. 10 more pages. |
+| [Redact Image](docs/tools/quick-tools/spec.md) | Black out names, numbers and faces before you share a screenshot. 2 more pages. |
 | [Regex Match Extractor](docs/tools/quick-tools/spec.md) | Pull every match, or one capture group, out of a text. 2 more pages. |
+| [Remove White Background](docs/tools/quick-tools/spec.md) | Make the white or plain background of a picture transparent. 2 more pages. |
 | [SemVer Calculator](docs/tools/quick-tools/spec.md) | Compare two semantic versions and get the next patch, minor and major. |
 | [Social Media Character Counter](docs/tools/quick-tools/spec.md) | See whether a post fits X, Instagram, LinkedIn and other networks. 3 more pages. |
 | [SQL IN Clause Generator](docs/tools/quick-tools/spec.md) | Turn a list of values into a quoted SQL IN (…) clause. 1 more page. |
@@ -85,8 +102,10 @@ Local-first developer utilities for the web and Windows, with an English and Vie
 | [Unicode Character Inspector](docs/tools/quick-tools/spec.md) | Inspect every character: code point, UTF-8 and UTF-16 bytes, and type. 1 more page. |
 | [Unit Converter](docs/tools/quick-tools/spec.md) | Convert length, weight, area, volume, speed, data, time, pressure, energy, power and angle. 11 more pages. |
 | [URL Parser](docs/tools/quick-tools/spec.md) | Break a URL into protocol, host, port, path, query parameters and fragment. 4 more pages. |
+| [Watermark Images](docs/tools/quick-tools/spec.md) | Put your name or copyright on many photos at once. 4 more pages. |
 | [Wi-Fi QR Code Generator](docs/tools/quick-tools/spec.md) | Let guests join your Wi-Fi by scanning a QR code. 5 more pages. |
 | [Word Counter](docs/tools/quick-tools/spec.md) | Count words, characters, sentences and paragraphs, with reading time. 7 more pages. |
+| [ZIP File Creator](docs/tools/quick-tools/spec.md) | Pack files into a ZIP archive. 2 more pages. |
 
 Use **Ctrl+K** or **⌘K** to find a tool. Local tools work offline once the web app has cached their assets. Postman Backup requires network access and an API key. [Data handling and privacy](docs/privacy.md).
 

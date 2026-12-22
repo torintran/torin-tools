@@ -7,6 +7,7 @@ import type { Locale } from '../../i18n/locales.ts';
  * `/<tool>/`, every other mode at `/<mode>/` (see `quickTool` in define.ts).
  */
 export type L = string | readonly [en: string, vi: string];
+export const maxTextLength = 500_000;
 export type Values = Readonly<Record<string, string>>;
 
 export type Field = {
@@ -101,7 +102,7 @@ export function createContext(locale: Locale): Context {
 }
 
 /** Starting values of a mode's fields. */
-export function initialValues(mode: Mode): Record<string, string> {
+export function initialValues(mode: Pick<Mode, 'fields'>): Record<string, string> {
   return Object.fromEntries(mode.fields.map((field) => [field.id, field.initial ?? (field.kind === 'check' ? '0' : field.options?.[0][0] ?? '')]));
 }
 
@@ -114,11 +115,16 @@ export function exampleValues(mode: Mode, locale: Locale): Record<string, string
  * bounds, or the result. Used by the view and by the unit tests.
  */
 export function runMode(mode: Mode, values: Values, context: Context): Output | undefined | Promise<Output | undefined> {
-  for (const field of mode.fields) {
+  return isComplete(mode.fields, values) ? mode.run(values, context) : undefined;
+}
+
+/** False while a required field is blank; throws the range error of the first number out of bounds. */
+export function isComplete(fields: readonly Field[], values: Values): boolean {
+  for (const field of fields) {
     const value = values[field.id] ?? '';
     if (!value.trim()) {
       if (field.optional || field.kind === 'check') continue;
-      return undefined;
+      return false;
     }
     if (field.kind !== 'number' && field.kind !== 'range') continue;
     const number = Number(value);
@@ -127,5 +133,5 @@ export function runMode(mode: Mode, values: Values, context: Context): Output | 
     if (field.min !== undefined && number < field.min) throw new InputError(`${name[0]} must be at least ${field.min}.`, `${name[1]} phải từ ${field.min} trở lên.`);
     if (field.max !== undefined && number > field.max) throw new InputError(`${name[0]} must be at most ${field.max}.`, `${name[1]} tối đa là ${field.max}.`);
   }
-  return mode.run(values, context);
+  return true;
 }

@@ -10,21 +10,33 @@ Mỗi chế độ có trang riêng: chế độ trùng ID công cụ ở `/<côn
 | [Aspect Ratio Calculator](../../../src/tools/aspect-ratio-calculator/modes.ts) | `aspect-ratio-calculator` | `print-size-calculator`, `px-to-rem-converter`, `pixel-density-calculator` |
 | [Barcode Generator](../../../src/tools/barcode-generator/modes.ts) | `barcode-generator` | `ean-barcode-generator`, `upc-barcode-generator` |
 | [BMI Calculator](../../../src/tools/bmi-calculator/modes.ts) | `bmi-calculator` | `calorie-calculator`, `running-pace-calculator` |
+| [Browser Mockup Generator](../../../src/tools/screenshot-mockup/modes.ts) | `screenshot-mockup` | `macos-window-mockup`, `windows-window-mockup`, `phone-mockup`, `laptop-mockup`, `screenshot-background` |
 | [Chmod Calculator](../../../src/tools/chmod-calculator/modes.ts) | `chmod-calculator` | – |
 | [Color Palette Generator](../../../src/tools/color-palette-generator/modes.ts) | `color-palette-generator` | `contrast-checker`, `tint-shade-generator`, `color-blindness-simulator` |
+| [Compare Two Images](../../../src/tools/image-compare/modes.ts) | `image-compare` | – |
 | [CSS Box Shadow Generator](../../../src/tools/box-shadow-generator/modes.ts) | `box-shadow-generator` | `text-shadow-generator`, `neumorphism-generator`, `glassmorphism-generator`, `neo-brutalism-generator`, `css-button-generator`, `border-radius-generator`, `css-blob-generator` |
 | [CSS Gradient Generator](../../../src/tools/css-gradient-generator/modes.ts) | `css-gradient-generator` | `mesh-gradient-generator`, `css-pattern-generator`, `noise-texture-generator`, `wave-generator` |
 | [CSV Cleaner](../../../src/tools/csv-cleaner/modes.ts) | `csv-cleaner` | `csv-analyzer`, `csv-validator`, `csv-duplicate-finder`, `csv-missing-values`, `csv-sort-filter`, `csv-split-column`, `csv-merge-columns`, `csv-delimiter-converter`, `csv-to-tsv`, `tsv-to-csv`, `csv-to-markdown-table`, `csv-chart-maker` |
 | [cURL Converter](../../../src/tools/curl-converter/modes.ts) | `curl-converter` | `curl-to-fetch`, `curl-to-axios`, `curl-to-python`, `curl-to-httpie`, `curl-command-generator` |
 | [Date Difference Calculator](../../../src/tools/date-difference-calculator/modes.ts) | `date-difference-calculator` | `add-days-calculator`, `age-calculator`, `working-days-calculator`, `week-number-calculator`, `time-duration-calculator` |
+| [Encrypt File](../../../src/tools/encrypt-file/modes.ts) | `encrypt-file` | `decrypt-file` |
 | [Encrypt Text](../../../src/tools/encrypt-text/modes.ts) | `encrypt-text` | `decrypt-text` |
+| [EXIF Viewer](../../../src/tools/exif-viewer/modes.ts) | `exif-viewer` | `remove-exif-data`, `image-dimensions-checker` |
 | [Fancy Text Generator](../../../src/tools/fancy-text-generator/modes.ts) | `fancy-text-generator` | `bold-text-generator`, `italic-text-generator`, `cursive-text-generator`, `bubble-text-generator`, `small-caps-generator`, `strikethrough-text-generator`, `upside-down-text-generator`, `fancy-text-to-plain-text` |
+| [Favicon Generator](../../../src/tools/favicon-generator/modes.ts) | `favicon-generator` | `image-to-ico`, `app-icon-generator` |
+| [File Type Checker](../../../src/tools/file-inspector/modes.ts) | `file-inspector` | `hex-viewer`, `duplicate-file-finder`, `compare-files`, `file-size-analyzer` |
 | [Find and Replace Text](../../../src/tools/find-and-replace/modes.ts) | `find-and-replace` | – |
 | [Fuel Cost Calculator](../../../src/tools/fuel-cost-calculator/modes.ts) | `fuel-cost-calculator` | `electricity-cost-calculator` |
+| [GIF Maker](../../../src/tools/gif-maker/modes.ts) | `gif-maker` | `gif-to-frames`, `reverse-gif`, `change-gif-speed` |
 | [Git Branch Name Generator](../../../src/tools/git-branch-name-generator/modes.ts) | `git-branch-name-generator` | `conventional-commit-generator`, `github-url-parser` |
 | [HTML Formatter](../../../src/tools/html-formatter/modes.ts) | `html-formatter` | `html-minifier`, `css-formatter`, `css-minifier`, `javascript-formatter`, `xml-formatter`, `xml-minifier`, `xml-validator`, `yaml-formatter` |
 | [HTML Playground](../../../src/tools/html-playground/view.tsx) | `html-playground` | `css-playground` |
 | [HTTP Status Codes](../../../src/tools/http-status-codes/modes.ts) | `http-status-codes` | `http-headers`, `mime-types`, `ascii-table` |
+| [Image Color Extractor](../../../src/tools/image-color-extractor/modes.ts) | `image-color-extractor` | `image-to-ascii-art` |
+| [Image Compressor](../../../src/tools/image-compressor/modes.ts) | `image-compressor` | `compress-jpg`, `compress-png`, `compress-webp`, `compress-image-to-size` |
+| [Image Converter](../../../src/tools/image-converter/modes.ts) | `image-converter` | `png-to-jpg`, `jpg-to-png`, `webp-to-png`, `webp-to-jpg`, `png-to-webp`, `jpg-to-webp`, `avif-to-jpg`, `avif-to-png`, `bmp-to-png`, `bmp-to-jpg`, `gif-to-png`, `gif-to-jpg`, `svg-to-jpg`, `png-to-bmp`, `image-to-base64` |
+| [Image Cropper](../../../src/tools/image-cropper/modes.ts) | `image-cropper` | `rotate-image`, `flip-image`, `circle-crop-image`, `round-image-corners`, `add-border-to-image`, `square-image`, `trim-image` |
+| [Image Resizer](../../../src/tools/image-resizer/modes.ts) | `image-resizer` | `resize-image-by-percentage`, `social-media-image-resizer`, `instagram-image-resizer`, `youtube-thumbnail-resizer` |
 | [Invoice Generator](../../../src/tools/invoice-generator/view.tsx) | `invoice-generator` | `quote-generator`, `receipt-generator`, `purchase-order-generator`, `proforma-invoice-generator`, `credit-note-generator`, `packing-slip-generator`, `bill-generator`, `expense-report-generator` |
 | [JSON Validator](../../../src/tools/json-validator/modes.ts) | `json-validator` | `json-minifier`, `json-sort-keys`, `json-flatten`, `json-unflatten`, `json-diff`, `json-to-typescript`, `json-schema-generator`, `json-to-sql`, `csv-to-sql`, `json-viewer`, `jsonpath-tester` |
 | [Key Pair Generator](../../../src/tools/key-pair-generator/modes.ts) | `key-pair-generator` | `rsa-key-generator`, `ssh-key-generator` |
@@ -32,14 +44,19 @@ Mỗi chế độ có trang riêng: chế độ trùng ID công cụ ở `/<côn
 | [Loan / EMI Calculator](../../../src/tools/loan-calculator/modes.ts) | `loan-calculator` | `mortgage-calculator`, `compound-interest-calculator`, `simple-interest-calculator`, `investment-calculator`, `savings-goal-calculator`, `cagr-calculator`, `inflation-calculator`, `rule-of-72-calculator` |
 | [Lorem Ipsum Generator](../../../src/tools/lorem-ipsum-generator/modes.ts) | `lorem-ipsum-generator` | – |
 | [Markdown Preview](../../../src/tools/markdown-preview/modes.ts) | `markdown-preview` | `markdown-to-html`, `html-to-markdown`, `markdown-table-of-contents`, `markdown-link-extractor`, `markdown-formatter` |
+| [Merge Images](../../../src/tools/merge-images/modes.ts) | `merge-images` | `split-image`, `contact-sheet-maker`, `sprite-sheet-generator`, `stitch-screenshots` |
 | [Mock Data Generator](../../../src/tools/mock-data-generator/modes.ts) | `mock-data-generator` | `mock-json-generator`, `mock-csv-generator`, `random-name-generator` |
 | [My Browser Information](../../../src/tools/browser-info/modes.ts) | `browser-info` | `user-agent-parser` |
 | [Passphrase Generator](../../../src/tools/passphrase-generator/modes.ts) | `passphrase-generator` | – |
 | [Percentage Calculator](../../../src/tools/percentage-calculator/modes.ts) | `percentage-calculator` | `percentage-change-calculator`, `discount-calculator`, `tip-calculator`, `vat-calculator`, `unit-price-calculator` |
+| [Photo Editor](../../../src/tools/photo-editor/modes.ts) | `photo-editor` | `grayscale-image`, `sepia-image`, `invert-image`, `black-and-white-image`, `duotone-image`, `colorize-image`, `change-image-hue`, `image-gamma-correction`, `posterize-image`, `solarize-image`, `blur-image`, `sharpen-image`, `pixelate-image`, `halftone-image`, `emboss-image`, `image-edge-detection`, `photo-to-sketch`, `add-vignette-to-image`, `add-film-grain` |
 | [Placeholder Image Generator](../../../src/tools/placeholder-image-generator/modes.ts) | `placeholder-image-generator` | `text-favicon-generator`, `code-to-image` |
 | [Profit Margin Calculator](../../../src/tools/profit-margin-calculator/modes.ts) | `profit-margin-calculator` | `markup-calculator`, `break-even-calculator`, `roi-calculator`, `roas-calculator`, `cpm-calculator`, `cpc-calculator`, `ctr-calculator`, `conversion-rate-calculator`, `commission-calculator`, `salary-calculator`, `freelance-rate-calculator`, `billable-hours-calculator`, `revenue-calculator` |
+| [QR Code Scanner](../../../src/tools/qr-code-scanner/modes.ts) | `qr-code-scanner` | – |
 | [Random String Generator](../../../src/tools/random-string-generator/modes.ts) | `random-string-generator` | `nanoid-generator`, `random-hex-generator`, `random-base64-generator`, `secret-key-generator`, `pin-generator`, `random-number-generator`, `random-picker`, `dice-roller`, `coin-flip`, `random-color-generator` |
+| [Redact Image](../../../src/tools/redact-image/modes.ts) | `redact-image` | `blur-part-of-image`, `pixelate-part-of-image` |
 | [Regex Match Extractor](../../../src/tools/regex-extractor/modes.ts) | `regex-extractor` | `regex-splitter`, `regex-library` |
+| [Remove White Background](../../../src/tools/remove-white-background/modes.ts) | `remove-white-background` | `green-screen-remover`, `signature-extractor` |
 | [SemVer Calculator](../../../src/tools/semver-calculator/modes.ts) | `semver-calculator` | – |
 | [Social Media Character Counter](../../../src/tools/social-character-counter/modes.ts) | `social-character-counter` | `thread-splitter`, `line-break-formatter`, `hashtag-formatter` |
 | [SQL IN Clause Generator](../../../src/tools/sql-in-clause-generator/modes.ts) | `sql-in-clause-generator` | `sql-minifier` |
@@ -57,8 +74,10 @@ Mỗi chế độ có trang riêng: chế độ trùng ID công cụ ở `/<côn
 | [Unicode Character Inspector](../../../src/tools/unicode-inspector/modes.ts) | `unicode-inspector` | `whitespace-visualizer` |
 | [Unit Converter](../../../src/tools/unit-converter/modes.ts) | `unit-converter` | `length-converter`, `weight-converter`, `area-converter`, `volume-converter`, `speed-converter`, `data-size-converter`, `time-converter`, `pressure-converter`, `energy-converter`, `power-converter`, `angle-converter` |
 | [URL Parser](../../../src/tools/url-parser/modes.ts) | `url-parser` | `query-string-parser`, `query-string-builder`, `url-cleaner`, `utm-builder` |
+| [Watermark Images](../../../src/tools/image-watermark/modes.ts) | `image-watermark` | `add-logo-to-image`, `add-text-to-image`, `add-caption-to-image`, `meme-generator` |
 | [Wi-Fi QR Code Generator](../../../src/tools/wifi-qr-code-generator/modes.ts) | `wifi-qr-code-generator` | `vcard-qr-code-generator`, `email-qr-code-generator`, `sms-qr-code-generator`, `event-qr-code-generator`, `location-qr-code-generator` |
 | [Word Counter](../../../src/tools/word-counter/modes.ts) | `word-counter` | `character-counter`, `line-counter`, `sentence-counter`, `paragraph-counter`, `reading-time-calculator`, `duplicate-word-finder`, `repeated-phrase-finder` |
+| [ZIP File Creator](../../../src/tools/zip-files/modes.ts) | `zip-files` | `unzip-files`, `batch-rename-files` |
 
 ## Quy tắc chung
 
@@ -91,7 +110,23 @@ Mỗi chế độ có trang riêng: chế độ trùng ID công cụ ở `/<côn
 - **Hóa đơn:** tính bằng số nguyên theo đơn vị nhỏ nhất của tiền tệ, làm tròn nửa lên ở từng dòng. Giảm giá trước, thuế sau, phí vận chuyển không chịu thuế. PDF do cửa sổ in của trình duyệt tạo nên giữ đủ dấu tiếng Việt.
 - `invoice-generator` có giao diện riêng, không dùng `modes.ts`.
 
+## Ảnh và tệp
+
+Công cụ nhận tệp dùng khung chung [`src/shared/file-tool`](../../../src/shared/file-tool/types.ts): mỗi chế độ khai báo loại tệp, số tệp, thiết lập, vùng chọn và hàm `run`. Tệp chỉ được đọc trong trình duyệt. Lịch sử chỉ lưu tên tệp và thiết lập, không lưu nội dung hay mật khẩu.
+
+- **Giải mã ảnh:** qua `<img>` nên hướng chụp EXIF được áp dụng và SVG dùng được. Giới hạn 16.384 px mỗi cạnh, 100 megapixel. HEIC chỉ mở được trong Safari.
+- **Lưu ảnh:** PNG, JPG, WebP do trình duyệt ghi; công cụ báo lỗi nếu trình duyệt không hỗ trợ thay vì lặng lẽ trả PNG. BMP, ICO và PNG bảng màu do Torin Tools ghi. Ảnh lưu lại không có siêu dữ liệu.
+- **Bộ lọc:** chạy trong worker, là hàm thuần trên mảng RGBA nên có unit test.
+- **Nén:** giữ bản gốc khi bản nén không nhỏ hơn. Nén theo dung lượng giảm chất lượng xuống tối thiểu 30 rồi mới thu nhỏ ảnh.
+- **Xóa EXIF:** bỏ đoạn dữ liệu, không nén lại; giữ hồ sơ màu và hướng ảnh.
+- **Che ảnh:** tô đè điểm ảnh. Làm mờ và vỡ ô có thể bị khôi phục, giao diện có nhắc.
+- **Xóa nền:** theo màu, không nhận diện chủ thể. Xóa nền bằng AI cần tải mô hình nên chưa làm.
+- **Giải nén:** kiểm tra dung lượng khai báo trước khi giải nén (tối đa 1 GB), không hỗ trợ ZIP có mật khẩu.
+- **Mã hóa tệp:** cùng định dạng AES-256-GCM với Encrypt Text; tên tệp nằm trong phần đã mã hóa.
+
 ## Chưa làm
+
+- AI Background Remover: phải tải mô hình từ bên ngoài.
 
 - HTTP Client: phải gửi dữ liệu người dùng tới máy chủ họ nhập, trái quy tắc chỉ xử lý trên máy.
 - JavaScript Playground: Content-Security-Policy của trang chặn mã người dùng nhập.
@@ -107,4 +142,4 @@ Mỗi chế độ có trang riêng: chế độ trùng ID công cụ ở `/<côn
 - **BMI, calo:** chỉ cho người lớn, là ước tính, không phải chẩn đoán.
 - **ROT13, Base32, Morse:** là mã hóa ký tự, không bảo mật.
 
-[Kiểm thử logic](../../../tests/quick-tools.test.ts) · [Kiểm thử trình duyệt](../../../tests/browser/quick-tools.spec.ts) · [Bản lưu nguồn đầu tiên](archive/2026-12-22-initial.md) · [Bản lưu đợt 2](archive/2026-12-22-round-2.md).
+[Kiểm thử logic](../../../tests/quick-tools.test.ts) · [Kiểm thử trình duyệt](../../../tests/browser/quick-tools.spec.ts) · [Kiểm thử công cụ tệp](../../../tests/file-tools.test.ts) · [Bản lưu nguồn đầu tiên](archive/2026-12-22-initial.md) · [Bản lưu đợt 2](archive/2026-12-22-round-2.md) · [Bản lưu đợt 3](archive/2026-12-22-round-3.md).

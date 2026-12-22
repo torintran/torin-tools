@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { categories } from '../src/app/categories.ts';
 import type { Json } from '../src/tools/json-validator/modes.ts';
@@ -18,6 +18,8 @@ for (const name of readdirSync(root)) {
   if (existsSync(modes)) quick.push({ tool, modes: (await import(modes.href) as { modes: readonly Mode[] }).modes });
 }
 const allModes = new Map(quick.flatMap(({ modes }) => modes.map((mode) => [mode.id, mode] as const)));
+/** Modes that work on files (src/shared/file-tool); tests/file-tools.test.ts and the browser tests cover them. */
+const fileModes = new Set(quick.filter(({ tool }) => /file-tool/.test(readFileSync(new URL(tool.id + '/view.tsx', root), 'utf8'))).flatMap(({ modes }) => modes.map(({ id }) => id)));
 const english = createContext('en');
 
 function run(id: string, values: Record<string, string> = {}): Output {
@@ -56,6 +58,7 @@ test('every page of a quick tool has a mode, a name and a category, and page URL
 
 test('every mode is quiet while empty and its example works in both languages', async () => {
   for (const [id, mode] of allModes) {
+    if (fileModes.has(id)) continue;
     for (const locale of ['en', 'vi'] as const) {
       const context = createContext(locale);
       await runMode(mode, initialValues(mode), context);
