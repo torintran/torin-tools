@@ -57,8 +57,9 @@ Local-first developer utilities for the web and Windows, with an English and Vie
 | [EXIF Viewer](docs/tools/quick-tools/spec.md) | See the camera, date, settings and GPS location stored in a photo. 2 more pages. |
 | [Fancy Text Generator](docs/tools/quick-tools/spec.md) | Turn text into 21 Unicode styles to paste into bios, posts and chats. 8 more pages. |
 | [Favicon Generator](docs/tools/quick-tools/spec.md) | Make favicon.ico, phone icons, a web manifest and the HTML from one picture. 2 more pages. |
-| [File Type Checker](docs/tools/quick-tools/spec.md) | See what a file really is from its content, with size and SHA-256. 4 more pages. |
+| [File Type Checker](docs/tools/quick-tools/spec.md) | See what a file really is from its content, with size and SHA-256. 5 more pages. |
 | [Find and Replace Text](docs/tools/quick-tools/spec.md) | Find and replace text online, with whole-word and regular expression search. |
+| [Font Inspector](docs/tools/quick-tools/spec.md) | See the names, languages, features and licence in a font file. 1 more page. |
 | [Fuel Cost Calculator](docs/tools/quick-tools/spec.md) | Calculate the fuel and cost of a trip. 1 more page. |
 | [GIF Maker](docs/tools/quick-tools/spec.md) | Turn pictures into an animated GIF. 3 more pages. |
 | [Git Branch Name Generator](docs/tools/quick-tools/spec.md) | Make a clean Git branch name from a ticket and a description. 2 more pages. |
@@ -93,7 +94,7 @@ Local-first developer utilities for the web and Windows, with an English and Vie
 | [PDF Viewer](docs/tools/quick-tools/spec.md) | Read a PDF or present it full screen like slides. |
 | [Percentage Calculator](docs/tools/quick-tools/spec.md) | Work out a percent of a number, what percent one number is of another, or the whole. 5 more pages. |
 | [Photo Editor](docs/tools/quick-tools/spec.md) | Adjust brightness, contrast, color, sharpness and more, on one photo or many. 19 more pages. |
-| [Placeholder Image Generator](docs/tools/quick-tools/spec.md) | Make a placeholder image of any size as SVG or PNG. 2 more pages. |
+| [Placeholder Image Generator](docs/tools/quick-tools/spec.md) | Make a placeholder image of any size as SVG or PNG. 3 more pages. |
 | [Profit Margin Calculator](docs/tools/quick-tools/spec.md) | Calculate margin, markup and profit from cost and price. 13 more pages. |
 | [QR Code Scanner](docs/tools/quick-tools/spec.md) | Read QR codes from a photo or screenshot. |
 | [Random String Generator](docs/tools/quick-tools/spec.md) | Generate secure random strings from the characters you choose. 10 more pages. |
@@ -118,7 +119,7 @@ Local-first developer utilities for the web and Windows, with an English and Vie
 | [Time Zone Converter](docs/tools/quick-tools/spec.md) | Convert a date and time between cities and time zones. 3 more pages. |
 | [Tone Generator](docs/tools/quick-tools/spec.md) | Make a sine, square, triangle or sawtooth tone at any pitch. 4 more pages. |
 | [TOTP Code Generator](docs/tools/quick-tools/spec.md) | Generate two-factor codes from a secret key to test your setup. |
-| [Type Scale Generator](docs/tools/quick-tools/spec.md) | Get a set of matching font sizes from a base size and ratio. 4 more pages. |
+| [Type Scale Generator](docs/tools/quick-tools/spec.md) | Get a set of matching font sizes from a base size and ratio. 5 more pages. |
 | [Unicode Character Inspector](docs/tools/quick-tools/spec.md) | Inspect every character: code point, UTF-8 and UTF-16 bytes, and type. 1 more page. |
 | [Unit Converter](docs/tools/quick-tools/spec.md) | Convert length, weight, area, volume, speed, data, time, pressure, energy, power and angle. 11 more pages. |
 | [URL Parser](docs/tools/quick-tools/spec.md) | Break a URL into protocol, host, port, path, query parameters and fragment. 4 more pages. |

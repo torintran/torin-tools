@@ -2,7 +2,8 @@ import { sha256 } from '@noble/hashes/sha2.js';
 import { formatBytes } from '../../app/history/format.ts';
 import type { FileContext, FileMode } from '../../shared/file-tool/types.ts';
 import { InputError, type L } from '../../shared/quick-tool/types.ts';
-import { number, select } from '../../shared/image/fields.ts';
+import { check, number, select } from '../../shared/image/fields.ts';
+import { allFolders, buildTree, drawTree } from './folder.ts';
 import { detectType } from './signatures.ts';
 
 const chunk = 4 * 1024 * 1024, anyFile: L = ['Any file. It never leaves your browser.', 'Tệp bất kỳ. Tệp không rời khỏi trình duyệt.'];
@@ -55,5 +56,14 @@ export const modes: readonly FileMode[] = [
   { id: 'file-size-analyzer', hint: ['Choose many files to see which take the most space.', 'Chọn nhiều tệp để xem tệp nào chiếm nhiều chỗ nhất.'], max: 5000, fields: [select('by', ['Group by', 'Nhóm theo'], [['file', ['File', 'Tệp']], ['type', ['Extension', 'Phần mở rộng']]])], run(files, { by }, context) {
     const total = files.reduce((sum, { size }) => sum + size, 0), groups = by === 'type' ? [...groupBy(files, ({ name }) => '.' + endOf(name))].map(([name, list]) => [`${name} (${list.length})`, list.reduce((sum, { size }) => sum + size, 0)] as const) : files.map(({ name, size }) => [name, size] as const);
     return { rows: [[['Total', 'Tổng'], formatBytes(total, context.locale)], [['Files', 'Số tệp'], context.num(files.length)], [['Average', 'Trung bình'], formatBytes(Math.round(total / files.length), context.locale)]], table: { head: [by === 'type' ? ['Extension', 'Phần mở rộng'] : ['File', 'Tệp'], ['Size', 'Kích thước'], ['Share', 'Tỉ lệ']], rows: [...groups].sort((a, b) => b[1] - a[1]).map(([name, size]) => [name, formatBytes(size, context.locale), context.num(total ? size / total * 100 : 0, 1) + '%']) } };
+  } },
+  { id: 'folder-inspector', folder: true, max: 50_000, hint: ['Your browser may call this an upload. Nothing is sent: the page only reads names and sizes.', 'Trình duyệt có thể gọi đây là tải lên. Không có gì được gửi đi: trang chỉ đọc tên và dung lượng.'], fields: [number('depth', ['Levels in the tree', 'Số cấp trong cây'], '3', 1, 50, ''), check('sizes', ['Show sizes', 'Hiện dung lượng'], true), check('hidden', ['Skip hidden folders and node_modules', 'Bỏ qua thư mục ẩn và node_modules'], true)], run(files, values, context) {
+    const entries = files.map((file) => ({ path: file.webkitRelativePath || file.name, size: file.size, time: file.lastModified })).filter(({ path }) => values.hidden !== '1' || !path.split('/').slice(1).some((step) => step === 'node_modules' || step.startsWith('.')));
+    if (!entries.length) throw new InputError('There are no files to show. Turn off “Skip hidden folders and node_modules” to see them all.', 'Không có tệp nào để hiện. Tắt “Bỏ qua thư mục ẩn và node_modules” để xem tất cả.');
+    const root = buildTree(entries), folders = allFolders(root), size = (bytes: number) => formatBytes(bytes, context.locale), largest = entries.reduce((a, b) => b.size > a.size ? b : a), newest = entries.reduce((a, b) => b.time > a.time ? b : a), blank = entries.filter((entry) => !entry.size).length;
+    return { rows: [[['Total size', 'Tổng dung lượng'], size(root.size)], [['Files', 'Số tệp'], context.num(root.files)], [['Folders', 'Số thư mục'], context.num(folders.length)], [['Deepest level', 'Cấp sâu nhất'], context.num(Math.max(0, ...folders.map(({ depth }) => depth)))], [['Largest file', 'Tệp lớn nhất'], `${largest.path} (${size(largest.size)})`], [['Last changed', 'Sửa gần nhất'], `${newest.path} (${when(newest.time, context.locale)})`], [['Empty files', 'Tệp rỗng'], context.num(blank)]],
+      text: drawTree(root, Number(values.depth) + 1, values.sizes === '1' ? size : undefined).map((line) => line.slice(4)).join('\n'), textFile: { name: 'folder-tree.txt', type: 'text/plain' },
+      table: { head: [['Folder', 'Thư mục'], ['Size', 'Dung lượng'], ['Files', 'Số tệp'], ['Share', 'Tỉ lệ']], rows: folders.sort((a, b) => b.folder.size - a.folder.size).slice(0, 100).map(({ path, folder }) => [path, size(folder.size), context.num(folder.files), context.num(root.size ? folder.size / root.size * 100 : 0, 1) + '%']) },
+      note: ['Browsers do not report empty folders. The table shows the 100 largest folders.', 'Trình duyệt không báo thư mục rỗng. Bảng hiện 100 thư mục lớn nhất.'] };
   } },
 ];

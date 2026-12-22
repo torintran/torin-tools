@@ -21,6 +21,7 @@ import { ValueRows } from '../value-rows.tsx';
 import { uniqueNames } from './names.ts';
 import { RegionPicker } from './region-picker.tsx';
 import { SourcePlayer } from './source-player.tsx';
+import { droppedFolder } from './folder.ts';
 import { Superseded, type FileMode, type FileOutput, type OutputFile, type Region } from './types.ts';
 
 const PagePicker = lazy(() => import('../pdf/page-picker.tsx'));
@@ -83,7 +84,7 @@ export function FileTool({ toolId, modes }: { toolId: string; modes: readonly Fi
   const clipboard = useClipboard();
   const values = useMemo(() => ({ ...initialValues(mode), ...Object.fromEntries(mode.fields.flatMap((field) => typed[field.id] === undefined || (field.options && !field.options.some(([value]) => value === typed[field.id])) ? [] : [[field.id, typed[field.id]]])) }) as Record<string, string>, [mode, typed]);
   const history = useToolHistory(toolId, { restore(entry) { setTyped({ ...entry.extra }); if (modes.some((item) => item.id === entry.action)) replaceRoute({ page: entry.action!, query: '' }); } });
-  const keep = () => history.commit({ action: mode.id, input: files.map(({ name }) => name).join('\n'), output: state.output?.text ?? state.output?.files?.map(({ name }) => name).join('\n') ?? '', extra: Object.fromEntries(mode.fields.filter(({ kind }) => kind !== 'password' && kind !== 'drawing').map((field) => [field.id, values[field.id]])) });
+  const keep = () => history.commit({ action: mode.id, input: mode.folder ? [...new Set(files.map((file) => (file.webkitRelativePath || file.name).split('/')[0]))].join('\n') : files.map(({ name }) => name).join('\n'), output: state.output?.text ?? state.output?.files?.map(({ name }) => name).join('\n') ?? '', extra: Object.fromEntries(mode.fields.filter(({ kind }) => kind !== 'password' && kind !== 'drawing').map((field) => [field.id, values[field.id]])) });
 
   async function start() {
     const turn = ++run.current, live = () => turn === run.current;
@@ -108,6 +109,7 @@ export function FileTool({ toolId, modes }: { toolId: string; modes: readonly Fi
   useEffect(() => () => { run.current++; }, []);
 
   function add(list: readonly File[]) {
+    if (mode.folder) { setRefused(list.length > max ? [`Only the first ${max} files are read.`, `Chỉ đọc ${max} tệp đầu tiên.`] : undefined); if (list.length) setFiles(list.slice(0, max)); return; }
     const good = list.filter((file) => fits(file, mode.accept));
     const room = max === 1 ? 1 : max - files.length;
     setRefused(good.length < list.length ? ['Some files are not of a kind this tool reads.', 'Một số tệp không thuộc loại công cụ này đọc được.'] : good.length > room && max > 1 ? [`This tool takes up to ${max} files at a time.`, `Công cụ này nhận tối đa ${max} tệp mỗi lần.`] : undefined);
@@ -144,17 +146,17 @@ export function FileTool({ toolId, modes }: { toolId: string; modes: readonly Fi
   return <Paper component="form" className="panel" autoComplete="off" onSubmit={(event) => { event.preventDefault(); if (mode.action && !busy) void start(); }}>
     {modes.length > 1 && <div className="tool-options quick-mode"><Select label={t('quick.mode')} value={mode.id} searchable={modes.length > 12} data={modes.map((item) => ({ value: item.id, label: t(entryNameKey(item.id as EntryId)) }))} onChange={(next) => { if (next) replaceRoute({ page: next, query: '' }); }} /></div>}
     <div className="file-dropzone-field">
-      <div id={id + '-label'} className="file-dropzone-label">{t(max > 1 ? 'files.files' : 'files.file')}</div>
-      <input ref={input} type="file" hidden multiple={max > 1} accept={mode.accept} aria-labelledby={id + '-label'} onChange={(event) => { add([...event.currentTarget.files ?? []]); event.currentTarget.value = ''; }} />
+      <div id={id + '-label'} className="file-dropzone-label">{t(mode.folder ? 'files.folder' : max > 1 ? 'files.files' : 'files.file')}</div>
+      <input ref={input} type="file" hidden multiple={max > 1} {...mode.folder ? { webkitdirectory: '' } : {}} accept={mode.accept} aria-labelledby={id + '-label'} onChange={(event) => { add([...event.currentTarget.files ?? []]); event.currentTarget.value = ''; }} />
       <div className="file-dropzone file-dropzone-empty" data-compact={files.length > 0 || undefined} data-dragging={dragging || undefined} role="button" tabIndex={0} aria-labelledby={id + '-label ' + id + '-title'}
         onClick={() => input.current!.click()} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); input.current!.click(); } }}
         onDragOver={(event) => { if (!event.dataTransfer.types.includes('Files')) return; event.preventDefault(); setDragging(true); }} onDragLeave={() => setDragging(false)}
-        onDrop={(event) => { setDragging(false); if (!event.dataTransfer.files.length) return; event.preventDefault(); add([...event.dataTransfer.files]); }}>
+        onDrop={(event) => { setDragging(false); if (!event.dataTransfer.files.length) return; event.preventDefault(); const folder = mode.folder && droppedFolder(event.dataTransfer.items); if (folder) void folder.then((found) => adding.current(found)); else add([...event.dataTransfer.files]); }}>
         <Upload className="file-dropzone-icon" size={files.length ? 20 : 32} aria-hidden="true" />
-        <span id={id + '-title'} className="file-dropzone-title">{t(dragging ? 'common.dropNow' : files.length ? max > 1 ? 'files.addMore' : 'common.changeFile' : max > 1 ? 'files.drop' : 'common.dropFile')}</span>
+        <span id={id + '-title'} className="file-dropzone-title">{t(dragging ? 'common.dropNow' : files.length ? mode.folder ? 'files.changeFolder' : max > 1 ? 'files.addMore' : 'common.changeFile' : mode.folder ? 'files.dropFolder' : max > 1 ? 'files.drop' : 'common.dropFile')}</span>
         {!files.length && mode.hint && <span className="file-dropzone-hint">{context.t(mode.hint)}</span>}
       </div>
-      {files.length > 0 && <ol className="file-list">{files.map((file, index) => <li key={index + file.name}>
+      {files.length > 0 && !mode.folder && <ol className="file-list">{files.map((file, index) => <li key={index + file.name}>
         <span className="file-dropzone-name" title={file.name}>{file.name}</span><span className="file-dropzone-size">{formatBytes(file.size, locale)}</span>
         {mode.ordered && files.length > 1 && <>
           <ActionIcon type="button" variant="subtle" size="lg" disabled={index === 0} aria-label={t('files.up', { name: file.name })} onClick={() => move(index, -1)}><ArrowUp size={18} aria-hidden="true" /></ActionIcon>

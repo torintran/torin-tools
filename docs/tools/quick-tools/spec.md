@@ -29,8 +29,9 @@ Mỗi chế độ có trang riêng: chế độ trùng ID công cụ ở `/<côn
 | [EXIF Viewer](../../../src/tools/exif-viewer/modes.ts) | `exif-viewer` | `remove-exif-data`, `image-dimensions-checker` |
 | [Fancy Text Generator](../../../src/tools/fancy-text-generator/modes.ts) | `fancy-text-generator` | `bold-text-generator`, `italic-text-generator`, `cursive-text-generator`, `bubble-text-generator`, `small-caps-generator`, `strikethrough-text-generator`, `upside-down-text-generator`, `fancy-text-to-plain-text` |
 | [Favicon Generator](../../../src/tools/favicon-generator/modes.ts) | `favicon-generator` | `image-to-ico`, `app-icon-generator` |
-| [File Type Checker](../../../src/tools/file-inspector/modes.ts) | `file-inspector` | `hex-viewer`, `duplicate-file-finder`, `compare-files`, `file-size-analyzer` |
+| [File Type Checker](../../../src/tools/file-inspector/modes.ts) | `file-inspector` | `hex-viewer`, `duplicate-file-finder`, `compare-files`, `file-size-analyzer`, `folder-inspector` |
 | [Find and Replace Text](../../../src/tools/find-and-replace/modes.ts) | `find-and-replace` | – |
+| [Font Inspector](../../../src/tools/font-inspector/modes.ts) | `font-inspector` | `font-previewer` |
 | [Fuel Cost Calculator](../../../src/tools/fuel-cost-calculator/modes.ts) | `fuel-cost-calculator` | `electricity-cost-calculator` |
 | [GIF Maker](../../../src/tools/gif-maker/modes.ts) | `gif-maker` | `gif-to-frames`, `reverse-gif`, `change-gif-speed` |
 | [Git Branch Name Generator](../../../src/tools/git-branch-name-generator/modes.ts) | `git-branch-name-generator` | `conventional-commit-generator`, `github-url-parser` |
@@ -65,7 +66,7 @@ Mỗi chế độ có trang riêng: chế độ trùng ID công cụ ở `/<côn
 | [PDF Viewer](../../../src/tools/pdf-viewer/view.tsx) | `pdf-viewer` | – |
 | [Percentage Calculator](../../../src/tools/percentage-calculator/modes.ts) | `percentage-calculator` | `percentage-change-calculator`, `discount-calculator`, `tip-calculator`, `vat-calculator`, `unit-price-calculator` |
 | [Photo Editor](../../../src/tools/photo-editor/modes.ts) | `photo-editor` | `grayscale-image`, `sepia-image`, `invert-image`, `black-and-white-image`, `duotone-image`, `colorize-image`, `change-image-hue`, `image-gamma-correction`, `posterize-image`, `solarize-image`, `blur-image`, `sharpen-image`, `pixelate-image`, `halftone-image`, `emboss-image`, `image-edge-detection`, `photo-to-sketch`, `add-vignette-to-image`, `add-film-grain` |
-| [Placeholder Image Generator](../../../src/tools/placeholder-image-generator/modes.ts) | `placeholder-image-generator` | `text-favicon-generator`, `code-to-image` |
+| [Placeholder Image Generator](../../../src/tools/placeholder-image-generator/modes.ts) | `placeholder-image-generator` | `text-favicon-generator`, `code-to-image`, `og-image-maker` |
 | [Profit Margin Calculator](../../../src/tools/profit-margin-calculator/modes.ts) | `profit-margin-calculator` | `markup-calculator`, `break-even-calculator`, `roi-calculator`, `roas-calculator`, `cpm-calculator`, `cpc-calculator`, `ctr-calculator`, `conversion-rate-calculator`, `commission-calculator`, `salary-calculator`, `freelance-rate-calculator`, `billable-hours-calculator`, `revenue-calculator` |
 | [QR Code Scanner](../../../src/tools/qr-code-scanner/modes.ts) | `qr-code-scanner` | – |
 | [Random String Generator](../../../src/tools/random-string-generator/modes.ts) | `random-string-generator` | `nanoid-generator`, `random-hex-generator`, `random-base64-generator`, `secret-key-generator`, `pin-generator`, `random-number-generator`, `random-picker`, `dice-roller`, `coin-flip`, `random-color-generator` |
@@ -90,7 +91,7 @@ Mỗi chế độ có trang riêng: chế độ trùng ID công cụ ở `/<côn
 | [Time Zone Converter](../../../src/tools/time-zone-converter/modes.ts) | `time-zone-converter` | `world-clock`, `iso-8601-formatter`, `relative-time-calculator` |
 | [Tone Generator](../../../src/tools/tone-generator/modes.ts) | `tone-generator` | `frequency-sweep-generator`, `noise-generator`, `binaural-beats-generator`, `dtmf-tone-generator` |
 | [TOTP Code Generator](../../../src/tools/totp-generator/modes.ts) | `totp-generator` | – |
-| [Type Scale Generator](../../../src/tools/type-scale-generator/modes.ts) | `type-scale-generator` | `clamp-generator`, `spacing-scale-generator`, `grid-calculator`, `golden-ratio-calculator` |
+| [Type Scale Generator](../../../src/tools/type-scale-generator/modes.ts) | `type-scale-generator` | `clamp-generator`, `spacing-scale-generator`, `grid-calculator`, `golden-ratio-calculator`, `font-pairing` |
 | [Unicode Character Inspector](../../../src/tools/unicode-inspector/modes.ts) | `unicode-inspector` | `whitespace-visualizer` |
 | [Unit Converter](../../../src/tools/unit-converter/modes.ts) | `unit-converter` | `length-converter`, `weight-converter`, `area-converter`, `volume-converter`, `speed-converter`, `data-size-converter`, `time-converter`, `pressure-converter`, `energy-converter`, `power-converter`, `angle-converter` |
 | [URL Parser](../../../src/tools/url-parser/modes.ts) | `url-parser` | `query-string-parser`, `query-string-builder`, `url-cleaner`, `utm-builder` |
@@ -173,6 +174,12 @@ Mã chung nằm ở [`src/shared/media`](../../../src/shared/media/sound.ts). `m
 - **Nén theo dung lượng:** tính bitrate từ thời lượng, chừa 6% cho phần khung tệp; giữ bản gốc nếu không nhỏ hơn.
 - **Giới hạn:** âm thanh tối đa 3 giờ. Video được ghi trong bộ nhớ nên tệp rất lớn có thể vượt bộ nhớ máy.
 - **Ghi màn hình, camera, micrô:** chỉ xin quyền sau khi bấm nút; dừng thiết bị khi dừng ghi hoặc rời trang. Bản ghi không vào lịch sử.
+
+## Phông chữ và thư mục
+
+- **Đọc phông chữ:** [`font.ts`](../../../src/tools/font-inspector/font.ts) đọc trực tiếp các bảng OpenType. WOFF giải nén bằng `DecompressionStream`, WOFF2 bằng gói `brotli` (MIT), chỉ tải khi mở tệp WOFF2.
+- **Ghép phông:** chỉ dùng phông có sẵn trên thiết bị, không gọi Google Fonts.
+- **Thư mục:** chế độ có `folder: true` cho chọn hoặc thả cả thư mục. Trang chỉ đọc tên, dung lượng, ngày sửa. Lịch sử lưu tên thư mục gốc và cây kết quả.
 
 ## Chưa làm
 

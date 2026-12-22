@@ -53,6 +53,7 @@
 | Favicon Generator | [Đặc tả chung](quick-tools/spec.md) | [22/12/2026 · Hồ sơ ban đầu](quick-tools/archive/2026-12-22-round-3.md) |
 | File Type Checker | [Đặc tả chung](quick-tools/spec.md) | [22/12/2026 · Hồ sơ ban đầu](quick-tools/archive/2026-12-22-round-3.md) |
 | Find and Replace Text | [Đặc tả chung](quick-tools/spec.md) | [22/12/2026 · Hồ sơ ban đầu](quick-tools/archive/2026-12-22-initial.md) |
+| Font Inspector | [Đặc tả chung](quick-tools/spec.md) | [22/12/2026 · Hồ sơ ban đầu](quick-tools/archive/2026-12-22-round-3.md) |
 | Fuel Cost Calculator | [Đặc tả chung](quick-tools/spec.md) | [22/12/2026 · Hồ sơ ban đầu](quick-tools/archive/2026-12-22-initial.md) |
 | GIF Maker | [Đặc tả chung](quick-tools/spec.md) | [22/12/2026 · Hồ sơ ban đầu](quick-tools/archive/2026-12-22-round-3.md) |
 | Git Branch Name Generator | [Đặc tả chung](quick-tools/spec.md) | [22/12/2026 · Hồ sơ ban đầu](quick-tools/archive/2026-12-22-initial.md) |

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { inflateSync } from 'node:zlib';
 import { uniqueNames } from '../src/shared/file-tool/names.ts';
@@ -9,7 +10,10 @@ import { applySteps, operations } from '../src/shared/image/operations.ts';
 import { crc32, encodePalettePng } from '../src/shared/image/png.ts';
 import { decryptBytes, encryptBytes } from '../src/tools/encrypt-text/modes.ts';
 import { unwrapFile, wrapFile } from '../src/tools/encrypt-file/modes.ts';
+import { allFolders, buildTree, drawTree } from '../src/tools/file-inspector/folder.ts';
 import { detectType } from '../src/tools/file-inspector/signatures.ts';
+import { readFont } from '../src/tools/font-inspector/font.ts';
+import { wrapText } from '../src/shared/quick-tool/svg-text.ts';
 import { overlap } from '../src/tools/merge-images/modes.ts';
 import { renamed } from '../src/tools/zip-files/modes.ts';
 
@@ -130,4 +134,30 @@ test('an encrypted file keeps its name and content', async () => {
   assert.equal(opened.name, 'báo cáo.pdf');
   assert.deepEqual([...opened.bytes], [1, 2, 3]);
   assert.ok(!Buffer.from(sealed).includes('.pdf'));
+});
+
+test('font facts are read from WOFF and WOFF2 files', async () => {
+  for (const [end, format] of [['woff', 'WOFF'], ['woff2', 'WOFF2']]) {
+    const bytes = readFileSync(new URL(`../node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-vietnamese-600-normal.${end}`, import.meta.url));
+    const font = await readFont(new Uint8Array(bytes).buffer);
+    assert.equal(font.format, format);
+    assert.match(font.names.get(1) ?? '', /^Be Vietnam Pro/);
+    assert.equal(font.weight, 600);
+    assert.ok(font.characters.has('ộ'.codePointAt(0)!) && !font.characters.has('я'.codePointAt(0)!));
+    assert.ok(font.tables.includes('glyf') && font.glyphs! > 50);
+  }
+  await assert.rejects(readFont(text('not a font at all').buffer as ArrayBuffer), /not a font/);
+});
+
+test('a folder tree adds up sizes and draws every level', () => {
+  const tree = buildTree([{ path: 'site/index.html', size: 5 }, { path: 'site/img/b10.png', size: 20 }, { path: 'site/img/b2.png', size: 10 }]);
+  assert.deepEqual(allFolders(tree).map(({ path, depth, folder }) => [path, depth, folder.size, folder.files]), [['site', 1, 35, 3], ['site/img', 2, 30, 2]]);
+  assert.deepEqual(drawTree(tree, 3), ['└── site/', '    ├── img/', '    │   ├── b2.png', '    │   └── b10.png', '    └── index.html']);
+  assert.deepEqual(drawTree(tree, 2), ['└── site/', '    ├── img/', '    └── index.html']);
+});
+
+test('long text is broken into lines that fit', () => {
+  assert.deepEqual(wrapText('one two three', 45, '10px x', 10), ['one two', 'three']);
+  assert.deepEqual(wrapText('abcdefghijkl', 33, '10px x', 10), ['abcdef', 'ghijkl']);
+  assert.deepEqual(wrapText('one two three four', 45, '10px x', 10, 2), ['one two', 'three…']);
 });

@@ -216,6 +216,7 @@ a { color: var(--mantine-color-anchor); text-underline-offset: .17em; }
 /* A row with a single field keeps a field's width instead of stretching across the panel. */
 /* Mantine Select adds a hidden input beside its root, so "only field" means the only div. */
 .tool-options > div:only-of-type { max-width: 320px; }
+.tool-options.quick-options > div:has(textarea) { grid-column: 1 / -1; max-width: none; }
 .editors { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 /*
  * Fields side by side share their rows (label · description · field · extra) through subgrid,
