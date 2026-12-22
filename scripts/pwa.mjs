@@ -25,6 +25,11 @@ await copyFile(new URL('../node_modules/js-beautify/LICENSE', import.meta.url), 
 await copyFile(new URL('../node_modules/marked/LICENSE', import.meta.url), new URL('MARKED-LICENSE.txt', root));
 await copyFile(new URL('../node_modules/turndown/LICENSE', import.meta.url), new URL('TURNDOWN-LICENSE.txt', root));
 await copyFile(new URL('../node_modules/@scure/bip39/LICENSE', import.meta.url), new URL('SCURE-BIP39-LICENSE.txt', root));
+await copyFile(new URL('../node_modules/fflate/LICENSE', import.meta.url), new URL('FFLATE-LICENSE.txt', root));
+await copyFile(new URL('../node_modules/gifenc/LICENSE.md', import.meta.url), new URL('GIFENC-LICENSE.txt', root));
+await copyFile(new URL('../node_modules/jsqr/LICENSE', import.meta.url), new URL('JSQR-LICENSE.txt', root));
+// omggif has its licence in the source file header, so that is what is copied.
+await writeFile(new URL('OMGGIF-LICENSE.txt', root), (await readFile(new URL('../node_modules/omggif/omggif.js', import.meta.url), 'utf8')).match(/^(\/\/.*\r?\n)+/)[0]);
 // Fonts are precached as .woff2 only: every supported browser picks it over the .woff fallback in the @font-face rule.
 const assets = (await readdir(new URL('assets/', root))).filter((file) => /\.(js|css|woff2)$/.test(file)).sort();
 const lookupAssets = assets.filter((file) => /^oui-data-.*\.js$/.test(file)).map((file) => 'assets/' + file);

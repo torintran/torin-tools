@@ -1,9 +1,4 @@
-import '@mantine/core/styles/ActionIcon.css';
-import '@mantine/core/styles/PasswordInput.css';
-import '@mantine/core/styles/ColorSwatch.css';
-import '@mantine/core/styles/ColorPicker.css';
-import '@mantine/core/styles/ColorInput.css';
-import { Button, Checkbox, ColorInput, Input, Paper, PasswordInput, Select, Table, Textarea, TextInput } from '@mantine/core';
+import { Button, Checkbox, Paper, Select, Table, Textarea } from '@mantine/core';
 import { Copy } from 'lucide-react';
 import { useContext, useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { useIdleHistory, useToolHistory } from '../../app/history/react.ts';
@@ -18,10 +13,9 @@ import { ToolError, useFieldError } from '../tool-feedback.tsx';
 import { useClipboard } from '../use-clipboard.ts';
 import { ValueRows } from '../value-rows.tsx';
 import { entryNameKey } from './define.ts';
+import { FieldControl } from './field-control.tsx';
 import { CssPreview, FileButton, HtmlPreview, SvgPreview } from './previews.tsx';
 import { createContext, exampleValues, initialValues, InputError, runMode, type Context, type Field, type L, type Mode, type Output, type Values } from './types.ts';
-
-export const maxTextLength = 500_000;
 
 type Result = { output?: Output; error?: L; pending?: Promise<Output | undefined> };
 
@@ -156,38 +150,8 @@ export function QuickTool({ toolId, modes }: { toolId: string; modes: readonly M
     clipboard.reset();
   }
 
-  function control(field: Field) {
-    const label = context.t(field.label);
-    const value = values[field.id] ?? '';
-    const placeholder = field.placeholder ?? (field.kind === 'number' || field.kind === 'text' ? field.example : undefined);
-    const common = {
-      label,
-      description: field.hint && context.t(field.hint),
-      placeholder: placeholder && context.t(placeholder),
-    };
-    if (field.kind === 'select') return <Select key={field.id} {...common} value={value} searchable={field.options!.length > 12}
-      data={field.options!.map(([option, name]) => ({ value: option, label: context.t(name) }))}
-      onChange={(next) => { if (next) change(field.id, next); }} />;
-    if (field.kind === 'area') return <Textarea key={field.id} {...common} value={value} maxLength={maxTextLength} spellCheck={false}
-      autoCapitalize="off" autoCorrect="off" rows={areas.length > 1 ? 8 : 12} classNames={{ input: 'mono-input' }}
-      {...(field === areas[0] ? fieldError.inputProps : {})}
-      onFocus={(event) => { if (isExample) event.currentTarget.select(); }}
-      onChange={(event) => change(field.id, event.currentTarget.value)} />;
-    if (field.kind === 'range') return <Input.Wrapper key={field.id} label={label + ': ' + value + (field.unit ? ' ' + context.t(field.unit) : '')} description={common.description} labelProps={{ htmlFor: toolId + '-' + field.id }}>
-      <input id={toolId + '-' + field.id} className="quick-range" type="range" min={field.min} max={field.max} step={field.step ?? 1} value={value}
-        onChange={(event) => change(field.id, event.currentTarget.value)} />
-    </Input.Wrapper>;
-    if (field.kind === 'color') return <ColorInput key={field.id} size="md" {...common} value={value} format="hex" eyeDropperButtonProps={{ 'aria-label': t('quick.pickColor') }}
-      onChange={(next) => change(field.id, next)} />;
-    if (field.kind === 'password') return <PasswordInput key={field.id} size="md" {...common} value={value} maxLength={2_000} autoComplete="off"
-      onChange={(event) => change(field.id, event.currentTarget.value)} />;
-    return <TextInput key={field.id} {...common} value={value} type={field.kind} maxLength={2_000}
-      {...(field.kind === 'number' ? { step: 'any', min: field.min, max: field.max, inputMode: 'decimal' as const } : {})}
-      autoComplete="off" spellCheck={false} rightSection={field.unit && <span className="field-unit">{context.t(field.unit)}</span>}
-      rightSectionWidth={field.unit ? Math.max(40, context.t(field.unit).length * 9 + 18) : undefined}
-      onFocus={(event) => { if (isExample && !field.kind.startsWith('date')) event.currentTarget.select(); }}
-      onChange={(event) => change(field.id, event.currentTarget.value)} />;
-  }
+  const control = (field: Field) => <FieldControl key={field.id} field={field} value={values[field.id] ?? ''} context={context} toolId={toolId}
+    rows={areas.length > 1 ? 8 : 12} isExample={isExample} inputProps={field === areas[0] ? fieldError.inputProps : undefined} onChange={(value) => change(field.id, value)} />;
 
   const checkboxes = checks.length > 0 && <div className="checkbox-group quick-checks">
     {checks.map((field) => <Checkbox key={field.id} label={context.t(field.label)} checked={values[field.id] === '1'}
