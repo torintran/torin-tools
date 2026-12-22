@@ -1,0 +1,36 @@
+import type { Field, L, Mode } from '../../shared/quick-tool/types.ts';
+import { hex } from '../css-gradient-generator/modes.ts';
+
+const color = (id: string, label: L, initial: string): Field => ({ id, kind: 'color', label, initial });
+const escape = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '');
+const keywords = new Set('async await break case catch class const continue default delete do else export extends false finally for from function if import in instanceof interface let new null of return static super switch this throw true try type typeof undefined var void while yield def elif except lambda None True False pass print raise with as and or not is fn pub struct impl enum match mut use func package go defer select SELECT FROM WHERE INSERT INTO VALUES UPDATE SET DELETE JOIN ON GROUP BY ORDER LIMIT AS AND OR NOT NULL CREATE TABLE public private protected int string bool final echo then fi done'.split(' '));
+const themes: Record<string, { back: string; bar: string; ink: string; keyword: string; string: string; comment: string; number: string }> = {
+  dark: { back: '#10231f', bar: '#0a1916', ink: '#e8efe9', keyword: '#f2c14e', string: '#8fd6a8', comment: '#7f968d', number: '#f0a58b' },
+  light: { back: '#ffffff', bar: '#eef1ea', ink: '#14242b', keyword: '#8a3b12', string: '#17694f', comment: '#6b7b74', number: '#7a2f8f' },
+};
+/** Colours comments, strings, numbers and common keywords. A light touch that suits any language. */
+function paint(line: string, theme: typeof themes[string]) {
+  return line.replace(/(\/\/.*$|(?<![\w"'&])#(?![\da-f]{3,8}\b).*$|--\s.*$|\/\*.*?\*\/)|("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|`(?:[^`\\]|\\.)*`)|(\b\d[\w.]*)|([A-Za-z_$][\w$]*)|([\s\S])/gu, (match, comment?: string, string?: string, number?: string, word?: string) => {
+    const fill = comment ? theme.comment : string ? theme.string : number ? theme.number : word && keywords.has(word) ? theme.keyword : '';
+    return fill ? `<tspan fill="${fill}">${escape(match)}</tspan>` : escape(match);
+  });
+}
+
+export const modes: readonly Mode[] = [
+  { id: 'placeholder-image-generator', fields: [{ id: 'width', kind: 'number', label: ['Width', 'Chiều rộng'], initial: '800', min: 1, max: 4096, unit: 'px' }, { id: 'height', kind: 'number', label: ['Height', 'Chiều cao'], initial: '450', min: 1, max: 4096, unit: 'px' }, { id: 'text', kind: 'text', optional: true, label: ['Text', 'Chữ'], placeholder: ['Size when empty', 'Để trống sẽ ghi kích thước'] }, color('back', ['Background', 'Nền'], '#dfe8e0'), color('ink', ['Text color', 'Màu chữ'], '#50645d')], run: (values) => {
+    const width = Math.round(Number(values.width)), height = Math.round(Number(values.height)), text = values.text?.trim() || `${width} × ${height}`, size = Math.max(1, Math.round(Math.min(height * .25, width * 1.5 / Math.max(4, [...text].length))));
+    const markup = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><rect width="100%" height="100%" fill="${hex(values.back)}"/><text x="50%" y="50%" dy=".35em" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="${size}" fill="${hex(values.ink)}">${escape(text)}</text></svg>`;
+    return { svg: { markup, name: `placeholder-${width}x${height}`, alt: ['Placeholder image', 'Ảnh giữ chỗ'], pngScale: 1 }, text: markup };
+  } },
+  { id: 'text-favicon-generator', fields: [{ id: 'text', kind: 'text', label: ['Letters or emoji', 'Chữ cái hoặc emoji'], hint: ['1 to 3 characters', '1 đến 3 ký tự'], initial: 'T' }, color('back', ['Background', 'Nền'], '#103d35'), color('ink', ['Text color', 'Màu chữ'], '#f2c14e'), { id: 'radius', kind: 'range', label: ['Corner radius', 'Bo góc'], initial: '22', min: 0, max: 50, unit: '%' }, { id: 'size', kind: 'range', label: ['Text size', 'Cỡ chữ'], initial: '62', min: 20, max: 100, unit: '%' }], run: (values) => {
+    const text = [...new Intl.Segmenter().segment(values.text.trim())].slice(0, 3).map(({ segment }) => segment).join('');
+    const markup = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"><rect width="512" height="512" rx="${Number(values.radius) * 5.12}" fill="${hex(values.back)}"/><text x="256" y="256" dy=".35em" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="${Math.round(Number(values.size) * 5.12 / (text.length > 1 && /^[\w]+$/.test(text) ? 1 + (text.length - 1) * .45 : 1))}" fill="${hex(values.ink)}">${escape(text)}</text></svg>`;
+    return { svg: { markup, name: 'favicon', alt: [`Icon: ${text}`, `Biểu tượng: ${text}`], pngScale: 1 }, text: '<link rel="icon" href="/favicon.svg" type="image/svg+xml">\n<link rel="apple-touch-icon" href="/favicon.png">', note: ['The PNG is 512 px wide. Put both files in the root folder of your site.', 'PNG tải về rộng 512 px. Đặt hai tệp ở thư mục gốc của trang web.'] };
+  } },
+  { id: 'code-to-image', textless: true, fields: [{ id: 'code', kind: 'area', label: ['Code', 'Mã'], placeholder: ['Paste code…', 'Dán mã…'], example: "// Greets one person\nexport function greet(name = 'you') {\n  const times = 2;\n  return `Hello, ${name}! `.repeat(times);\n}" }, { id: 'title', kind: 'text', optional: true, label: ['File name', 'Tên tệp'], example: 'greet.js' }, { id: 'theme', kind: 'select', label: ['Theme', 'Giao diện'], options: [['dark', ['Dark', 'Tối']], ['light', ['Light', 'Sáng']]] }, color('back', ['Background', 'Nền'], '#3f8f78'), { id: 'numbers', kind: 'check', label: ['Line numbers', 'Số dòng'] }], run: (values) => {
+    const theme = themes[values.theme], lines = values.code.replace(/\r\n?/g, '\n').replace(/\t/g, '  ').replace(/\n+$/, '').split('\n').slice(0, 200), wide = Math.max(24, values.title?.length ?? 0, ...lines.map((line) => [...line].length));
+    const gutter = values.numbers === '1' ? String(lines.length).length * 9 + 18 : 0, width = Math.ceil(wide * 9.05 + gutter + 48), height = lines.length * 24 + 72, pad = 40;
+    const markup = `<svg xmlns="http://www.w3.org/2000/svg" width="${width + pad * 2}" height="${height + pad * 2}" viewBox="0 0 ${width + pad * 2} ${height + pad * 2}" font-family="Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="15"><rect width="100%" height="100%" fill="${hex(values.back)}"/><g transform="translate(${pad} ${pad})"><rect width="${width}" height="${height}" rx="12" fill="${theme.back}"/><path d="M0 40V12A12 12 0 0 1 12 0H${width - 12}A12 12 0 0 1 ${width} 12V40z" fill="${theme.bar}"/>${['#e07a5f', '#f2c14e', '#66a182'].map((fill, index) => `<circle cx="${20 + index * 20}" cy="20" r="6" fill="${fill}"/>`).join('')}<text x="${width / 2}" y="25" text-anchor="middle" font-size="13" fill="${theme.comment}">${escape(values.title ?? '')}</text>${lines.map((line, index) => (gutter ? `<text x="${gutter + 8}" y="${68 + index * 24}" text-anchor="end" fill="${theme.comment}">${index + 1}</text>` : '') + `<text x="${24 + gutter}" y="${68 + index * 24}" xml:space="preserve" fill="${theme.ink}">${paint(line, theme)}</text>`).join('')}</g></svg>`;
+    return { svg: { markup, name: 'code', alt: ['Picture of the code', 'Ảnh của đoạn mã'], pngScale: 2 }, note: ['Shows up to 200 lines.', 'Hiện tối đa 200 dòng.'] };
+  } },
+];

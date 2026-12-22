@@ -293,6 +293,19 @@ test('scientific calculator, amounts and percentiles', async () => {
   assert.equal(first('percentile-calculator', { numbers: '1 2 3 4 5', percent: '90' }), '4.6');
 });
 
+test('SVG optimizer keeps the drawing and drops editor data', async () => {
+  const { roundNumbers, optimizeSvg, toJsx } = await import('../src/tools/svg-optimizer/svg.ts');
+  // Glued arc flags and numbers that share a dot must stay separate.
+  assert.equal(roundNumbers('a1 1 0 01.55555.44444', 2), 'a1 1 0 01.56.44');
+  assert.equal(roundNumbers('1.0004.5 2.99999 -.00001', 2), '1.0.5 2.99999 -.0');
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 9"><defs><linearGradient id="g"/></defs><g id="x"><path class="a" stroke-width="2" style="fill-rule: evenodd" fill="url(#g)" d="M 1.00000 2 L 3 -4"/></g></svg>';
+  const small = optimizeSvg(svg, 2, true);
+  assert.match(small, /id="g"/);
+  assert.doesNotMatch(small, /id="x"/);
+  assert.match(small, /d="M1 2L3-4"/);
+  assert.match(toJsx(svg, 'Icon', false), /className="a" strokeWidth="2" style=\{\{ fillRule: "evenodd" \}\}/);
+});
+
 test('timers and user agents', async () => {
   const { formatClock, phaseKind } = await import('../src/tools/stopwatch/time.ts');
   assert.equal(formatClock(3_909_429, true), '1:05:09.42');
@@ -303,4 +316,46 @@ test('timers and user agents', async () => {
   assert.deepEqual([edge.browser, edge.system, edge.engine, edge.device], ['Edge', 'Windows', 'Blink', 'computer']);
   assert.equal(parseUserAgent('Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)').device, 'bot');
   assert.equal(parseUserAgent('Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36').device, 'phone');
+});
+
+test('colors: contrast, simulation and palettes', async () => {
+  assert.equal(first('contrast-checker', { text: '#767676', background: '#ffffff' }), '4.54:1');
+  const fixed = rows('contrast-checker', { text: '#999999', background: '#ffffff' })['Closest text color that passes AA'];
+  assert.ok(parseFloat(first('contrast-checker', { text: fixed, background: '#ffffff' })) >= 4.5);
+  const { simulate } = await import('../src/tools/color-palette-generator/palette.ts');
+  for (const kind of ['protanopia', 'deuteranopia', 'tritanopia', 'achromatopsia'] as const) {
+    const { r, g, b } = simulate({ r: .5, g: .5, b: .5 }, kind);
+    assert.ok([r, g, b].every((channel) => Math.abs(channel - .5) < .002), kind + ' keeps gray');
+  }
+  fails('contrast-checker', { text: 'nope' }, /not a color/);
+});
+
+test('barcodes: check digits, encodings and refusals', async () => {
+  const { checkDigit, code128, ean13 } = await import('../src/tools/barcode-generator/barcode.ts');
+  assert.equal(checkDigit('590123412345'), '7');
+  assert.equal(checkDigit('03600029145'), '2');
+  assert.equal(ean13('5901234123457').modules, '10100010110100111011001100100110111101001110101010110011011011001000010101110010011101000100101');
+  // Set C start, 12 34, check 82, stop.
+  assert.equal(code128('1234').modules, '11010011100' + '10110011100' + '10001011000' + code128('1234').modules.slice(33));
+  assert.equal(code128('1234').modules.length, 11 * 4 + 13);
+  fails('ean-barcode-generator', { digits: '5901234123450' }, /should be 7/);
+  fails('barcode-generator', { text: 'mã vạch' }, /Code 128/);
+});
+
+test('QR content escapes reserved characters', () => {
+  assert.equal(text('wifi-qr-code-generator', { ssid: 'a;b', password: 'p:"\\' }), 'WIFI:T:WPA;S:a\\;b;P:p\\:\\"\\\\;;');
+  assert.match(text('vcard-qr-code-generator', { first: 'Ana', last: 'Lê, Jr' })!, /N:Lê\\, Jr;Ana;;;/);
+  assert.equal(text('email-qr-code-generator', { mail: 'a@b.co', subject: 'x & y' }), 'mailto:a@b.co?subject=x%20%26%20y');
+});
+
+test('invoice totals are exact in the currency', async () => {
+  const { formatMoney, totals } = await import('../src/tools/invoice-generator/document.ts');
+  const base = { discount: '', tax: '', shipping: '', paid: '', currency: 'USD' }, item = (quantity: string, price: string) => ({ description: '', date: '', quantity, price });
+  assert.equal(totals({ ...base, items: [item('3', '0.1'), item('1', '1.005')] }, 'priced').total, 131n);
+  const full = totals({ ...base, items: [item('2', '50')], discount: '10', tax: '8.25', shipping: '5', paid: '20' }, 'priced');
+  assert.deepEqual([full.subtotal, full.discount, full.tax, full.total, full.due], [10000n, 1000n, 743n, 10243n, 8243n]);
+  assert.equal(totals({ ...base, currency: 'VND', items: [item('1.5', '333')] }, 'priced').total, 500n);
+  assert.equal(formatMoney(12345678901234567890n, 'USD', 2, 'en'), '$123,456,789,012,345,678.90');
+  assert.throws(() => totals({ ...base, items: [item('1', 'x')] }, 'priced'), InputError);
+  assert.equal(first('billable-hours-calculator', { hours: '1.5 a\n22:30-00:15\n0:10', rate: '60', round: '15' }), '210.00');
 });

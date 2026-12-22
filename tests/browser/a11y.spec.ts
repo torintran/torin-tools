@@ -47,7 +47,7 @@ test('quick tools stay accessible with a result, a table and an error', async ({
     await expect(page.getByRole('table')).toBeVisible();
     await check();
   }
-  for (const path of ['/csv-chart-maker/', '/markdown-preview/', '/pomodoro-timer/', '/keyboard-tester/', '/vi/html-playground/']) {
+  for (const path of ['/csv-chart-maker/', '/markdown-preview/', '/pomodoro-timer/', '/keyboard-tester/', '/vi/html-playground/', '/invoice-generator/', '/color-palette-generator/', '/glassmorphism-generator/', '/vi/ean-barcode-generator/']) {
     await page.goto(path);
     await expect(page.locator('.panel')).toBeVisible();
     const example = page.getByRole('button', { name: /^(Load example|Dùng ví dụ|Tải ví dụ|Nạp ví dụ)$/ });

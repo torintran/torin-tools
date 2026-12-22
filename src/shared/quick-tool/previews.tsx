@@ -29,14 +29,14 @@ async function svgToPng(markup: string, scale = 4) {
 }
 
 /** The picture is an <img> of the SVG, so nothing inside the markup can run or load anything. */
-export function SvgPreview({ markup, name, alt }: { markup: string; name: string; alt: string }) {
+export function SvgPreview({ markup, name, alt, pngScale }: { markup: string; name: string; alt: string; pngScale?: number }) {
   const t = useT();
   return <div className="svg-preview">
     <div className="svg-preview-picture"><img src={'data:image/svg+xml,' + encodeURIComponent(markup)} alt={alt} /></div>
     <div className="actions">
       <Button type="button" variant="default" leftSection={<Download size={16} aria-hidden="true" />} onClick={() => download(markup, name + '.svg', 'image/svg+xml')}>{t('quick.svg')}</Button>
       <Button type="button" variant="default" leftSection={<Download size={16} aria-hidden="true" />}
-        onClick={() => { void svgToPng(markup).then((blob) => { if (blob) download(blob, name + '.png'); }); }}>{t('quick.png')}</Button>
+        onClick={() => { void svgToPng(markup, pngScale).then((blob) => { if (blob) download(blob, name + '.png'); }); }}>{t('quick.png')}</Button>
     </div>
   </div>;
 }

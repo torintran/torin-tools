@@ -30,6 +30,21 @@ export const modes: readonly Mode[] = [
     const year = pay * { hour: hours * weeks, week: weeks, month: 12, year: 1 }[input.per as 'hour'];
     return { rows: [[['Per year', 'Mỗi năm'], money(year)], [['Per month', 'Mỗi tháng'], money(year / 12)], [['Per week', 'Mỗi tuần'], money(year / weeks)], [['Per hour', 'Mỗi giờ'], money(year / weeks / hours)]], note: ['Before tax.', 'Chưa trừ thuế.'] };
   } },
+  { id: 'billable-hours-calculator', textless: true, fields: [{ id: 'hours', kind: 'area', label: ['Hours, one entry per line', 'Số giờ, mỗi dòng một mục'], hint: ['3.5, 2:15 or 09:00-12:30, then a note if you like', '3.5, 2:15 hoặc 09:00-12:30, thêm ghi chú nếu muốn'], example: ['3.5 Design\n09:00-12:30 Meeting and fixes\n2:15 Support', '3.5 Thiết kế\n09:00-12:30 Họp và sửa lỗi\n2:15 Hỗ trợ'] }, amount('rate', 'Hourly rate', 'Đơn giá mỗi giờ', '40'), { id: 'round', kind: 'select', label: ['Round each entry up to', 'Làm tròn lên mỗi mục'], options: [['0', ['No rounding', 'Không làm tròn']], ['6', ['6 min', '6 phút']], ['15', ['15 min', '15 phút']], ['30', ['30 min', '30 phút']]] }], run: (input, { num, money }) => {
+    const step = Number(input.round), rows = input.hours.split('\n').map((line) => line.trim()).filter(Boolean).map((line) => {
+      const range = /^(\d{1,2}):([0-5]\d)\s*[-–]\s*(\d{1,2}):([0-5]\d)(.*)$/.exec(line), clock = /^(\d{1,3}):([0-5]\d)(?!\d)(.*)$/.exec(line), plain = /^(\d+(?:\.\d+)?)\s*h?(?![\d:.,])(.*)$/.exec(line);
+      let minutes: number;
+      if (range) { minutes = Number(range[3]) * 60 + Number(range[4]) - Number(range[1]) * 60 - Number(range[2]); if (minutes < 0) minutes += 1440; } else if (clock) minutes = Number(clock[1]) * 60 + Number(clock[2]); else if (plain) minutes = Number(plain[1]) * 60; else throw new InputError(`“${line.slice(0, 40)}” does not start with a time.`, `“${line.slice(0, 40)}” không bắt đầu bằng thời gian.`);
+      if (step) minutes = Math.ceil(minutes / step - 1e-9) * step;
+      return { minutes, note: (range?.[5] ?? clock?.[3] ?? plain?.[2] ?? '').trim() };
+    });
+    const total = rows.reduce((sum, { minutes }) => sum + minutes, 0), rate = Number(input.rate);
+    return { rows: [[['To charge', 'Số tiền'], money(total / 60 * rate)], [['Hours', 'Số giờ'], num(total / 60, 2)], [['Hours and minutes', 'Giờ và phút'], `${Math.floor(total / 60)}:${String(Math.round(total % 60)).padStart(2, '0')}`]], table: { head: [['Entry', 'Mục'], ['Hours', 'Số giờ'], ['Amount', 'Thành tiền']], rows: rows.map(({ minutes, note }) => [note || '–', num(minutes / 60, 2), money(minutes / 60 * rate)]) } };
+  } },
+  calculator('revenue-calculator', [amount('price', 'Price', 'Giá bán', '25'), amount('sold', 'Units sold', 'Số lượng bán', '400'), setting('refunds', ['Returned', 'Bị trả lại'], '0', { unit: percent, min: 0, max: 100 }), setting('discount', ['Average discount', 'Giảm giá trung bình'], '0', { unit: percent, min: 0, max: 100 })], ({ price, sold, refunds, discount }, { money, num }) => {
+    const gross = price * sold, net = gross * (1 - discount / 100) * (1 - refunds / 100);
+    return { rows: [[['Net revenue', 'Doanh thu thuần'], money(net)], [['Gross revenue', 'Doanh thu gộp'], money(gross)], [['Discounts and returns', 'Giảm giá và trả hàng'], money(gross - net)], [['Kept', 'Giữ lại'], num(gross ? net / gross * 100 : 0, 2) + '%']] };
+  }),
   calculator('freelance-rate-calculator', [amount('income', 'Income you want per year', 'Thu nhập mong muốn mỗi năm', '60000'), amount('costs', 'Business costs per year', 'Chi phí công việc mỗi năm', '6000'), setting('tax', ['Tax', 'Thuế'], '20', { unit: percent, min: 0, max: 95 }), setting('weeks', ['Working weeks', 'Số tuần làm việc'], '46', { min: 1, max: 52 }), setting('hours', ['Billable hours per week', 'Giờ tính phí mỗi tuần'], '25', { min: 1, max: 100 })], ({ income, costs, tax, weeks, hours }, { money }) => {
     const total = income / (1 - tax / 100) + costs, hourly = total / weeks / hours;
     return { rows: [[['Hourly rate', 'Giá mỗi giờ'], money(hourly)], [['Day rate (8 hours)', 'Giá mỗi ngày (8 giờ)'], money(hourly * 8)], [['Revenue needed per year', 'Doanh thu cần mỗi năm'], money(total)]] };
