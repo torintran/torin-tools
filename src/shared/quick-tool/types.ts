@@ -39,6 +39,8 @@ export type Output = {
   note?: L;
   /** A generated picture, shown above the results with SVG and PNG download. `alt` describes it. */
   svg?: { markup: string; name: string; alt: L; /** PNG pixels per SVG unit, 4 if not set. */ pngScale?: number };
+  /** A generated sound, with a player and a download. */
+  sound?: { blob: Blob; name: string };
   /** Declarations applied to a sample element, for CSS generators. */
   preview?: { css: string; text?: string; backdrop?: string };
   /** Rendered document. The mode must escape or drop everything it did not write itself. */

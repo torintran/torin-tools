@@ -1,4 +1,4 @@
-import { ArrowLeftRight, Binary, Calculator, Code, Dices, FileCog, FileText, ImageIcon, Network, Palette, ReceiptText, ShieldCheck, Type, type LucideIcon } from 'lucide-react';
+import { ArrowLeftRight, AudioLines, Binary, Calculator, Clapperboard, Code, Dices, FileCog, FileText, ImageIcon, Network, Palette, ReceiptText, ShieldCheck, Type, type LucideIcon } from 'lucide-react';
 import type { MessageKey } from '../i18n/messages/en.ts';
 
 /**
@@ -14,6 +14,8 @@ export const categories = [
   { id: 'generators', groupKey: 'groups.generators', nameKey: 'groups.generators.page', descriptionKey: 'groups.generators.description', icon: Dices },
   { id: 'pdf-tools', groupKey: 'groups.pdf', nameKey: 'groups.pdf.page', descriptionKey: 'groups.pdf.description', icon: FileText },
   { id: 'image-tools', groupKey: 'groups.images', nameKey: 'groups.images.page', descriptionKey: 'groups.images.description', icon: ImageIcon },
+  { id: 'audio-tools', groupKey: 'groups.audio', nameKey: 'groups.audio.page', descriptionKey: 'groups.audio.description', icon: AudioLines },
+  { id: 'video-tools', groupKey: 'groups.video', nameKey: 'groups.video.page', descriptionKey: 'groups.video.description', icon: Clapperboard },
   { id: 'file-tools', groupKey: 'groups.files', nameKey: 'groups.files.page', descriptionKey: 'groups.files.description', icon: FileCog },
   { id: 'design-tools', groupKey: 'groups.design', nameKey: 'groups.design.page', descriptionKey: 'groups.design.description', icon: Palette },
   { id: 'business-tools', groupKey: 'groups.business', nameKey: 'groups.business.page', descriptionKey: 'groups.business.description', icon: ReceiptText },

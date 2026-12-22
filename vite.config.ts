@@ -12,5 +12,9 @@ export default defineConfig({
       return JSON.stringify(records);
     },
   }],
+  build: { rollupOptions: { output: {
+    // A name scripts/pwa.mjs can find: this file is only cached once it is used.
+    chunkFileNames: (chunk) => chunk.moduleIds.some((id) => id.includes('/node_modules/mediabunny/')) ? 'assets/mediabunny-[hash].js' : 'assets/[name]-[hash].js',
+  } } },
   server: { host: 'localhost', port: 5173, strictPort: true },
 });

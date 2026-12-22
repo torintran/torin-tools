@@ -9,6 +9,9 @@ export type Region = { /** Fractions of the picture, from its top left corner. *
 export type OutputFile = { name: string; blob: Blob; /** Shown with the size, such as "1200 × 800". */ detail?: string; /** Size before, to show the saving. */ before?: number };
 export type FileOutput = { files?: readonly OutputFile[]; rows?: readonly Row[]; table?: { head: readonly L[]; rows: readonly (readonly string[])[] }; text?: string; textFile?: { name: string; type: string }; note?: L };
 
+/** Thrown by `check` when the user has changed something, to stop work that is no longer wanted. */
+export class Superseded extends Error {}
+
 export type FileContext = Context & {
   regions: readonly Region[];
   /** Stops with an exception once the user has changed something. Call it inside long loops. */
@@ -35,6 +38,8 @@ export type FileMode = {
   pageField?: string;
   /** Shows the pages of the first PDF, to pick or arrange them in the text field named here. */
   pages?: { field: string; arrange?: boolean };
+  /** Plays the first file. `part` adds buttons that put the current time in the fields `start` and `end`. */
+  player?: 'whole' | 'part';
   /** Slow work starts from a button with this label instead of after every change. */
   action?: L;
   hint?: L;

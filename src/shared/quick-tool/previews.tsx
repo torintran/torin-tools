@@ -1,6 +1,6 @@
 import { Button } from '@mantine/core';
 import { Download } from 'lucide-react';
-import { useLayoutEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useT } from '../../i18n/context.tsx';
 import { download } from '../download.ts';
 
@@ -56,4 +56,17 @@ export function CssPreview({ css, text, backdrop }: { css: string; text?: string
 export function HtmlPreview({ html }: { html: string }) {
   const t = useT();
   return <section className="html-preview" aria-label={t('quick.preview')} dangerouslySetInnerHTML={{ __html: html }} />;
+}
+
+/** Player and download for a sound the tool made. */
+export function SoundPreview({ blob, name }: { blob: Blob; name: string }) {
+  const t = useT();
+  const [url, setUrl] = useState('');
+  useEffect(() => {
+    const next = URL.createObjectURL(blob);
+    setUrl(next);
+    return () => URL.revokeObjectURL(next);
+  }, [blob]);
+  return <div className="sound-preview">{url && <audio controls src={url} aria-label={name} />}
+    <Button type="button" variant="default" leftSection={<Download size={16} aria-hidden="true" />} onClick={() => download(blob, name)}>{t('quick.download')}</Button></div>;
 }

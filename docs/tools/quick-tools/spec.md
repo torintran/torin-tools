@@ -9,6 +9,9 @@ Mỗi chế độ có trang riêng: chế độ trùng ID công cụ ở `/<côn
 | [.gitignore Generator](../../../src/tools/gitignore-generator/modes.ts) | `gitignore-generator` | – |
 | [Add Watermark to PDF](../../../src/tools/watermark-pdf/modes.ts) | `watermark-pdf` | `add-page-numbers-to-pdf`, `add-header-footer-to-pdf`, `bates-numbering` |
 | [Aspect Ratio Calculator](../../../src/tools/aspect-ratio-calculator/modes.ts) | `aspect-ratio-calculator` | `print-size-calculator`, `px-to-rem-converter`, `pixel-density-calculator` |
+| [Audio Converter](../../../src/tools/audio-converter/modes.ts) | `audio-converter` | `wav-to-mp3`, `mp3-to-wav`, `m4a-to-mp3`, `ogg-to-mp3`, `flac-to-mp3`, `video-to-mp3`, `compress-audio` |
+| [Audio Inspector](../../../src/tools/audio-inspector/modes.ts) | `audio-inspector` | `waveform-generator`, `spectrogram-generator` |
+| [Audio Trimmer](../../../src/tools/audio-trimmer/modes.ts) | `audio-trimmer` | `audio-joiner`, `audio-fade`, `remove-silence`, `reverse-audio`, `audio-looper` |
 | [Barcode Generator](../../../src/tools/barcode-generator/modes.ts) | `barcode-generator` | `ean-barcode-generator`, `upc-barcode-generator` |
 | [BMI Calculator](../../../src/tools/bmi-calculator/modes.ts) | `bmi-calculator` | `calorie-calculator`, `running-pace-calculator` |
 | [Browser Mockup Generator](../../../src/tools/screenshot-mockup/modes.ts) | `screenshot-mockup` | `macos-window-mockup`, `windows-window-mockup`, `phone-mockup`, `laptop-mockup`, `screenshot-background` |
@@ -49,6 +52,7 @@ Mỗi chế độ có trang riêng: chế độ trùng ID công cụ ở `/<côn
 | [Markdown Preview](../../../src/tools/markdown-preview/modes.ts) | `markdown-preview` | `markdown-to-html`, `html-to-markdown`, `markdown-table-of-contents`, `markdown-link-extractor`, `markdown-formatter` |
 | [Merge Images](../../../src/tools/merge-images/modes.ts) | `merge-images` | `split-image`, `contact-sheet-maker`, `sprite-sheet-generator`, `stitch-screenshots` |
 | [Merge PDF](../../../src/tools/merge-pdf/modes.ts) | `merge-pdf` | `interleave-pdf` |
+| [Metronome](../../../src/tools/metronome/view.tsx) | `metronome` | `bpm-counter` |
 | [Mock Data Generator](../../../src/tools/mock-data-generator/modes.ts) | `mock-data-generator` | `mock-json-generator`, `mock-csv-generator`, `random-name-generator` |
 | [My Browser Information](../../../src/tools/browser-info/modes.ts) | `browser-info` | `user-agent-parser` |
 | [Organize PDF Pages](../../../src/tools/organize-pdf/modes.ts) | `organize-pdf` | `rotate-pdf`, `reverse-pdf` |
@@ -68,6 +72,7 @@ Mỗi chế độ có trang riêng: chế độ trùng ID công cụ ở `/<côn
 | [Redact Image](../../../src/tools/redact-image/modes.ts) | `redact-image` | `blur-part-of-image`, `pixelate-part-of-image` |
 | [Regex Match Extractor](../../../src/tools/regex-extractor/modes.ts) | `regex-extractor` | `regex-splitter`, `regex-library` |
 | [Remove White Background](../../../src/tools/remove-white-background/modes.ts) | `remove-white-background` | `green-screen-remover`, `signature-extractor` |
+| [Screen Recorder](../../../src/tools/screen-recorder/view.tsx) | `screen-recorder` | `webcam-recorder`, `voice-recorder`, `webcam-photo` |
 | [SemVer Calculator](../../../src/tools/semver-calculator/modes.ts) | `semver-calculator` | – |
 | [Sign PDF](../../../src/tools/sign-pdf/modes.ts) | `sign-pdf` | `add-text-to-pdf`, `add-image-to-pdf`, `highlight-pdf`, `redact-pdf` |
 | [Social Media Character Counter](../../../src/tools/social-character-counter/modes.ts) | `social-character-counter` | `thread-splitter`, `line-break-formatter`, `hashtag-formatter` |
@@ -83,11 +88,17 @@ Mỗi chế độ có trang riêng: chế độ trùng ID công cụ ở `/<côn
 | [Text Redactor](../../../src/tools/text-redactor/modes.ts) | `text-redactor` | – |
 | [Text to PDF Converter](../../../src/tools/text-to-pdf/view.tsx) | `text-to-pdf` | `markdown-to-pdf`, `html-to-pdf`, `docx-to-pdf` |
 | [Time Zone Converter](../../../src/tools/time-zone-converter/modes.ts) | `time-zone-converter` | `world-clock`, `iso-8601-formatter`, `relative-time-calculator` |
+| [Tone Generator](../../../src/tools/tone-generator/modes.ts) | `tone-generator` | `frequency-sweep-generator`, `noise-generator`, `binaural-beats-generator`, `dtmf-tone-generator` |
 | [TOTP Code Generator](../../../src/tools/totp-generator/modes.ts) | `totp-generator` | – |
 | [Type Scale Generator](../../../src/tools/type-scale-generator/modes.ts) | `type-scale-generator` | `clamp-generator`, `spacing-scale-generator`, `grid-calculator`, `golden-ratio-calculator` |
 | [Unicode Character Inspector](../../../src/tools/unicode-inspector/modes.ts) | `unicode-inspector` | `whitespace-visualizer` |
 | [Unit Converter](../../../src/tools/unit-converter/modes.ts) | `unit-converter` | `length-converter`, `weight-converter`, `area-converter`, `volume-converter`, `speed-converter`, `data-size-converter`, `time-converter`, `pressure-converter`, `energy-converter`, `power-converter`, `angle-converter` |
 | [URL Parser](../../../src/tools/url-parser/modes.ts) | `url-parser` | `query-string-parser`, `query-string-builder`, `url-cleaner`, `utm-builder` |
+| [Video Converter](../../../src/tools/video-converter/modes.ts) | `video-converter` | `mp4-to-webm`, `webm-to-mp4`, `mov-to-mp4`, `mkv-to-mp4`, `compress-video`, `resize-video` |
+| [Video Inspector](../../../src/tools/video-inspector/modes.ts) | `video-inspector` | – |
+| [Video to Images](../../../src/tools/video-to-images/modes.ts) | `video-to-images` | `video-thumbnail-generator`, `video-to-gif` |
+| [Video Trimmer](../../../src/tools/video-trimmer/modes.ts) | `video-trimmer` | `crop-video`, `rotate-video`, `mute-video`, `video-speed-changer` |
+| [Volume Changer](../../../src/tools/volume-changer/modes.ts) | `volume-changer` | `normalize-audio`, `audio-speed-changer`, `audio-pitch-changer`, `stereo-to-mono`, `swap-audio-channels` |
 | [Watermark Images](../../../src/tools/image-watermark/modes.ts) | `image-watermark` | `add-logo-to-image`, `add-text-to-image`, `add-caption-to-image`, `meme-generator` |
 | [Wi-Fi QR Code Generator](../../../src/tools/wifi-qr-code-generator/modes.ts) | `wifi-qr-code-generator` | `vcard-qr-code-generator`, `email-qr-code-generator`, `sms-qr-code-generator`, `event-qr-code-generator`, `location-qr-code-generator` |
 | [Word Counter](../../../src/tools/word-counter/modes.ts) | `word-counter` | `character-counter`, `line-counter`, `sentence-counter`, `paragraph-counter`, `reading-time-calculator`, `duplicate-word-finder`, `repeated-phrase-finder` |
@@ -152,6 +163,17 @@ Dùng khung công cụ tệp ở trên. `@cantoo/pdf-lib` sửa và ghi PDF, `pd
 - **Văn bản, Markdown, HTML, Word sang PDF:** dùng cửa sổ in của trình duyệt để giữ chữ thật. HTML và DOCX đi qua danh sách thẻ cho phép; không chạy mã, không tải ảnh từ bên ngoài. DOCX giữ chữ, bảng và ảnh, không giữ bố cục trang.
 - **PDF sang chữ:** không nhận dạng chữ trong ảnh quét.
 
+## Công cụ âm thanh và video
+
+Mã chung nằm ở [`src/shared/media`](../../../src/shared/media/sound.ts). `mediabunny` đọc và ghi tệp, dùng bộ giải mã và mã hóa có sẵn của trình duyệt (WebCodecs); `@breezystack/lamejs` ghi MP3 vì trình duyệt không có bộ mã hóa này. Không dùng WebAssembly do Content-Security-Policy chặn.
+
+- **Trình duyệt quyết định định dạng:** M4A cần trình duyệt ghi được AAC, H.265 cần máy đọc được. Khi không được, công cụ báo rõ và gợi ý định dạng khác. Nếu mất tiếng thì ghi ngay cạnh tệp kết quả.
+- **MP4 và MOV:** chỉ giữ nguyên hình H.264, H.265. VP9 và Opus nằm được trong MP4 nhưng nhiều trình phát không mở, nên được chuyển sang H.264 và AAC khi có thể.
+- **Xử lý âm thanh:** hàm thuần trên mảng số, có unit test. Đổi tốc độ giữ cao độ dùng WSOLA. Cân âm lượng theo mức RMS trung bình, không phải LUFS.
+- **Nén theo dung lượng:** tính bitrate từ thời lượng, chừa 6% cho phần khung tệp; giữ bản gốc nếu không nhỏ hơn.
+- **Giới hạn:** âm thanh tối đa 3 giờ. Video được ghi trong bộ nhớ nên tệp rất lớn có thể vượt bộ nhớ máy.
+- **Ghi màn hình, camera, micrô:** chỉ xin quyền sau khi bấm nút; dừng thiết bị khi dừng ghi hoặc rời trang. Bản ghi không vào lịch sử.
+
 ## Chưa làm
 
 - AI Background Remover: phải tải mô hình từ bên ngoài.
@@ -170,4 +192,4 @@ Dùng khung công cụ tệp ở trên. `@cantoo/pdf-lib` sửa và ghi PDF, `pd
 - **BMI, calo:** chỉ cho người lớn, là ước tính, không phải chẩn đoán.
 - **ROT13, Base32, Morse:** là mã hóa ký tự, không bảo mật.
 
-[Kiểm thử logic](../../../tests/quick-tools.test.ts) · [Kiểm thử trình duyệt](../../../tests/browser/quick-tools.spec.ts) · [Kiểm thử công cụ tệp](../../../tests/file-tools.test.ts) · [Kiểm thử PDF](../../../tests/pdf-tools.test.ts) · [Bản lưu nguồn đầu tiên](archive/2026-12-22-initial.md) · [Bản lưu đợt 2](archive/2026-12-22-round-2.md) · [Bản lưu đợt 3](archive/2026-12-22-round-3.md).
+[Kiểm thử logic](../../../tests/quick-tools.test.ts) · [Kiểm thử trình duyệt](../../../tests/browser/quick-tools.spec.ts) · [Kiểm thử công cụ tệp](../../../tests/file-tools.test.ts) · [Kiểm thử PDF](../../../tests/pdf-tools.test.ts) · [Kiểm thử âm thanh và video](../../../tests/media-tools.test.ts) · [Bản lưu nguồn đầu tiên](archive/2026-12-22-initial.md) · [Bản lưu đợt 2](archive/2026-12-22-round-2.md) · [Bản lưu đợt 3](archive/2026-12-22-round-3.md).
