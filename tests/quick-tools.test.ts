@@ -63,7 +63,7 @@ test('every mode is quiet while empty and its example works in both languages', 
       const context = createContext(locale);
       await runMode(mode, initialValues(mode), context);
       const output = await runMode(mode, { ...initialValues(mode), ...exampleValues(mode, locale) }, context);
-      assert.ok(output && (output.text || output.html || output.svg || output.preview || output.rows?.length || output.table?.rows.length), `${id} (${locale})`);
+      assert.ok(output && (output.text || output.html || output.svg || output.sound || output.preview || output.rows?.length || output.table?.rows.length), `${id} (${locale})`);
     }
   }
 });

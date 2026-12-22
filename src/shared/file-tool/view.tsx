@@ -20,10 +20,10 @@ import { useClipboard } from '../use-clipboard.ts';
 import { ValueRows } from '../value-rows.tsx';
 import { uniqueNames } from './names.ts';
 import { RegionPicker } from './region-picker.tsx';
-import type { FileMode, FileOutput, OutputFile, Region } from './types.ts';
+import { SourcePlayer } from './source-player.tsx';
+import { Superseded, type FileMode, type FileOutput, type OutputFile, type Region } from './types.ts';
 
 const PagePicker = lazy(() => import('../pdf/page-picker.tsx'));
-class Superseded extends Error {}
 const noRegions: readonly Region[] = [];
 /** Whether a file fits an `accept` list, for dropped files the picker never filtered. */
 export function fits(file: File, accept?: string) {
@@ -56,7 +56,7 @@ function Preview({ file, single }: { file: OutputFile; single: boolean }) {
     {url && kind === 'audio' && <audio controls src={url} aria-label={file.name} />}
     {url && kind === 'video' && <video controls src={url} aria-label={file.name} />}
     <div className="file-result-text"><strong title={file.name}>{file.name}</strong>
-      <span>{[file.detail, formatBytes(file.blob.size, locale), saving !== undefined && (saving >= 0 ? `−${saving}%` : `+${-saving}%`)].filter(Boolean).join(' · ')}</span></div>
+      <span>{[file.detail, formatBytes(file.blob.size, locale), saving !== undefined && (saving > 0 ? `−${saving}%` : saving ? `+${-saving}%` : '0%')].filter(Boolean).join(' · ')}</span></div>
     {!single && <Button type="button" variant="default" size="sm" leftSection={<Download size={16} aria-hidden="true" />} aria-label={t('files.downloadOne', { name: file.name })} onClick={() => download(file.blob, file.name)}>{t('quick.download')}</Button>}
   </li>;
 }
@@ -163,6 +163,7 @@ export function FileTool({ toolId, modes }: { toolId: string; modes: readonly Fi
       </li>)}</ol>}
     </div>
     {refused && <ToolError live message={context.t(refused)} />}
+    {mode.player && files[0] && <SourcePlayer file={files[0]} start={values.start} end={values.end} onPart={mode.player === 'part' ? (field, value) => setTyped((current) => ({ ...current, [field]: value })) : undefined} />}
     {settings.length > 0 && <div className="tool-options quick-options">{settings.map(control)}</div>}
     {checks.length > 0 && <div className="checkbox-group quick-checks">{checks.map((field) => <Checkbox key={field.id} label={context.t(field.label)} checked={values[field.id] === '1'} onChange={(event) => setTyped((current) => ({ ...current, [field.id]: event.currentTarget.checked ? '1' : '0' }))} />)}</div>}
     {mode.pages && files[0] && <Suspense><PagePicker file={files[0]} value={values[mode.pages.field] ?? ''} arrange={Boolean(mode.pages.arrange)} onChange={(value) => setTyped((current) => ({ ...current, [mode.pages!.field]: value }))} /></Suspense>}

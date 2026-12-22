@@ -14,7 +14,7 @@ import { useClipboard } from '../use-clipboard.ts';
 import { ValueRows } from '../value-rows.tsx';
 import { entryNameKey } from './define.ts';
 import { FieldControl } from './field-control.tsx';
-import { CssPreview, FileButton, HtmlPreview, SvgPreview } from './previews.tsx';
+import { CssPreview, FileButton, HtmlPreview, SoundPreview, SvgPreview } from './previews.tsx';
 import { createContext, exampleValues, initialValues, InputError, runMode, type Context, type Field, type L, type Mode, type Output, type Values } from './types.ts';
 
 type Result = { output?: Output; error?: L; pending?: Promise<Output | undefined> };
@@ -95,7 +95,7 @@ export function QuickTool({ toolId, modes }: { toolId: string; modes: readonly M
   const checks = mode.fields.filter(({ kind }) => kind === 'check');
   const areas = mode.fields.filter(({ kind }) => kind === 'area');
   const calculator = !area && !mode.generate && !mode.wide;
-  const styled = Boolean(output?.preview || output?.svg);
+  const styled = Boolean(output?.preview || output?.svg || output?.sound);
   const showOutput = !mode.textless && (area || Boolean(mode.generate));
   const hasExample = mode.fields.some(({ example }) => example !== undefined);
   const hasInput = mode.fields.some(({ id }) => typed[id]) || isExample;
@@ -189,7 +189,8 @@ export function QuickTool({ toolId, modes }: { toolId: string; modes: readonly M
         <div className="calculator-results">
           <div role={mode.tick ? undefined : 'status'} className="calculator-live">
             {output?.preview && <CssPreview {...output.preview} />}
-            {output?.svg && <SvgPreview {...output.svg} alt={context.t(output.svg.alt)} />}
+            {output?.sound && <SoundPreview {...output.sound} />}
+        {output?.svg && <SvgPreview {...output.svg} alt={context.t(output.svg.alt)} />}
             {output?.rows?.length ? <>
               <div className="result-hero">
                 <span className="result-label">{context.t(output.rows[0][0])}</span>
@@ -215,6 +216,7 @@ export function QuickTool({ toolId, modes }: { toolId: string; modes: readonly M
               {...(area ? { rows: 12 } : outputRows(output?.text ?? '', 2, 14))} />}
         </div>}
         {output?.preview && <CssPreview {...output.preview} />}
+        {output?.sound && <SoundPreview {...output.sound} />}
         {output?.svg && <SvgPreview {...output.svg} alt={context.t(output.svg.alt)} />}
         {output?.html !== undefined && <HtmlPreview html={output.html} />}
         {output?.rows && <ValueRows rows={output.rows.map(([label, value], index) => ({ id: String(index), label: context.t(label), value }))}

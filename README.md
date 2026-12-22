@@ -37,6 +37,9 @@ Local-first developer utilities for the web and Windows, with an English and Vie
 | [.gitignore Generator](docs/tools/quick-tools/spec.md) | Build a .gitignore file for your language, editor and system. |
 | [Add Watermark to PDF](docs/tools/quick-tools/spec.md) | Put text or a logo across PDF pages. 3 more pages. |
 | [Aspect Ratio Calculator](docs/tools/quick-tools/spec.md) | Find an aspect ratio and scale a width or height to match. 3 more pages. |
+| [Audio Converter](docs/tools/quick-tools/spec.md) | Convert between MP3, WAV, M4A and OGG, many files at once. 7 more pages. |
+| [Audio Inspector](docs/tools/quick-tools/spec.md) | See length, codec, bitrate, loudness and tags. 2 more pages. |
+| [Audio Trimmer](docs/tools/quick-tools/spec.md) | Cut a part out of a song or recording, with fades. 5 more pages. |
 | [Barcode Generator](docs/tools/quick-tools/spec.md) | Make Code 128, Code 39 and ITF-14 barcodes as SVG or PNG. 2 more pages. |
 | [BMI Calculator](docs/tools/quick-tools/spec.md) | Calculate your body mass index and the normal weight for your height. 2 more pages. |
 | [Browser Mockup Generator](docs/tools/quick-tools/spec.md) | Put a screenshot in a browser window on a nice background. 5 more pages. |
@@ -77,6 +80,7 @@ Local-first developer utilities for the web and Windows, with an English and Vie
 | [Markdown Preview](docs/tools/quick-tools/spec.md) | Write Markdown and see the formatted page beside it. 5 more pages. |
 | [Merge Images](docs/tools/quick-tools/spec.md) | Join pictures side by side or one below the other. 4 more pages. |
 | [Merge PDF](docs/tools/quick-tools/spec.md) | Join several PDF files into one, in the order you choose. 1 more page. |
+| [Metronome](docs/tools/quick-tools/spec.md) | Keep time at any tempo and bar length. 1 more page. |
 | [Mock Data Generator](docs/tools/quick-tools/spec.md) | Generate realistic test rows with names, emails, dates and more. 3 more pages. |
 | [My Browser Information](docs/tools/quick-tools/spec.md) | See your browser, system, screen and settings as websites see them. 1 more page. |
 | [Organize PDF Pages](docs/tools/quick-tools/spec.md) | Reorder, turn, duplicate and remove pages. 2 more pages. |
@@ -96,6 +100,7 @@ Local-first developer utilities for the web and Windows, with an English and Vie
 | [Redact Image](docs/tools/quick-tools/spec.md) | Black out names, numbers and faces before you share a screenshot. 2 more pages. |
 | [Regex Match Extractor](docs/tools/quick-tools/spec.md) | Pull every match, or one capture group, out of a text. 2 more pages. |
 | [Remove White Background](docs/tools/quick-tools/spec.md) | Make the white or plain background of a picture transparent. 2 more pages. |
+| [Screen Recorder](docs/tools/quick-tools/spec.md) | Record your screen, a window or a tab as MP4 or WebM. 3 more pages. |
 | [SemVer Calculator](docs/tools/quick-tools/spec.md) | Compare two semantic versions and get the next patch, minor and major. |
 | [Sign PDF](docs/tools/quick-tools/spec.md) | Draw or type a signature and place it on a page. 4 more pages. |
 | [Social Media Character Counter](docs/tools/quick-tools/spec.md) | See whether a post fits X, Instagram, LinkedIn and other networks. 3 more pages. |
@@ -111,11 +116,17 @@ Local-first developer utilities for the web and Windows, with an English and Vie
 | [Text Redactor](docs/tools/quick-tools/spec.md) | Hide emails, phone numbers, cards and keys before you share a text. |
 | [Text to PDF Converter](docs/tools/quick-tools/spec.md) | Turn plain text into a PDF with text you can select. 3 more pages. |
 | [Time Zone Converter](docs/tools/quick-tools/spec.md) | Convert a date and time between cities and time zones. 3 more pages. |
+| [Tone Generator](docs/tools/quick-tools/spec.md) | Make a sine, square, triangle or sawtooth tone at any pitch. 4 more pages. |
 | [TOTP Code Generator](docs/tools/quick-tools/spec.md) | Generate two-factor codes from a secret key to test your setup. |
 | [Type Scale Generator](docs/tools/quick-tools/spec.md) | Get a set of matching font sizes from a base size and ratio. 4 more pages. |
 | [Unicode Character Inspector](docs/tools/quick-tools/spec.md) | Inspect every character: code point, UTF-8 and UTF-16 bytes, and type. 1 more page. |
 | [Unit Converter](docs/tools/quick-tools/spec.md) | Convert length, weight, area, volume, speed, data, time, pressure, energy, power and angle. 11 more pages. |
 | [URL Parser](docs/tools/quick-tools/spec.md) | Break a URL into protocol, host, port, path, query parameters and fragment. 4 more pages. |
+| [Video Converter](docs/tools/quick-tools/spec.md) | Convert between MP4, WebM, MOV and MKV on your own device. 6 more pages. |
+| [Video Inspector](docs/tools/quick-tools/spec.md) | See size, frame rate, codecs and bitrate. |
+| [Video to Images](docs/tools/quick-tools/spec.md) | Save frames from a video as JPG, PNG or WebP. 2 more pages. |
+| [Video Trimmer](docs/tools/quick-tools/spec.md) | Keep only the part of a video you need. 4 more pages. |
+| [Volume Changer](docs/tools/quick-tools/spec.md) | Make sound files louder or quieter. 5 more pages. |
 | [Watermark Images](docs/tools/quick-tools/spec.md) | Put your name or copyright on many photos at once. 4 more pages. |
 | [Wi-Fi QR Code Generator](docs/tools/quick-tools/spec.md) | Let guests join your Wi-Fi by scanning a QR code. 5 more pages. |
 | [Word Counter](docs/tools/quick-tools/spec.md) | Count words, characters, sentences and paragraphs, with reading time. 7 more pages. |
