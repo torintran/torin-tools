@@ -36,8 +36,12 @@ Local-first developer utilities for the web and Windows, with an English and Vie
 | [Postman Backup](docs/tools/postman/spec.md) | Export workspace metadata, collections, environments, and globals to a ZIP. |
 | [.gitignore Generator](docs/tools/quick-tools/spec.md) | Build a .gitignore file for your language, editor and system. |
 | [Aspect Ratio Calculator](docs/tools/quick-tools/spec.md) | Find an aspect ratio and scale a width or height to match. 3 more pages. |
+| [Barcode Generator](docs/tools/quick-tools/spec.md) | Make Code 128, Code 39 and ITF-14 barcodes as SVG or PNG. 2 more pages. |
 | [BMI Calculator](docs/tools/quick-tools/spec.md) | Calculate your body mass index and the normal weight for your height. 2 more pages. |
 | [Chmod Calculator](docs/tools/quick-tools/spec.md) | Convert Unix permissions between 755 and rwxr-xr-x and see who can do what. |
+| [Color Palette Generator](docs/tools/quick-tools/spec.md) | Build a matching color palette from one color. 3 more pages. |
+| [CSS Box Shadow Generator](docs/tools/quick-tools/spec.md) | Adjust a box shadow and copy the CSS. 7 more pages. |
+| [CSS Gradient Generator](docs/tools/quick-tools/spec.md) | Make a linear, radial or conic gradient and copy the CSS. 4 more pages. |
 | [CSV Cleaner](docs/tools/quick-tools/spec.md) | Trim cells, drop empty rows and remove duplicates in a CSV file. 12 more pages. |
 | [cURL Converter](docs/tools/quick-tools/spec.md) | Turn a cURL command into code for JavaScript, Python and more. 5 more pages. |
 | [Date Difference Calculator](docs/tools/quick-tools/spec.md) | Count the days, weeks, months and working days between two dates. 5 more pages. |
@@ -49,6 +53,7 @@ Local-first developer utilities for the web and Windows, with an English and Vie
 | [HTML Formatter](docs/tools/quick-tools/spec.md) | Indent and tidy HTML code. 8 more pages. |
 | [HTML Playground](docs/tools/quick-tools/spec.md) | Write HTML and CSS and see the page as you type. 1 more page. |
 | [HTTP Status Codes](docs/tools/quick-tools/spec.md) | Look up every HTTP status code and what it means. 3 more pages. |
+| [Invoice Generator](docs/tools/quick-tools/spec.md) | Fill in an invoice and save it as PDF, without an account. 8 more pages. |
 | [JSON Validator](docs/tools/quick-tools/spec.md) | Validate JSON and see the exact line, column and reason of an error. 11 more pages. |
 | [Key Pair Generator](docs/tools/quick-tools/spec.md) | Generate Ed25519, ECDSA or RSA keys in PEM format. 2 more pages. |
 | [Keyboard Tester](docs/tools/quick-tools/spec.md) | Press every key to check it works, and see its key and code. |
@@ -59,7 +64,8 @@ Local-first developer utilities for the web and Windows, with an English and Vie
 | [My Browser Information](docs/tools/quick-tools/spec.md) | See your browser, system, screen and settings as websites see them. 1 more page. |
 | [Passphrase Generator](docs/tools/quick-tools/spec.md) | Generate strong passwords made of random words you can remember. |
 | [Percentage Calculator](docs/tools/quick-tools/spec.md) | Work out a percent of a number, what percent one number is of another, or the whole. 5 more pages. |
-| [Profit Margin Calculator](docs/tools/quick-tools/spec.md) | Calculate margin, markup and profit from cost and price. 11 more pages. |
+| [Placeholder Image Generator](docs/tools/quick-tools/spec.md) | Make a placeholder image of any size as SVG or PNG. 2 more pages. |
+| [Profit Margin Calculator](docs/tools/quick-tools/spec.md) | Calculate margin, markup and profit from cost and price. 13 more pages. |
 | [Random String Generator](docs/tools/quick-tools/spec.md) | Generate secure random strings from the characters you choose. 10 more pages. |
 | [Regex Match Extractor](docs/tools/quick-tools/spec.md) | Pull every match, or one capture group, out of a text. 2 more pages. |
 | [SemVer Calculator](docs/tools/quick-tools/spec.md) | Compare two semantic versions and get the next patch, minor and major. |
@@ -68,15 +74,18 @@ Local-first developer utilities for the web and Windows, with an English and Vie
 | [Statistics Calculator](docs/tools/quick-tools/spec.md) | Calculate the mean, median, mode, standard deviation, quartiles and outliers of a list. 15 more pages. |
 | [Stopwatch](docs/tools/quick-tools/spec.md) | Time anything and record laps. 2 more pages. |
 | [Subnet Calculator](docs/tools/quick-tools/spec.md) | Calculate the network, broadcast, host range and mask of an IPv4 CIDR block. 4 more pages. |
+| [SVG Optimizer](docs/tools/quick-tools/spec.md) | Make SVG files smaller by removing editor data and extra digits. 4 more pages. |
 | [Text Cleaner](docs/tools/quick-tools/spec.md) | Clean up messy text: trim lines, collapse spaces, drop empty and duplicate lines. 10 more pages. |
 | [Text Encoder / Decoder](docs/tools/quick-tools/spec.md) | Convert text to and from hex, binary, octal, byte codes, Unicode, Base32, Morse and more. 20 more pages. |
 | [Text Extractor](docs/tools/quick-tools/spec.md) | Pull emails, links, phone numbers, numbers, hashtags or mentions out of any text. 6 more pages. |
 | [Text Redactor](docs/tools/quick-tools/spec.md) | Hide emails, phone numbers, cards and keys before you share a text. |
 | [Time Zone Converter](docs/tools/quick-tools/spec.md) | Convert a date and time between cities and time zones. 3 more pages. |
 | [TOTP Code Generator](docs/tools/quick-tools/spec.md) | Generate two-factor codes from a secret key to test your setup. |
+| [Type Scale Generator](docs/tools/quick-tools/spec.md) | Get a set of matching font sizes from a base size and ratio. 4 more pages. |
 | [Unicode Character Inspector](docs/tools/quick-tools/spec.md) | Inspect every character: code point, UTF-8 and UTF-16 bytes, and type. 1 more page. |
 | [Unit Converter](docs/tools/quick-tools/spec.md) | Convert length, weight, area, volume, speed, data, time, pressure, energy, power and angle. 11 more pages. |
 | [URL Parser](docs/tools/quick-tools/spec.md) | Break a URL into protocol, host, port, path, query parameters and fragment. 4 more pages. |
+| [Wi-Fi QR Code Generator](docs/tools/quick-tools/spec.md) | Let guests join your Wi-Fi by scanning a QR code. 5 more pages. |
 | [Word Counter](docs/tools/quick-tools/spec.md) | Count words, characters, sentences and paragraphs, with reading time. 7 more pages. |
 
 Use **Ctrl+K** or **⌘K** to find a tool. Local tools work offline once the web app has cached their assets. Postman Backup requires network access and an API key. [Data handling and privacy](docs/privacy.md).

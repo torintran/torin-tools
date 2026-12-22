@@ -9,7 +9,7 @@ export default quickTool({
   pages: [
     'markup-calculator', 'break-even-calculator', 'roi-calculator', 'roas-calculator', 'cpm-calculator',
     'cpc-calculator', 'ctr-calculator', 'conversion-rate-calculator', 'commission-calculator',
-    'salary-calculator', 'freelance-rate-calculator',
+    'salary-calculator', 'freelance-rate-calculator', 'billable-hours-calculator', 'revenue-calculator',
   ],
   load: () => import('./view.tsx'),
 });

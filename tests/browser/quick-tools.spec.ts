@@ -148,3 +148,29 @@ test('HTML playground applies CSS and style attributes but runs no script', asyn
   await frame.locator('b').click();
   await expect(frame.locator('b')).toHaveText('stay');
 });
+
+test('an invoice adds up and prints only the document', async ({ page }) => {
+  await page.goto('/invoice-generator/');
+  const row = page.locator('.invoice-item').first();
+  await row.getByLabel('Description').fill('Design');
+  await row.getByLabel('Quantity').fill('3');
+  await row.getByLabel('Price').fill('0.1');
+  await page.getByLabel('Tax').fill('10');
+  const paper = page.getByRole('article', { name: 'Preview' });
+  await expect(paper.locator('.is-total dd')).toHaveText('$0.33');
+  await page.emulateMedia({ media: 'print' });
+  await expect(paper).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1 })).toBeHidden();
+  await expect(row).toBeHidden();
+  await page.emulateMedia({ media: 'screen' });
+  await row.getByLabel('Price').fill('abc');
+  await expect(page.locator('.tool-feedback')).toContainText('Price');
+  await expect(page.getByRole('button', { name: 'Print or save as PDF' })).toBeDisabled();
+});
+
+test('design tools update the preview from a slider', async ({ page }) => {
+  await page.goto('/border-radius-generator/');
+  await page.getByLabel(/^Top left/).fill('100');
+  await expect(page.locator('.css-preview-sample')).toHaveCSS('border-top-left-radius', '100px');
+  await expect(page.getByLabel('Output')).toHaveValue(/^border-radius: 100px/);
+});

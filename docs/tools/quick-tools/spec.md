@@ -8,8 +8,12 @@ Mỗi chế độ có trang riêng: chế độ trùng ID công cụ ở `/<côn
 | --- | --- | --- |
 | [.gitignore Generator](../../../src/tools/gitignore-generator/modes.ts) | `gitignore-generator` | – |
 | [Aspect Ratio Calculator](../../../src/tools/aspect-ratio-calculator/modes.ts) | `aspect-ratio-calculator` | `print-size-calculator`, `px-to-rem-converter`, `pixel-density-calculator` |
+| [Barcode Generator](../../../src/tools/barcode-generator/modes.ts) | `barcode-generator` | `ean-barcode-generator`, `upc-barcode-generator` |
 | [BMI Calculator](../../../src/tools/bmi-calculator/modes.ts) | `bmi-calculator` | `calorie-calculator`, `running-pace-calculator` |
 | [Chmod Calculator](../../../src/tools/chmod-calculator/modes.ts) | `chmod-calculator` | – |
+| [Color Palette Generator](../../../src/tools/color-palette-generator/modes.ts) | `color-palette-generator` | `contrast-checker`, `tint-shade-generator`, `color-blindness-simulator` |
+| [CSS Box Shadow Generator](../../../src/tools/box-shadow-generator/modes.ts) | `box-shadow-generator` | `text-shadow-generator`, `neumorphism-generator`, `glassmorphism-generator`, `neo-brutalism-generator`, `css-button-generator`, `border-radius-generator`, `css-blob-generator` |
+| [CSS Gradient Generator](../../../src/tools/css-gradient-generator/modes.ts) | `css-gradient-generator` | `mesh-gradient-generator`, `css-pattern-generator`, `noise-texture-generator`, `wave-generator` |
 | [CSV Cleaner](../../../src/tools/csv-cleaner/modes.ts) | `csv-cleaner` | `csv-analyzer`, `csv-validator`, `csv-duplicate-finder`, `csv-missing-values`, `csv-sort-filter`, `csv-split-column`, `csv-merge-columns`, `csv-delimiter-converter`, `csv-to-tsv`, `tsv-to-csv`, `csv-to-markdown-table`, `csv-chart-maker` |
 | [cURL Converter](../../../src/tools/curl-converter/modes.ts) | `curl-converter` | `curl-to-fetch`, `curl-to-axios`, `curl-to-python`, `curl-to-httpie`, `curl-command-generator` |
 | [Date Difference Calculator](../../../src/tools/date-difference-calculator/modes.ts) | `date-difference-calculator` | `add-days-calculator`, `age-calculator`, `working-days-calculator`, `week-number-calculator`, `time-duration-calculator` |
@@ -21,6 +25,7 @@ Mỗi chế độ có trang riêng: chế độ trùng ID công cụ ở `/<côn
 | [HTML Formatter](../../../src/tools/html-formatter/modes.ts) | `html-formatter` | `html-minifier`, `css-formatter`, `css-minifier`, `javascript-formatter`, `xml-formatter`, `xml-minifier`, `xml-validator`, `yaml-formatter` |
 | [HTML Playground](../../../src/tools/html-playground/view.tsx) | `html-playground` | `css-playground` |
 | [HTTP Status Codes](../../../src/tools/http-status-codes/modes.ts) | `http-status-codes` | `http-headers`, `mime-types`, `ascii-table` |
+| [Invoice Generator](../../../src/tools/invoice-generator/view.tsx) | `invoice-generator` | `quote-generator`, `receipt-generator`, `purchase-order-generator`, `proforma-invoice-generator`, `credit-note-generator`, `packing-slip-generator`, `bill-generator`, `expense-report-generator` |
 | [JSON Validator](../../../src/tools/json-validator/modes.ts) | `json-validator` | `json-minifier`, `json-sort-keys`, `json-flatten`, `json-unflatten`, `json-diff`, `json-to-typescript`, `json-schema-generator`, `json-to-sql`, `csv-to-sql`, `json-viewer`, `jsonpath-tester` |
 | [Key Pair Generator](../../../src/tools/key-pair-generator/modes.ts) | `key-pair-generator` | `rsa-key-generator`, `ssh-key-generator` |
 | [Keyboard Tester](../../../src/tools/keyboard-tester/view.tsx) | `keyboard-tester` | – |
@@ -31,7 +36,8 @@ Mỗi chế độ có trang riêng: chế độ trùng ID công cụ ở `/<côn
 | [My Browser Information](../../../src/tools/browser-info/modes.ts) | `browser-info` | `user-agent-parser` |
 | [Passphrase Generator](../../../src/tools/passphrase-generator/modes.ts) | `passphrase-generator` | – |
 | [Percentage Calculator](../../../src/tools/percentage-calculator/modes.ts) | `percentage-calculator` | `percentage-change-calculator`, `discount-calculator`, `tip-calculator`, `vat-calculator`, `unit-price-calculator` |
-| [Profit Margin Calculator](../../../src/tools/profit-margin-calculator/modes.ts) | `profit-margin-calculator` | `markup-calculator`, `break-even-calculator`, `roi-calculator`, `roas-calculator`, `cpm-calculator`, `cpc-calculator`, `ctr-calculator`, `conversion-rate-calculator`, `commission-calculator`, `salary-calculator`, `freelance-rate-calculator` |
+| [Placeholder Image Generator](../../../src/tools/placeholder-image-generator/modes.ts) | `placeholder-image-generator` | `text-favicon-generator`, `code-to-image` |
+| [Profit Margin Calculator](../../../src/tools/profit-margin-calculator/modes.ts) | `profit-margin-calculator` | `markup-calculator`, `break-even-calculator`, `roi-calculator`, `roas-calculator`, `cpm-calculator`, `cpc-calculator`, `ctr-calculator`, `conversion-rate-calculator`, `commission-calculator`, `salary-calculator`, `freelance-rate-calculator`, `billable-hours-calculator`, `revenue-calculator` |
 | [Random String Generator](../../../src/tools/random-string-generator/modes.ts) | `random-string-generator` | `nanoid-generator`, `random-hex-generator`, `random-base64-generator`, `secret-key-generator`, `pin-generator`, `random-number-generator`, `random-picker`, `dice-roller`, `coin-flip`, `random-color-generator` |
 | [Regex Match Extractor](../../../src/tools/regex-extractor/modes.ts) | `regex-extractor` | `regex-splitter`, `regex-library` |
 | [SemVer Calculator](../../../src/tools/semver-calculator/modes.ts) | `semver-calculator` | – |
@@ -40,15 +46,18 @@ Mỗi chế độ có trang riêng: chế độ trùng ID công cụ ở `/<côn
 | [Statistics Calculator](../../../src/tools/statistics-calculator/modes.ts) | `statistics-calculator` | `weighted-average-calculator`, `fraction-calculator`, `ratio-calculator`, `gcd-lcm-calculator`, `prime-number-checker`, `factorial-calculator`, `exponent-calculator`, `logarithm-calculator`, `modulo-calculator`, `quadratic-equation-solver`, `roman-numeral-converter`, `number-to-words`, `amount-in-words`, `percentile-calculator`, `scientific-calculator` |
 | [Stopwatch](../../../src/tools/stopwatch/view.tsx) | `stopwatch` | `countdown-timer`, `pomodoro-timer` |
 | [Subnet Calculator](../../../src/tools/subnet-calculator/modes.ts) | `subnet-calculator` | `subnet-splitter`, `ip-range-to-cidr`, `ip-address-converter`, `ipv6-calculator` |
+| [SVG Optimizer](../../../src/tools/svg-optimizer/modes.ts) | `svg-optimizer` | `svg-to-png`, `svg-inspector`, `svg-to-data-uri`, `svg-to-jsx` |
 | [Text Cleaner](../../../src/tools/text-cleaner/modes.ts) | `text-cleaner` | `sort-lines`, `remove-duplicate-lines`, `remove-empty-lines`, `remove-extra-spaces`, `trim-whitespace`, `reverse-lines`, `shuffle-lines`, `line-numbers`, `smart-quotes-to-straight`, `strip-html-tags` |
 | [Text Encoder / Decoder](../../../src/tools/text-encoder/modes.ts) | `text-encoder` | `text-to-hex`, `hex-to-text`, `text-to-binary`, `binary-to-text`, `text-to-octal`, `octal-to-text`, `text-to-ascii`, `ascii-to-text`, `text-to-unicode`, `unicode-to-text`, `base32-encoder`, `base32-decoder`, `unicode-escape`, `unicode-unescape`, `json-escape`, `json-unescape`, `regex-escape`, `rot13`, `morse-code-translator`, `morse-code-decoder` |
 | [Text Extractor](../../../src/tools/text-extractor/modes.ts) | `text-extractor` | `extract-emails`, `extract-urls`, `extract-phone-numbers`, `extract-numbers`, `extract-hashtags`, `extract-mentions` |
 | [Text Redactor](../../../src/tools/text-redactor/modes.ts) | `text-redactor` | – |
 | [Time Zone Converter](../../../src/tools/time-zone-converter/modes.ts) | `time-zone-converter` | `world-clock`, `iso-8601-formatter`, `relative-time-calculator` |
 | [TOTP Code Generator](../../../src/tools/totp-generator/modes.ts) | `totp-generator` | – |
+| [Type Scale Generator](../../../src/tools/type-scale-generator/modes.ts) | `type-scale-generator` | `clamp-generator`, `spacing-scale-generator`, `grid-calculator`, `golden-ratio-calculator` |
 | [Unicode Character Inspector](../../../src/tools/unicode-inspector/modes.ts) | `unicode-inspector` | `whitespace-visualizer` |
 | [Unit Converter](../../../src/tools/unit-converter/modes.ts) | `unit-converter` | `length-converter`, `weight-converter`, `area-converter`, `volume-converter`, `speed-converter`, `data-size-converter`, `time-converter`, `pressure-converter`, `energy-converter`, `power-converter`, `angle-converter` |
 | [URL Parser](../../../src/tools/url-parser/modes.ts) | `url-parser` | `query-string-parser`, `query-string-builder`, `url-cleaner`, `utm-builder` |
+| [Wi-Fi QR Code Generator](../../../src/tools/wifi-qr-code-generator/modes.ts) | `wifi-qr-code-generator` | `vcard-qr-code-generator`, `email-qr-code-generator`, `sms-qr-code-generator`, `event-qr-code-generator`, `location-qr-code-generator` |
 | [Word Counter](../../../src/tools/word-counter/modes.ts) | `word-counter` | `character-counter`, `line-counter`, `sentence-counter`, `paragraph-counter`, `reading-time-calculator`, `duplicate-word-finder`, `repeated-phrase-finder` |
 
 ## Quy tắc chung
@@ -73,6 +82,14 @@ Mỗi chế độ có trang riêng: chế độ trùng ID công cụ ở `/<côn
 - **Markdown Preview:** HTML thô hiện thành chữ, chỉ giữ liên kết `http(s)`, `mailto` và `#`, ảnh thành liên kết.
 - **HTML Playground:** iframe `sandbox` không cho script; bỏ `script`, `link`, `iframe`; không tải ảnh ngoài.
 - **Regex Extractor, Splitter:** chạy trong worker, dừng sau 2 giây.
+
+## Thiết kế và giấy tờ
+
+- **Màu:** bảng màu và thang màu xoay, đổi sáng trong OKLCH, giảm chroma khi ra ngoài sRGB. Mù màu theo ma trận Machado và cộng sự (2009).
+- **SVG Optimizer:** bỏ dữ liệu của trình soạn thảo, id không dùng và số lẻ thừa. Không gộp hay đổi hình.
+- **Mã vạch:** đã quét lại bằng ZXing cho Code 128, Code 39, ITF, EAN-13, EAN-8. UPC-A là EAN-13 có số 0 đứng đầu.
+- **Hóa đơn:** tính bằng số nguyên theo đơn vị nhỏ nhất của tiền tệ, làm tròn nửa lên ở từng dòng. Giảm giá trước, thuế sau, phí vận chuyển không chịu thuế. PDF do cửa sổ in của trình duyệt tạo nên giữ đủ dấu tiếng Việt.
+- `invoice-generator` có giao diện riêng, không dùng `modes.ts`.
 
 ## Chưa làm
 
