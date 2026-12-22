@@ -50,7 +50,7 @@ async function openToolFromNavigation(page: Page, group: string, tool: string) {
 test('local tools work offline, with balanced viewport and no stored token', async ({ page, context }) => {
   await page.goto('/');
   const catalog = page.getByRole('main');
-  await expect(catalog.getByRole('heading', { name: 'All tools' })).toBeVisible();
+  await expect(catalog.getByRole('heading', { name: 'Free online tools that keep your data on your device' })).toBeVisible();
   const search = catalog.getByRole('searchbox', { name: 'Find a tool' });
   await expect(page.getByRole('combobox', { name: 'Quick search' })).toHaveCount(0);
   await page.keyboard.press('Control+k');
@@ -85,7 +85,7 @@ test('local tools work offline, with balanced viewport and no stored token', asy
   await page.getByRole('textbox', { name: 'Input', exact: true }).fill('🦄🦄');
   await page.getByRole('button', { name: 'Encode text' }).click();
   await expect(page.getByLabel('Output')).toHaveValue('8J-mhPCfpoQ');
-  await openToolFromNavigation(page, 'Tokens', 'JWT Decoder');
+  await openToolFromNavigation(page, 'Security & certificates', 'JWT Decoder');
   await page.getByLabel('Signed JWT').fill(jwt);
   await page.getByRole('button', { name: 'Decode JWT' }).click();
   await expect(page.getByText('"sub": "synthetic-token"', { exact: false })).toBeVisible();
@@ -93,7 +93,7 @@ test('local tools work offline, with balanced viewport and no stored token', asy
   await expect(page.getByText('Subject', { exact: true })).toBeVisible();
   await expect(page.getByText('HMAC with SHA-256')).toBeVisible();
   await openToolFromNavigation(page, 'Encoding', 'Base64 Encode / Decode');
-  await openToolFromNavigation(page, 'Tokens', 'JWT Decoder');
+  await openToolFromNavigation(page, 'Security & certificates', 'JWT Decoder');
   // Coming back shows the built-in example again, never the token typed earlier.
   await expect(page.getByLabel('Signed JWT')).not.toHaveValue(jwt);
   const state = await page.evaluate(() => ({
@@ -382,10 +382,10 @@ test('the optional gateway requires an explicit connection choice', async ({ pag
 
 test('language switch persists only after an explicit choice and About hides empty support links', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'All tools' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Free online tools that keep your data on your device' })).toBeVisible();
   expect(await page.evaluate(() => [localStorage.length, sessionStorage.length])).toEqual([0, 0]);
   await page.getByRole('button', { name: 'VI', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Tất cả công cụ' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Công cụ trực tuyến miễn phí, dữ liệu luôn ở trên máy bạn' })).toBeVisible();
   expect(await page.evaluate(() => Object.keys(localStorage))).toEqual(['torin.locale.v1']);
   expect(await page.evaluate(() => localStorage.getItem('torin.locale.v1'))).toBe('vi');
   await openMobileMenu(page);

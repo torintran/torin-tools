@@ -1,14 +1,15 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { Alert, Button, Drawer, NavLink } from '@mantine/core';
 import { useMediaQuery } from '@mantine/hooks';
-import { ChevronDown, ShieldCheck, Coffee, History, Info, Menu, Pin, PinOff, Search, Send, type LucideIcon } from 'lucide-react';
+import { ChevronDown, ShieldCheck, Coffee, History, Info, LayoutGrid, Menu, Pin, PinOff, Search, Send, type LucideIcon } from 'lucide-react';
 import { cheatSheetForRoute, cheatSheets, cheatSheetsRoute } from '../cheat-sheets/index.ts';
 import { CheatSheets } from '../cheat-sheets/view.tsx';
 import { useLocale, useT, type Locale } from '../i18n/context.tsx';
 import { About } from './about.tsx';
 import { AppChrome } from './app-chrome.tsx';
 import { BrandIcon } from './brand-icons.tsx';
-import { Catalog, isToolId, toolForRoute, toolGroups } from './catalog.tsx';
+import { Catalog, CategoryPage, isEntryId, pagesOfSameTool, RelatedTools, toolForRoute, toolGroups } from './catalog.tsx';
+import { categories, categoryForRoute } from './categories.ts';
 import { ToolPresetContext } from './url-options.ts';
 import { Downloads } from './downloads.tsx';
 import { QuickSearch } from './quick-search.tsx';
@@ -49,7 +50,7 @@ export function App() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [history, setHistory] = useState<{ open: boolean; tool?: string }>({ open: false });
   const historySettings = useHistorySettings();
-  const lists = useToolLists(isToolId);
+  const lists = useToolLists(isEntryId);
   const isMobile = useMediaQuery('(max-width: 760px)') === true;
   const isCatalog = selected === 'tools';
 
@@ -99,20 +100,23 @@ export function App() {
   const tool = shown?.tool;
   const toolPage = shown?.page;
   const cheatSheet = selected === cheatSheetsRoute ? cheatSheets[0] : cheatSheetForRoute(selected);
-  const activeGroupKey = tool?.groupKey;
-  const pageMeta = tool ? undefined : appPageMeta[(cheatSheet ? cheatSheetsRoute : selected) as keyof typeof appPageMeta];
+  const category = tool ? categories.find(({ groupKey }) => groupKey === tool.groupKey) : categoryForRoute(selected);
+  const activeCategory = category?.id;
+  const pageMeta = tool ? undefined : category ?? appPageMeta[(cheatSheet ? cheatSheetsRoute : selected) as keyof typeof appPageMeta];
   const pageName = toolPage ? t(toolPage.nameKey) : tool ? t(tool.nameKey) : pageMeta ? t(pageMeta.nameKey) : t('app.nav.tools');
+  const heading = isCatalog ? t('home.title') : pageName;
   const pageDescription = toolPage ? t(toolPage.descriptionKey) : tool ? t(tool.descriptionKey) : pageMeta ? t(pageMeta.descriptionKey) : '';
+  const pinned = lists.pinned.includes(selected);
   const social = socialLinks();
   const href = (page: string) => routeHref(page, locale);
   const coffee = hasDonate() ? coffeeHref(href('about')) : undefined;
 
   // Accordion: one group open at a time, following the current tool.
-  const [openGroup, setOpenGroup] = useState<string | undefined>(activeGroupKey);
-  useEffect(() => { if (activeGroupKey) setOpenGroup(activeGroupKey); }, [activeGroupKey]);
+  const [openGroup, setOpenGroup] = useState<string | undefined>(activeCategory);
+  useEffect(() => { if (activeCategory) setOpenGroup(activeCategory); }, [activeCategory]);
 
   const { visit } = lists;
-  useEffect(() => { if (tool) visit(tool.id); }, [tool?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (tool) visit(selected, pagesOfSameTool(selected)); }, [selected]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     document.title = isCatalog ? t('app.title') : pageName + ' · Torin Tools';
@@ -134,15 +138,19 @@ export function App() {
     return <>
       <div className="nav-group">{navLink('tools', t('app.nav.tools'), appPageMeta.tools.icon)}</div>
       {toolGroups.map((group) => {
-        const open = openGroup === group.key;
-        const id = prefix + '-' + group.key.replace(/\W/g, '-');
-        return <div className="nav-group" key={group.key}>
+        const { id: categoryId, groupKey, icon: GroupIcon } = group.category;
+        const open = openGroup === categoryId;
+        const id = prefix + '-' + categoryId;
+        return <div className="nav-group" key={categoryId}>
           <button type="button" className="nav-group-toggle" aria-expanded={open} aria-controls={id}
-            onClick={() => setOpenGroup(open ? undefined : group.key)}>
-            <span>{t(group.key)}</span>
+            onClick={() => setOpenGroup(open ? undefined : categoryId)}>
+            <GroupIcon className="nav-group-icon" size={17} aria-hidden="true" />
+            <span>{t(groupKey)}</span>
+            <span className="nav-group-count" aria-hidden="true">{group.entries.length}</span>
             <ChevronDown className="nav-group-chevron" size={16} aria-hidden="true" />
           </button>
           <div id={id} className="nav-group-items" hidden={!open}>
+            {navLink(categoryId, t('home.viewAll', { count: group.entries.length }), LayoutGrid)}
             {group.tools.map((item) => navLink(item.id, t(item.nameKey), item.icon))}
           </div>
         </div>;
@@ -196,15 +204,18 @@ export function App() {
           </div>
         </div>
         <div className="desktop-chrome"><AppChrome showQuickSearch={!isCatalog && !isMobile} /></div>
-        <header>
-          {tool && <p className="breadcrumb"><a href={href('tools')}>{t('app.breadcrumb.tools')}</a><span aria-hidden="true"> / </span>{t(tool.groupKey)}</p>}
+        <header className={isCatalog ? 'home-hero' : undefined}>
+          {(tool || category) && <p className="breadcrumb"><a href={href('tools')}>{t('app.breadcrumb.tools')}</a>
+            {tool && category && <><span aria-hidden="true"> / </span><a href={href(category.id)}>{t(category.groupKey)}</a></>}
+            {tool && toolPage && <><span aria-hidden="true"> / </span><a href={href(tool.id)}>{t(tool.nameKey)}</a></>}
+          </p>}
           <div className="page-title">
-            <h1>{pageName}</h1>
+            <h1>{heading}</h1>
             {tool && <Button type="button" variant="subtle" size="compact-sm" className="pin-button"
-              aria-pressed={lists.pinned.includes(tool.id)}
-              leftSection={lists.pinned.includes(tool.id) ? <PinOff size={16} aria-hidden="true" /> : <Pin size={16} aria-hidden="true" />}
-              onClick={() => lists.togglePin(tool.id)}>
-              {lists.pinned.includes(tool.id) ? t('app.unpin') : t('app.pin')}
+              aria-pressed={pinned}
+              leftSection={pinned ? <PinOff size={16} aria-hidden="true" /> : <Pin size={16} aria-hidden="true" />}
+              onClick={() => lists.togglePin(selected)}>
+              {pinned ? t('app.unpin') : t('app.pin')}
             </Button>}
             {tool && <Button type="button" variant="subtle" size="compact-sm" className="pin-button"
               aria-label={t('history.forTool')} aria-controls="history-drawer"
@@ -215,6 +226,7 @@ export function App() {
           <p className={tool ? 'page-description tool-description' : 'page-description'}>{pageDescription}</p>
         </header>
         {isCatalog && <Catalog shortcutEnabled={!menuOpen && !searchOpen} lists={lists} />}
+        {!tool && category && <CategoryPage category={category} />}
         {cheatSheet && <CheatSheets key={cheatSheet.id} sheet={cheatSheet} />}
         {selected === 'downloads' && <Downloads install={Boolean(install)} installApp={() => {
           void install?.prompt();
@@ -233,6 +245,7 @@ export function App() {
               <tool.View key={tool.id} />
             </ToolPresetContext.Provider>
           </Suspense>
+          <RelatedTools id={selected} />
         </>}
       </main>
     </div>

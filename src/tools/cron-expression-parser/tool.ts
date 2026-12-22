@@ -4,7 +4,7 @@ import type { ToolDefinition } from '../../app/tool.ts';
 export default {
   id: 'cron-expression-parser',
   nameKey: 'cron.name',
-  groupKey: 'groups.converters',
+  groupKey: 'groups.developer',
   descriptionKey: 'cron.description',
   keywords: [
     'cron', 'crontab', 'cron expression', 'cron parser', 'cron schedule', 'next run', 'quartz', 'schedule', 'every 5 minutes',

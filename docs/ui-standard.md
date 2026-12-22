@@ -10,6 +10,18 @@ Input và Output đặt cạnh nhau trong `div.editors` (một cột dưới 570
 
 Ghi chú kỹ thuật dài luôn nằm trong `ToolNote` để ô nhập nằm trong màn hình đầu trên điện thoại (iPhone 13, 390×664).
 
+## Trang chủ, trang nhóm và công cụ liên quan
+
+- Nhóm khai báo ở `src/app/categories.ts`: thứ tự, URL (`/text-tools/`), tên, mô tả, biểu tượng. `groupKey` của công cụ phải thuộc một nhóm.
+- Trang chủ: tiêu đề và ô tìm kiếm lớn, công cụ dùng nhiều, thẻ nhóm kèm số lượng, rồi từng nhóm. Trang nhóm liệt kê cả trang con.
+- Thẻ công cụ là một hàng gọn: biểu tượng, tên, mô tả tối đa hai dòng (một dòng trên điện thoại).
+- Cuối trang công cụ có tối đa sáu công cụ liên quan: trang con cùng công cụ trước, rồi công cụ cùng nhóm.
+
+## Máy tính
+
+- Ô nhập bên trái, kết quả bên phải; trên điện thoại kết quả nằm dưới ô nhập.
+- Kết quả đầu tiên là số chính, hiện lớn và có nút sao chép; các số còn lại là ô nhỏ. Bảng chi tiết nằm dưới thanh hành động.
+
 ## Thanh hành động
 
 Dùng `ToolActions` từ `src/shared/tool-actions.tsx`:

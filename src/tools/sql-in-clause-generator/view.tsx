@@ -1,0 +1,6 @@
+import { QuickTool } from '../../shared/quick-tool/view.tsx';
+import { modes } from './modes.ts';
+
+export default function View() {
+  return <QuickTool toolId="sql-in-clause-generator" modes={modes} />;
+}

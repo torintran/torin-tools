@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
 /**
- * Recent and pinned tools. Only registered tool IDs are stored, never inputs or results.
+ * Recent and pinned tools. Only registered IDs of tools and their preset pages are stored, never inputs or results.
  * Key: `torin.tools.v1` → {"recent":["json-formatter"],"pinned":["jwt"]}
  */
 export const TOOLS_KEY = 'torin.tools.v1';
@@ -40,10 +40,11 @@ function write(storage: Store, lists: ToolLists) {
   storage.setItem(TOOLS_KEY, JSON.stringify({ recent: lists.recent, pinned: lists.pinned }));
 }
 
-export function addRecent(storage: Store, known: (id: string) => boolean, id: string): ToolLists {
+/** `replaces`: other pages of the same tool, so trying its modes does not push everything else out. */
+export function addRecent(storage: Store, known: (id: string) => boolean, id: string, replaces: readonly string[] = []): ToolLists {
   const lists = readToolLists(storage, known);
   if (!known(id)) return lists;
-  const next = { ...lists, recent: [id, ...lists.recent.filter((item) => item !== id)].slice(0, RECENT_LIMIT) };
+  const next = { ...lists, recent: [id, ...lists.recent.filter((item) => item !== id && !replaces.includes(item))].slice(0, RECENT_LIMIT) };
   write(storage, next);
   return next;
 }
@@ -91,8 +92,8 @@ export function useToolLists(known: (id: string) => boolean) {
 
   return {
     ...lists,
-    visit: (id: string) => update((storage) => addRecent(storage, known, id),
-      (current) => ({ ...current, recent: [id, ...current.recent.filter((item) => item !== id)].slice(0, RECENT_LIMIT) })),
+    visit: (id: string, replaces: readonly string[]) => update((storage) => addRecent(storage, known, id, replaces),
+      (current) => ({ ...current, recent: [id, ...current.recent.filter((item) => item !== id && !replaces.includes(item))].slice(0, RECENT_LIMIT) })),
     clearRecent: () => update((storage) => clearRecent(storage, known), (current) => ({ ...current, recent: [] })),
     togglePin: (id: string) => update((storage) => togglePinned(storage, known, id),
       (current) => ({ ...current, pinned: current.pinned.includes(id)

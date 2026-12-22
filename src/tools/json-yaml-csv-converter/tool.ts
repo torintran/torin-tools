@@ -15,7 +15,7 @@ export const directionPages: ToolPage[] = directions.map(([from, to]) => ({
 export default {
   id: 'json-yaml-csv-converter',
   nameKey: 'convert.name',
-  groupKey: 'groups.converters',
+  groupKey: 'groups.developer',
   descriptionKey: 'convert.description',
   keywords: [
     'json to yaml', 'yaml to json', 'json to csv', 'csv to json', 'yaml to csv', 'csv to yaml', 'converter', 'yml', 'excel',

@@ -7,22 +7,36 @@ import { HOME_PAGE, pagePath } from './router.ts';
  * H1 and language alternates, because crawlers ignore everything after `#`.
  */
 export type Messages = Readonly<Record<MessageKey, string>>;
-export type SeoPage = { page: string; title: (m: Messages) => string; description: (m: Messages) => string; h1: (m: Messages) => string };
+export type SeoPage = { page: string; title: (m: Messages) => string; description: (m: Messages) => string; h1: (m: Messages) => string; links?: readonly SeoLink[] };
+/** Links written into the static HTML of the home and category pages, so crawlers reach every tool without running the app. */
+type SeoLink = { page: string; nameKey: MessageKey };
 
-type ToolLike = { id: string; nameKey: MessageKey; descriptionKey: MessageKey; pages?: readonly { id: string; nameKey: MessageKey; descriptionKey: MessageKey }[] };
+type ToolLike = { id: string; nameKey: MessageKey; groupKey: MessageKey; descriptionKey: MessageKey; pages?: readonly { id: string; nameKey: MessageKey; descriptionKey: MessageKey }[] };
 type PageMetaLike = Readonly<Record<string, { nameKey: MessageKey; descriptionKey: MessageKey }>>;
+type CategoryLike = { id: string; groupKey: MessageKey; nameKey: MessageKey; descriptionKey: MessageKey };
 type SheetLike = { id: string; name: string };
 
 const brand = 'Torin Tools';
 
-export function seoPages(tools: readonly ToolLike[], appPages: PageMetaLike, sheets: readonly SheetLike[], sheetRoute: (id: string) => string): SeoPage[] {
+export function seoPages(tools: readonly ToolLike[], appPages: PageMetaLike, sheets: readonly SheetLike[], sheetRoute: (id: string) => string, categories: readonly CategoryLike[] = []): SeoPage[] {
   const local = (m: Messages) => m['seo.local'];
   const pages: SeoPage[] = [{
     page: HOME_PAGE,
     title: (m) => m['app.title'],
     description: (m) => m['seo.home'],
-    h1: (m) => m['app.nav.tools'],
+    h1: (m) => m['home.title'],
+    links: categories.map(({ id, nameKey }) => ({ page: id, nameKey })),
   }];
+  for (const { id, groupKey, nameKey, descriptionKey } of categories) {
+    pages.push({
+      page: id,
+      title: (m) => m[nameKey] + ' · ' + brand,
+      description: (m) => m[descriptionKey] + ' ' + local(m),
+      h1: (m) => m[nameKey],
+      links: tools.filter((tool) => tool.groupKey === groupKey)
+        .flatMap((tool) => [tool, ...(tool.pages ?? [])].map((item) => ({ page: item.id, nameKey: item.nameKey }))),
+    });
+  }
   for (const [page, meta] of Object.entries(appPages)) {
     if (page === HOME_PAGE) continue;
     pages.push({
@@ -105,12 +119,14 @@ export function renderPage(template: string, entry: SeoPage, locale: Locale, mes
       `<meta property="og:url" content="${escapeHtml(locale === 'vi' ? vi : en)}">`,
     );
   }
+  const links = entry.links?.length ? '<ul>' + entry.links.map(({ page, nameKey }) =>
+    `<li><a href="${root + pagePath(page, locale === 'vi' ? 'vi' : null)}">${escapeHtml(messages[nameKey])}</a></li>`).join('') + '</ul>' : '';
   let html = template
     .replace(/(\s(?:href|src)=")\.\//g, '$1' + root)
     .replace(/<html lang="[^"]*">/, `<html lang="${locale}">`)
     .replace(/<title>[^<]*<\/title>/, `<title>${title}</title>\n  ${head.join('\n  ')}`)
     .replace('<div id="root"></div>',
-      `<div id="root"><div class="prerender"><h1>${escapeHtml(entry.h1(messages))}</h1><p>${description}</p></div></div>`);
+      `<div id="root"><div class="prerender"><h1>${escapeHtml(entry.h1(messages))}</h1><p>${description}</p>${links}</div></div>`);
   if (!html.includes('name="torin-root"') || !html.includes('class="prerender"')) {
     throw new Error('index.html template changed: prerender markers not found');
   }

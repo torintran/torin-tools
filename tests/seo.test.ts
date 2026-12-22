@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { createStaticServer } from '../server/static.ts';
+import { categories } from '../src/app/categories.ts';
 import { detectRouteMode, pagePath, parsePagePath } from '../src/app/router.ts';
 import { escapeHtml, fileForPage, normalizeSiteUrl, renderPage, renderRobots, renderSitemap, seoPages, type Messages } from '../src/app/seo.ts';
 import { en } from '../src/i18n/messages/en.ts';
@@ -22,7 +23,7 @@ const template = `<!doctype html>
 </body>
 </html>
 `;
-const tools = [{ id: 'jwt', nameKey: 'jwt.name', descriptionKey: 'jwt.description' }] as const;
+const tools = [{ id: 'jwt', nameKey: 'jwt.name', groupKey: 'groups.security', descriptionKey: 'jwt.description' }] as const;
 const appPages = { tools: { nameKey: 'app.nav.tools', descriptionKey: 'app.nav.toolsDesc' }, about: { nameKey: 'app.nav.about', descriptionKey: 'app.nav.aboutDesc' } } as const;
 const pages = seoPages(tools, appPages, [{ id: 'docker', name: 'Docker' }], (id) => 'cheat-sheets/' + id);
 const page = (id: string) => pages.find((entry) => entry.page === id)!;
@@ -117,11 +118,23 @@ test('the server serves page folders, adds the trailing slash and still refuses 
 
 test("a tool's preset pages get their own title and description", () => {
   const withPages = seoPages([{
-    id: 'json-yaml-csv-converter', nameKey: 'convert.name', descriptionKey: 'convert.description',
+    id: 'json-yaml-csv-converter', nameKey: 'convert.name', groupKey: 'groups.developer', descriptionKey: 'convert.description',
     pages: [{ id: 'json-to-yaml', nameKey: 'convert.page.jsonToYaml', descriptionKey: 'convert.page.jsonToYaml.description' }],
   }], appPages, [], (id) => id);
   const entry = withPages.find(({ page: id }) => id === 'json-to-yaml')!;
   assert.equal(entry.title(en as Messages), 'JSON to YAML Converter · Torin Tools');
   assert.equal(entry.h1(vi as Messages), 'Chuyển JSON sang YAML');
   assert.ok(entry.description(en as Messages).startsWith('Convert JSON to YAML 1.2 online'));
+});
+
+test('category pages link to every tool and preset page, relative to the site root', () => {
+  const categoryPages = seoPages([{
+    id: 'json-yaml-csv-converter', nameKey: 'convert.name', groupKey: 'groups.developer', descriptionKey: 'convert.description',
+    pages: [{ id: 'json-to-yaml', nameKey: 'convert.page.jsonToYaml', descriptionKey: 'convert.page.jsonToYaml.description' }],
+  }], appPages, [], (id) => id, categories);
+  const developer = renderPage(template, categoryPages.find(({ page: id }) => id === 'developer-tools')!, 'vi', vi as Messages);
+  assert.match(developer, /<h1>Công cụ lập trình<\/h1>/);
+  assert.match(developer, /<a href="\.\.\/\.\.\/vi\/json-to-yaml\/">Chuyển JSON sang YAML<\/a>/);
+  const home = renderPage(template, categoryPages.find(({ page: id }) => id === 'tools')!, 'en', en as Messages);
+  assert.match(home, /<a href="\.\/text-tools\/">Text Tools<\/a>/);
 });

@@ -4,6 +4,7 @@ import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { cheatSheetRoute, cheatSheets } from '../src/cheat-sheets/index.ts';
+import { categories } from '../src/app/categories.ts';
 import { appPageMeta } from '../src/app/page-meta.ts';
 import { fileForPage, normalizeSiteUrl, renderPage, renderRobots, renderSitemap, seoPages } from '../src/app/seo.ts';
 import type { ToolDefinition } from '../src/app/tool.ts';
@@ -22,7 +23,7 @@ for (const entry of await readdir(toolsDir, { withFileTypes: true })) {
 }
 
 const template = await readFile(new URL('index.html', dist), 'utf8');
-const pages = seoPages(tools, appPageMeta, cheatSheets, cheatSheetRoute);
+const pages = seoPages(tools, appPageMeta, cheatSheets, cheatSheetRoute, categories);
 const messages = { en, vi } as const;
 let count = 0;
 for (const page of pages) {
