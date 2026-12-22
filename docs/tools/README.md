@@ -28,28 +28,46 @@
 | MAC address lookup | [Đặc tả](mac-address-lookup/spec.md) | [Hồ sơ ban đầu](mac-address-lookup/archive/2026-11-23-initial.md) |
 | Temperature converter | [Đặc tả](temperature-converter/spec.md) | [Hồ sơ ban đầu](temperature-converter/archive/2026-11-23-initial.md) |
 | Text diff | [Đặc tả](text-diff/spec.md) | [Hồ sơ ban đầu](text-diff/archive/2026-11-23-initial.md) |
+| .gitignore Generator | [Đặc tả chung](quick-tools/spec.md) | [22/12/2026 · Hồ sơ ban đầu](quick-tools/archive/2026-12-22-round-2.md) |
 | Aspect Ratio Calculator | [Đặc tả chung](quick-tools/spec.md) | [22/12/2026 · Hồ sơ ban đầu](quick-tools/archive/2026-12-22-initial.md) |
 | BMI Calculator | [Đặc tả chung](quick-tools/spec.md) | [22/12/2026 · Hồ sơ ban đầu](quick-tools/archive/2026-12-22-initial.md) |
 | Chmod Calculator | [Đặc tả chung](quick-tools/spec.md) | [22/12/2026 · Hồ sơ ban đầu](quick-tools/archive/2026-12-22-initial.md) |
+| CSV Cleaner | [Đặc tả chung](quick-tools/spec.md) | [22/12/2026 · Hồ sơ ban đầu](quick-tools/archive/2026-12-22-round-2.md) |
+| cURL Converter | [Đặc tả chung](quick-tools/spec.md) | [22/12/2026 · Hồ sơ ban đầu](quick-tools/archive/2026-12-22-round-2.md) |
 | Date Difference Calculator | [Đặc tả chung](quick-tools/spec.md) | [22/12/2026 · Hồ sơ ban đầu](quick-tools/archive/2026-12-22-initial.md) |
+| Encrypt Text | [Đặc tả chung](quick-tools/spec.md) | [22/12/2026 · Hồ sơ ban đầu](quick-tools/archive/2026-12-22-round-2.md) |
 | Fancy Text Generator | [Đặc tả chung](quick-tools/spec.md) | [22/12/2026 · Hồ sơ ban đầu](quick-tools/archive/2026-12-22-initial.md) |
 | Find and Replace Text | [Đặc tả chung](quick-tools/spec.md) | [22/12/2026 · Hồ sơ ban đầu](quick-tools/archive/2026-12-22-initial.md) |
 | Fuel Cost Calculator | [Đặc tả chung](quick-tools/spec.md) | [22/12/2026 · Hồ sơ ban đầu](quick-tools/archive/2026-12-22-initial.md) |
 | Git Branch Name Generator | [Đặc tả chung](quick-tools/spec.md) | [22/12/2026 · Hồ sơ ban đầu](quick-tools/archive/2026-12-22-initial.md) |
+| HTML Formatter | [Đặc tả chung](quick-tools/spec.md) | [22/12/2026 · Hồ sơ ban đầu](quick-tools/archive/2026-12-22-round-2.md) |
+| HTML Playground | [Đặc tả chung](quick-tools/spec.md) | [22/12/2026 · Hồ sơ ban đầu](quick-tools/archive/2026-12-22-round-2.md) |
 | HTTP Status Codes | [Đặc tả chung](quick-tools/spec.md) | [22/12/2026 · Hồ sơ ban đầu](quick-tools/archive/2026-12-22-initial.md) |
 | JSON Validator | [Đặc tả chung](quick-tools/spec.md) | [22/12/2026 · Hồ sơ ban đầu](quick-tools/archive/2026-12-22-initial.md) |
+| Key Pair Generator | [Đặc tả chung](quick-tools/spec.md) | [22/12/2026 · Hồ sơ ban đầu](quick-tools/archive/2026-12-22-round-2.md) |
+| Keyboard Tester | [Đặc tả chung](quick-tools/spec.md) | [22/12/2026 · Hồ sơ ban đầu](quick-tools/archive/2026-12-22-round-2.md) |
 | Loan / EMI Calculator | [Đặc tả chung](quick-tools/spec.md) | [22/12/2026 · Hồ sơ ban đầu](quick-tools/archive/2026-12-22-initial.md) |
 | Lorem Ipsum Generator | [Đặc tả chung](quick-tools/spec.md) | [22/12/2026 · Hồ sơ ban đầu](quick-tools/archive/2026-12-22-initial.md) |
+| Markdown Preview | [Đặc tả chung](quick-tools/spec.md) | [22/12/2026 · Hồ sơ ban đầu](quick-tools/archive/2026-12-22-round-2.md) |
+| Mock Data Generator | [Đặc tả chung](quick-tools/spec.md) | [22/12/2026 · Hồ sơ ban đầu](quick-tools/archive/2026-12-22-round-2.md) |
+| My Browser Information | [Đặc tả chung](quick-tools/spec.md) | [22/12/2026 · Hồ sơ ban đầu](quick-tools/archive/2026-12-22-round-2.md) |
+| Passphrase Generator | [Đặc tả chung](quick-tools/spec.md) | [22/12/2026 · Hồ sơ ban đầu](quick-tools/archive/2026-12-22-round-2.md) |
 | Percentage Calculator | [Đặc tả chung](quick-tools/spec.md) | [22/12/2026 · Hồ sơ ban đầu](quick-tools/archive/2026-12-22-initial.md) |
 | Profit Margin Calculator | [Đặc tả chung](quick-tools/spec.md) | [22/12/2026 · Hồ sơ ban đầu](quick-tools/archive/2026-12-22-initial.md) |
 | Random String Generator | [Đặc tả chung](quick-tools/spec.md) | [22/12/2026 · Hồ sơ ban đầu](quick-tools/archive/2026-12-22-initial.md) |
+| Regex Match Extractor | [Đặc tả chung](quick-tools/spec.md) | [22/12/2026 · Hồ sơ ban đầu](quick-tools/archive/2026-12-22-round-2.md) |
 | SemVer Calculator | [Đặc tả chung](quick-tools/spec.md) | [22/12/2026 · Hồ sơ ban đầu](quick-tools/archive/2026-12-22-initial.md) |
+| Social Media Character Counter | [Đặc tả chung](quick-tools/spec.md) | [22/12/2026 · Hồ sơ ban đầu](quick-tools/archive/2026-12-22-round-2.md) |
 | SQL IN Clause Generator | [Đặc tả chung](quick-tools/spec.md) | [22/12/2026 · Hồ sơ ban đầu](quick-tools/archive/2026-12-22-initial.md) |
 | Statistics Calculator | [Đặc tả chung](quick-tools/spec.md) | [22/12/2026 · Hồ sơ ban đầu](quick-tools/archive/2026-12-22-initial.md) |
+| Stopwatch | [Đặc tả chung](quick-tools/spec.md) | [22/12/2026 · Hồ sơ ban đầu](quick-tools/archive/2026-12-22-round-2.md) |
 | Subnet Calculator | [Đặc tả chung](quick-tools/spec.md) | [22/12/2026 · Hồ sơ ban đầu](quick-tools/archive/2026-12-22-initial.md) |
 | Text Cleaner | [Đặc tả chung](quick-tools/spec.md) | [22/12/2026 · Hồ sơ ban đầu](quick-tools/archive/2026-12-22-initial.md) |
 | Text Encoder / Decoder | [Đặc tả chung](quick-tools/spec.md) | [22/12/2026 · Hồ sơ ban đầu](quick-tools/archive/2026-12-22-initial.md) |
 | Text Extractor | [Đặc tả chung](quick-tools/spec.md) | [22/12/2026 · Hồ sơ ban đầu](quick-tools/archive/2026-12-22-initial.md) |
+| Text Redactor | [Đặc tả chung](quick-tools/spec.md) | [22/12/2026 · Hồ sơ ban đầu](quick-tools/archive/2026-12-22-round-2.md) |
+| Time Zone Converter | [Đặc tả chung](quick-tools/spec.md) | [22/12/2026 · Hồ sơ ban đầu](quick-tools/archive/2026-12-22-round-2.md) |
+| TOTP Code Generator | [Đặc tả chung](quick-tools/spec.md) | [22/12/2026 · Hồ sơ ban đầu](quick-tools/archive/2026-12-22-round-2.md) |
 | Unicode Character Inspector | [Đặc tả chung](quick-tools/spec.md) | [22/12/2026 · Hồ sơ ban đầu](quick-tools/archive/2026-12-22-initial.md) |
 | Unit Converter | [Đặc tả chung](quick-tools/spec.md) | [22/12/2026 · Hồ sơ ban đầu](quick-tools/archive/2026-12-22-initial.md) |
 | URL Parser | [Đặc tả chung](quick-tools/spec.md) | [22/12/2026 · Hồ sơ ban đầu](quick-tools/archive/2026-12-22-initial.md) |

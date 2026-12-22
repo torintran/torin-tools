@@ -12,7 +12,7 @@ export type Values = Readonly<Record<string, string>>;
 export type Field = {
   id: string;
   label: L;
-  kind: 'number' | 'text' | 'area' | 'select' | 'check' | 'date';
+  kind: 'number' | 'range' | 'text' | 'password' | 'area' | 'select' | 'check' | 'date' | 'datetime-local' | 'color';
   /** Starting value. Use it for settings; data the user brings starts empty and gets an `example`. */
   initial?: string;
   /** Filled in by "Load example"; also the placeholder when `placeholder` is not set. */
@@ -25,6 +25,7 @@ export type Field = {
   optional?: boolean;
   min?: number;
   max?: number;
+  step?: number;
 };
 
 export type Row = readonly [label: L, value: string];
@@ -35,6 +36,14 @@ export type Output = {
   rows?: readonly Row[];
   table?: { head: readonly L[]; rows: readonly (readonly string[])[] };
   note?: L;
+  /** A generated picture, shown above the results with SVG and PNG download. `alt` describes it. */
+  svg?: { markup: string; name: string; alt: L };
+  /** Declarations applied to a sample element, for CSS generators. */
+  preview?: { css: string; text?: string; backdrop?: string };
+  /** Rendered document. The mode must escape or drop everything it did not write itself. */
+  html?: string;
+  /** Offers the text as a file. */
+  file?: { name: string; type: string };
 };
 
 export type Context = {
@@ -51,11 +60,15 @@ export type Mode = {
   fields: readonly Field[];
   /** Makes new values on demand: shows a result on arrival and a Generate button instead of live updates. */
   generate?: boolean;
+  /** With `generate`: every value is a setting, so changes apply at once and there is no Generate button. */
+  live?: boolean;
+  /** Runs again every second, for results that depend on the time. */
+  tick?: boolean;
   /** Full-width result under the fields, for lookup tables. */
   wide?: boolean;
   /** Results are only rows or a table, so there is no Output text box. */
   textless?: boolean;
-  run: (values: Values, context: Context) => Output | undefined;
+  run: (values: Values, context: Context) => Output | undefined | Promise<Output | undefined>;
 };
 
 /** An input problem to show the user, in both languages. */
@@ -100,14 +113,14 @@ export function exampleValues(mode: Mode, locale: Locale): Record<string, string
  * Runs a mode: nothing while a required field is blank, the range error of the first number out of
  * bounds, or the result. Used by the view and by the unit tests.
  */
-export function runMode(mode: Mode, values: Values, context: Context): Output | undefined {
+export function runMode(mode: Mode, values: Values, context: Context): Output | undefined | Promise<Output | undefined> {
   for (const field of mode.fields) {
     const value = values[field.id] ?? '';
     if (!value.trim()) {
       if (field.optional || field.kind === 'check') continue;
       return undefined;
     }
-    if (field.kind !== 'number') continue;
+    if (field.kind !== 'number' && field.kind !== 'range') continue;
     const number = Number(value);
     const name = [pick(field.label, 'en'), pick(field.label, 'vi')] as const;
     if (!Number.isFinite(number)) throw new InputError(`${name[0]}: enter a number.`, `${name[1]}: hãy nhập một số.`);

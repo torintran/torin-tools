@@ -21,6 +21,10 @@ await copyFile(new URL('../node_modules/papaparse/LICENSE', import.meta.url), ne
 await copyFile(new URL('../node_modules/sql-formatter/LICENSE', import.meta.url), new URL('SQL-FORMATTER-LICENSE.txt', root));
 await copyFile(new URL('../node_modules/entities/LICENSE', import.meta.url), new URL('ENTITIES-LICENSE.txt', root));
 await copyFile(new URL('../node_modules/uqr/LICENSE', import.meta.url), new URL('UQR-LICENSE.txt', root));
+await copyFile(new URL('../node_modules/js-beautify/LICENSE', import.meta.url), new URL('JS-BEAUTIFY-LICENSE.txt', root));
+await copyFile(new URL('../node_modules/marked/LICENSE', import.meta.url), new URL('MARKED-LICENSE.txt', root));
+await copyFile(new URL('../node_modules/turndown/LICENSE', import.meta.url), new URL('TURNDOWN-LICENSE.txt', root));
+await copyFile(new URL('../node_modules/@scure/bip39/LICENSE', import.meta.url), new URL('SCURE-BIP39-LICENSE.txt', root));
 // Fonts are precached as .woff2 only: every supported browser picks it over the .woff fallback in the @font-face rule.
 const assets = (await readdir(new URL('assets/', root))).filter((file) => /\.(js|css|woff2)$/.test(file)).sort();
 const lookupAssets = assets.filter((file) => /^oui-data-.*\.js$/.test(file)).map((file) => 'assets/' + file);

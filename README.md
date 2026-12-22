@@ -1,6 +1,6 @@
 # Torin Tools
 
-Local-first developer utilities for the web and Windows, with an English and Vietnamese interface. Twenty-five tools process data on your device. Postman Backup connects to the Postman API.
+Local-first developer utilities for the web and Windows, with an English and Vietnamese interface. Every tool processes data on your device, except one: Postman Backup connects to the Postman API.
 
 [Downloads](https://github.com/torintran/torin-tools/releases) · [Roadmap](docs/roadmap.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
@@ -34,28 +34,46 @@ Local-first developer utilities for the web and Windows, with an English and Vie
 | [Temperature converter](docs/tools/temperature-converter/spec.md) | Convert Celsius, Fahrenheit, and kelvin. |
 | [Text diff](docs/tools/text-diff/spec.md) | Compare texts and highlight added and removed lines. |
 | [Postman Backup](docs/tools/postman/spec.md) | Export workspace metadata, collections, environments, and globals to a ZIP. |
+| [.gitignore Generator](docs/tools/quick-tools/spec.md) | Build a .gitignore file for your language, editor and system. |
 | [Aspect Ratio Calculator](docs/tools/quick-tools/spec.md) | Find an aspect ratio and scale a width or height to match. 3 more pages. |
 | [BMI Calculator](docs/tools/quick-tools/spec.md) | Calculate your body mass index and the normal weight for your height. 2 more pages. |
 | [Chmod Calculator](docs/tools/quick-tools/spec.md) | Convert Unix permissions between 755 and rwxr-xr-x and see who can do what. |
+| [CSV Cleaner](docs/tools/quick-tools/spec.md) | Trim cells, drop empty rows and remove duplicates in a CSV file. 12 more pages. |
+| [cURL Converter](docs/tools/quick-tools/spec.md) | Turn a cURL command into code for JavaScript, Python and more. 5 more pages. |
 | [Date Difference Calculator](docs/tools/quick-tools/spec.md) | Count the days, weeks, months and working days between two dates. 5 more pages. |
+| [Encrypt Text](docs/tools/quick-tools/spec.md) | Lock a message with a password using AES-256. 1 more page. |
 | [Fancy Text Generator](docs/tools/quick-tools/spec.md) | Turn text into 21 Unicode styles to paste into bios, posts and chats. 8 more pages. |
 | [Find and Replace Text](docs/tools/quick-tools/spec.md) | Find and replace text online, with whole-word and regular expression search. |
 | [Fuel Cost Calculator](docs/tools/quick-tools/spec.md) | Calculate the fuel and cost of a trip. 1 more page. |
 | [Git Branch Name Generator](docs/tools/quick-tools/spec.md) | Make a clean Git branch name from a ticket and a description. 2 more pages. |
+| [HTML Formatter](docs/tools/quick-tools/spec.md) | Indent and tidy HTML code. 8 more pages. |
+| [HTML Playground](docs/tools/quick-tools/spec.md) | Write HTML and CSS and see the page as you type. 1 more page. |
 | [HTTP Status Codes](docs/tools/quick-tools/spec.md) | Look up every HTTP status code and what it means. 3 more pages. |
-| [JSON Validator](docs/tools/quick-tools/spec.md) | Validate JSON and see the exact line, column and reason of an error. 9 more pages. |
+| [JSON Validator](docs/tools/quick-tools/spec.md) | Validate JSON and see the exact line, column and reason of an error. 11 more pages. |
+| [Key Pair Generator](docs/tools/quick-tools/spec.md) | Generate Ed25519, ECDSA or RSA keys in PEM format. 2 more pages. |
+| [Keyboard Tester](docs/tools/quick-tools/spec.md) | Press every key to check it works, and see its key and code. |
 | [Loan / EMI Calculator](docs/tools/quick-tools/spec.md) | Calculate the monthly payment, total interest and yearly balance of a loan. 8 more pages. |
 | [Lorem Ipsum Generator](docs/tools/quick-tools/spec.md) | Generate placeholder paragraphs, sentences or words for a design. |
+| [Markdown Preview](docs/tools/quick-tools/spec.md) | Write Markdown and see the formatted page beside it. 5 more pages. |
+| [Mock Data Generator](docs/tools/quick-tools/spec.md) | Generate realistic test rows with names, emails, dates and more. 3 more pages. |
+| [My Browser Information](docs/tools/quick-tools/spec.md) | See your browser, system, screen and settings as websites see them. 1 more page. |
+| [Passphrase Generator](docs/tools/quick-tools/spec.md) | Generate strong passwords made of random words you can remember. |
 | [Percentage Calculator](docs/tools/quick-tools/spec.md) | Work out a percent of a number, what percent one number is of another, or the whole. 5 more pages. |
 | [Profit Margin Calculator](docs/tools/quick-tools/spec.md) | Calculate margin, markup and profit from cost and price. 11 more pages. |
 | [Random String Generator](docs/tools/quick-tools/spec.md) | Generate secure random strings from the characters you choose. 10 more pages. |
+| [Regex Match Extractor](docs/tools/quick-tools/spec.md) | Pull every match, or one capture group, out of a text. 2 more pages. |
 | [SemVer Calculator](docs/tools/quick-tools/spec.md) | Compare two semantic versions and get the next patch, minor and major. |
+| [Social Media Character Counter](docs/tools/quick-tools/spec.md) | See whether a post fits X, Instagram, LinkedIn and other networks. 3 more pages. |
 | [SQL IN Clause Generator](docs/tools/quick-tools/spec.md) | Turn a list of values into a quoted SQL IN (…) clause. 1 more page. |
-| [Statistics Calculator](docs/tools/quick-tools/spec.md) | Calculate the mean, median, mode, standard deviation, quartiles and outliers of a list. 12 more pages. |
+| [Statistics Calculator](docs/tools/quick-tools/spec.md) | Calculate the mean, median, mode, standard deviation, quartiles and outliers of a list. 15 more pages. |
+| [Stopwatch](docs/tools/quick-tools/spec.md) | Time anything and record laps. 2 more pages. |
 | [Subnet Calculator](docs/tools/quick-tools/spec.md) | Calculate the network, broadcast, host range and mask of an IPv4 CIDR block. 4 more pages. |
 | [Text Cleaner](docs/tools/quick-tools/spec.md) | Clean up messy text: trim lines, collapse spaces, drop empty and duplicate lines. 10 more pages. |
 | [Text Encoder / Decoder](docs/tools/quick-tools/spec.md) | Convert text to and from hex, binary, octal, byte codes, Unicode, Base32, Morse and more. 20 more pages. |
 | [Text Extractor](docs/tools/quick-tools/spec.md) | Pull emails, links, phone numbers, numbers, hashtags or mentions out of any text. 6 more pages. |
+| [Text Redactor](docs/tools/quick-tools/spec.md) | Hide emails, phone numbers, cards and keys before you share a text. |
+| [Time Zone Converter](docs/tools/quick-tools/spec.md) | Convert a date and time between cities and time zones. 3 more pages. |
+| [TOTP Code Generator](docs/tools/quick-tools/spec.md) | Generate two-factor codes from a secret key to test your setup. |
 | [Unicode Character Inspector](docs/tools/quick-tools/spec.md) | Inspect every character: code point, UTF-8 and UTF-16 bytes, and type. 1 more page. |
 | [Unit Converter](docs/tools/quick-tools/spec.md) | Convert length, weight, area, volume, speed, data, time, pressure, energy, power and angle. 11 more pages. |
 | [URL Parser](docs/tools/quick-tools/spec.md) | Break a URL into protocol, host, port, path, query parameters and fragment. 4 more pages. |

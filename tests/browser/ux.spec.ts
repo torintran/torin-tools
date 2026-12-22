@@ -210,6 +210,9 @@ for (const { path, setup } of [
   { path: '/find-and-replace/' },
   { path: '/json-diff/' },
   { path: '/csv-to-sql/' },
+  { path: '/csv-cleaner/' },
+  { path: '/html-playground/' },
+  { path: '/jsonpath-tester/' },
   // A precision warning sits in the Output column; it must not move either field.
   { path: '/json-formatter/', setup: (page: Page) => page.getByRole('textbox', { name: 'Input', exact: true }).fill('{"id": 12345678901234567890}') },
   { path: '/jwt/', setup: (page: Page) => page.getByRole('tab', { name: 'Sign' }).click() },

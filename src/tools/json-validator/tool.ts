@@ -8,7 +8,7 @@ export default quickTool({
   icon: Braces,
   pages: [
     'json-minifier', 'json-sort-keys', 'json-flatten', 'json-unflatten', 'json-diff', 'json-to-typescript',
-    'json-schema-generator', 'json-to-sql', 'csv-to-sql',
+    'json-schema-generator', 'json-to-sql', 'csv-to-sql', 'json-viewer', 'jsonpath-tester',
   ],
   load: () => import('./view.tsx'),
 });

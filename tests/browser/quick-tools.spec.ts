@@ -62,3 +62,89 @@ test('generators make a new value on request', async ({ page }) => {
   await page.getByRole('button', { name: 'Generate', exact: true }).click();
   await expect(output).not.toHaveValue(before);
 });
+
+test('text locked with a password opens again with it only', async ({ page }) => {
+  await page.goto('/encrypt-text/');
+  await page.getByLabel('Password', { exact: true }).fill('tea and milk');
+  await page.getByRole('textbox', { name: 'Input', exact: true }).fill('Secret');
+  await expect(page.getByLabel('Output')).toHaveValue(/^VFQx/);
+  const sealed = await page.getByLabel('Output').inputValue();
+  await page.getByRole('combobox', { name: 'Tool', exact: true }).click();
+  await page.getByRole('option', { name: 'Decrypt Text' }).click();
+  await page.getByRole('textbox', { name: 'Encrypted text' }).fill(sealed);
+  await expect(page.getByLabel('Output')).toHaveValue('Secret');
+  await page.getByLabel('Password', { exact: true }).fill('wrong');
+  await expect(page.locator('.tool-feedback')).toContainText('Wrong password');
+});
+
+test('a slow regular expression is stopped and the page stays usable', async ({ page }) => {
+  await page.goto('/regex-extractor/');
+  await page.getByLabel('Regular expression').fill('(a+)+$');
+  await page.getByRole('textbox', { name: 'Input', exact: true }).fill('a'.repeat(40) + '!');
+  await expect(page.locator('.tool-feedback')).toContainText('more than 2 seconds', { timeout: 10_000 });
+  await page.getByLabel('Regular expression').fill('a!');
+  await expect(page.getByLabel('Output')).toHaveValue('a!');
+});
+
+test('Markdown preview shows formatting and never runs HTML from the text', async ({ page }) => {
+  await page.goto('/markdown-preview/');
+  await page.getByRole('textbox', { name: 'Markdown' }).fill('# Hi\n\n<img src=x onerror="document.title=1"> [ok](https://example.com) [bad](javascript:alert(1))');
+  const preview = page.getByRole('region', { name: 'Preview' });
+  await expect(preview.getByRole('heading', { name: 'Hi' })).toBeVisible();
+  await expect(preview.getByRole('link')).toHaveCount(1);
+  await expect(preview.locator('img')).toHaveCount(0);
+});
+
+test('a chart downloads as SVG and PNG', async ({ page }) => {
+  await page.goto('/csv-chart-maker/');
+  await page.getByRole('button', { name: 'Load example' }).click();
+  for (const [button, name] of [['Download SVG', /\.svg$/], ['Download PNG', /\.png$/]] as const) {
+    const waiting = page.waitForEvent('download');
+    await page.getByRole('button', { name: button }).click();
+    expect((await waiting).suggestedFilename()).toMatch(name);
+  }
+});
+
+test('timers count, and a countdown announces its end', async ({ page }) => {
+  await page.clock.install();
+  await page.goto('/countdown-timer/');
+  await page.getByLabel('Minutes').fill('0');
+  await page.getByLabel('Seconds').fill('5');
+  await page.getByRole('button', { name: 'Start' }).click();
+  await page.clock.runFor(2_000);
+  await expect(page.getByRole('timer')).toHaveText('00:03');
+  await expect(page).toHaveTitle(/^00:03/);
+  await page.clock.runFor(4_000);
+  await expect(page.getByText('Time is up')).toBeVisible();
+  await expect(page).toHaveTitle(/^Countdown Timer/);
+  await page.goto('/stopwatch/');
+  await page.getByRole('button', { name: 'Start' }).click();
+  await page.clock.runFor(1_500);
+  await page.getByRole('button', { name: 'Lap', exact: true }).click();
+  await expect(page.getByRole('region', { name: 'Laps' }).getByRole('row')).toHaveCount(2);
+});
+
+test('keyboard tester records keys and lets keyboard users leave', async ({ page }) => {
+  await page.goto('/keyboard-tester/');
+  const area = page.getByRole('application');
+  await area.focus();
+  await page.keyboard.down('a');
+  await page.keyboard.press('Tab');
+  await expect(area).toBeFocused();
+  await page.keyboard.up('a');
+  await expect(page.locator('[data-code=KeyA]')).toHaveClass(/is-tested/);
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Tab');
+  await expect(area).not.toBeFocused();
+});
+
+test('HTML playground applies CSS and style attributes but runs no script', async ({ page }) => {
+  await page.goto('/html-playground/');
+  await page.getByRole('textbox', { name: 'HTML' }).fill('<p style="color: rgb(1, 2, 3)">Hi</p><script>document.body.textContent = "ran"</script><b onclick="this.remove()">stay</b>');
+  await page.getByRole('textbox', { name: 'CSS' }).fill('p { margin-left: 33px }');
+  const frame = page.frameLocator('iframe');
+  await expect(frame.locator('p')).toHaveCSS('margin-left', '33px');
+  await expect(frame.locator('p')).toHaveCSS('color', 'rgb(1, 2, 3)');
+  await frame.locator('b').click();
+  await expect(frame.locator('b')).toHaveText('stay');
+});

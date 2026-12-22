@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
 import { categories } from '../src/app/categories.ts';
+import type { Json } from '../src/tools/json-validator/modes.ts';
 import type { ToolDefinition } from '../src/app/tool.ts';
 import { en } from '../src/i18n/messages/en.ts';
 import { entriesEn, entriesVi } from '../src/i18n/messages/entries.ts';
@@ -22,7 +23,7 @@ const english = createContext('en');
 function run(id: string, values: Record<string, string> = {}): Output {
   const mode = allModes.get(id)!;
   const output = runMode(mode, { ...initialValues(mode), ...values }, english);
-  assert.ok(output, id + ' gave no result');
+  assert.ok(output && !(output instanceof Promise), id + ' gave no result');
   return output;
 }
 const text = (id: string, values: Record<string, string>) => run(id, values).text;
@@ -53,13 +54,13 @@ test('every page of a quick tool has a mode, a name and a category, and page URL
   }
 });
 
-test('every mode is quiet while empty and its example works in both languages', () => {
+test('every mode is quiet while empty and its example works in both languages', async () => {
   for (const [id, mode] of allModes) {
     for (const locale of ['en', 'vi'] as const) {
       const context = createContext(locale);
-      runMode(mode, initialValues(mode), context);
-      const output = runMode(mode, { ...initialValues(mode), ...exampleValues(mode, locale) }, context);
-      assert.ok(output && (output.text || output.rows?.length || output.table?.rows.length), `${id} (${locale})`);
+      await runMode(mode, initialValues(mode), context);
+      const output = await runMode(mode, { ...initialValues(mode), ...exampleValues(mode, locale) }, context);
+      assert.ok(output && (output.text || output.html || output.svg || output.preview || output.rows?.length || output.table?.rows.length), `${id} (${locale})`);
     }
   }
 });
@@ -174,4 +175,132 @@ test('random values stay in range and draws without repeats are distinct', () =>
   assert.deepEqual([...numbers].sort((a, b) => a - b), Array.from({ length: 50 }, (_, index) => index + 1));
   assert.match(text('nanoid-generator', {})!.split('\n')[0], /^[\w-]{21}$/);
   assert.match(text('secret-key-generator', {})!, /^[0-9a-f]{64}$/);
+});
+
+/** Result of an asynchronous mode. */
+const settle = async (id: string, values: Record<string, string>) => {
+  const mode = allModes.get(id)!;
+  return (await runMode(mode, { ...initialValues(mode), ...values }, english))!;
+};
+
+test('CSV tools keep quoted cells and report broken rows', () => {
+  assert.equal(text('csv-to-tsv', { text: 'a,b\n"x, y","1\n2"' }), 'a\tb\nx, y\t"1\n2"');
+  assert.equal(text('tsv-to-csv', { text: 'a\tb\nx, y\t2' }), 'a,b\n"x, y",2');
+  assert.equal(table('csv-validator', { text: 'id,name\n1,Ana\n2' }).length, 1);
+  assert.equal(table('csv-analyzer', { text: 'n,s\n1,a\n3,' })[1][3], '1');
+  assert.match(text('csv-to-markdown-table', { text: 'a\nx|y' })!, /x\\\|y/);
+});
+
+test('XML and Markdown', () => {
+  assert.match(text('xml-formatter', { xml: '<a><b x="1>2"/><![CDATA[<c>]]></a>' })!, /<!\[CDATA\[<c>\]\]>/);
+  for (const xml of ['<a><b></a>', '<a x=1/>', '<a/><b/>', '<a>&nope;</a>', '<a x="1" x="2"/>']) fails('xml-formatter', { xml }, /./);
+  const preview = run('markdown-preview', { text: '<img src=x onerror=alert(1)>\n\n[x](javascript:alert(1)) ![y](data:text/html,z)\n\n<script>alert(1)</script>' }).html!;
+  assert.doesNotMatch(preview, /<script|<img|href="javascript/i);
+  assert.match(preview, /&lt;script/);
+});
+
+test('cURL commands with shell quoting become code', () => {
+  assert.match(text('curl-to-python', { text: `curl 'https://a.test/x' -d 'it'\\''s=1' -u me:pw` })!, /it's=1/);
+  assert.match(text('curl-to-fetch', { text: 'curl -X DELETE "https://a.test/x?y=1" --compressed' })!, /method: 'DELETE'/);
+  fails('curl-to-fetch', { text: 'wget x' }, /./);
+});
+
+test('regex tools', async () => {
+  assert.equal((await settle('regex-extractor', { pattern: '(\\w+)@', text: 'a@x b@y a@z', group: '1', unique: '1' })).text, 'a\nb');
+  assert.equal((await settle('regex-splitter', { pattern: '\\s*;\\s*', text: 'a ; b;c' })).text, 'a\nb\nc');
+  await assert.rejects(settle('regex-extractor', { pattern: '(', text: 'a' }), InputError);
+  const { library } = await import('../src/tools/regex-extractor/library.ts');
+  for (const [name, pattern, example] of library) assert.match(example, new RegExp(pattern, 'mu'), String(name));
+});
+
+test('encryption round-trips, and a wrong password or changed text is refused', async () => {
+  const sealed = (await settle('encrypt-text', { password: 'tèa', text: 'Bí mật 🐉' })).text!;
+  assert.equal((await settle('decrypt-text', { password: 'tèa', sealed })).text, 'Bí mật 🐉');
+  await assert.rejects(settle('decrypt-text', { password: 'tea', sealed }), InputError);
+  const changed = Buffer.from(sealed, 'base64');
+  changed[changed.length - 1] ^= 1;
+  await assert.rejects(settle('decrypt-text', { password: 'tèa', sealed: changed.toString('base64') }), InputError);
+  // A message made by the first release must always open.
+  assert.equal((await settle('decrypt-text', exampleValues(allModes.get('decrypt-text')!, 'en'))).text, 'Meet at 7 pm.');
+});
+
+test('TOTP matches RFC 6238 appendix B', async () => {
+  const { decodeSecret, totp } = await import('../src/tools/totp-generator/totp.ts');
+  const key = (length: number) => new TextEncoder().encode('1234567890'.repeat(7).slice(0, length));
+  for (const [time, sha1, sha256, sha512] of [[59, '94287082', '46119246', '90693936'], [1111111109, '07081804', '68084774', '25091201'], [20000000000, '65353130', '77737706', '47863826']] as const) {
+    assert.equal(totp(key(20), time, { digits: 8 }), sha1);
+    assert.equal(totp(key(32), time, { digits: 8, algorithm: 'SHA256' }), sha256);
+    assert.equal(totp(key(64), time, { digits: 8, algorithm: 'SHA512' }), sha512);
+  }
+  assert.deepEqual(decodeSecret('GEZD GNBV-gy3tqojq===='), key(10));
+});
+
+test('generated keys are usable and the SSH line carries the same key', async () => {
+  const { createPublicKey, sign, verify } = await import('node:crypto');
+  for (const id of ['key-pair-generator', 'rsa-key-generator']) {
+    const [secret, open] = (await settle(id, {})).text!.split('\n\n');
+    const algorithm = id === 'rsa-key-generator' ? 'sha256' : null, data = Buffer.from('x');
+    assert.ok(verify(algorithm, data, createPublicKey(open), sign(algorithm, data, secret)), id);
+  }
+  const ssh = await settle('ssh-key-generator', { comment: 'me@laptop' });
+  const line = ssh.rows![0][1], blob = Buffer.from(line.split(' ')[1], 'base64');
+  assert.match(line, /^ssh-ed25519 \S+ me@laptop$/);
+  assert.ok(Buffer.from(ssh.text!.split('\n').slice(1, -2).join(''), 'base64').includes(blob.subarray(-32)));
+});
+
+test('redaction, thread splitting and social counts', async () => {
+  assert.equal(text('text-redactor', { text: 'a@b.co a@b.co c@d.co 4242424242424242 1234567890123', style: 'number' })!.slice(0, 35), '[EMAIL-1] [EMAIL-1] [EMAIL-2] [CARD');
+  assert.equal(text('text-redactor', { text: 'on 2026-12-22, version 1.2.3' }), 'on 2026-12-22, version 1.2.3');
+  const { countX, splitThread } = await import('../src/tools/social-character-counter/modes.ts');
+  assert.equal(countX('a https://example.com/very/long/link 👨‍👩‍👧 Việt'), 1 + 1 + 23 + 1 + 2 + 1 + 5); // ệ is outside X's single-weight ranges.
+  const words = 'Xin chào các bạn, hôm nay trời đẹp. '.repeat(60) + 'x'.repeat(700), parts = splitThread(words, 280, true, countX);
+  assert.ok(parts.every((part) => countX(part) <= 280));
+  assert.equal(parts.map((part) => part.replace(/ \d+\/\d+$/, '')).join('').replace(/\s/g, ''), words.replace(/\s/g, ''));
+});
+
+test('time zones handle clock changes', async () => {
+  const { fromWallTime, offsetAt } = await import('../src/tools/time-zone-converter/zones.ts');
+  const at = (value: string, zone = 'America/New_York') => { const { time, problem } = fromWallTime(value, zone); return [new Date(time).toISOString().slice(0, 16), problem]; };
+  assert.deepEqual(at('2026-07-01T12:00'), ['2026-07-01T16:00', undefined]);
+  assert.deepEqual(at('2026-11-01T01:30'), ['2026-11-01T05:30', 'twice']);
+  assert.deepEqual(at('2026-03-08T02:30'), ['2026-03-08T07:30', 'skipped']);
+  assert.deepEqual(at('2026-12-22T09:00', 'Asia/Ho_Chi_Minh'), ['2026-12-22T02:00', undefined]);
+  assert.equal(offsetAt(0, 'Asia/Kolkata'), 330);
+});
+
+test('JSONPath follows RFC 9535 examples', async () => {
+  const { queryJson } = await import('../src/tools/json-validator/jsonpath.ts');
+  const store: Json = { store: { book: [{ category: 'reference', price: 8.95 }, { category: 'fiction', price: 12.99 }, { category: 'fiction', isbn: '0-553', price: 8.99 }, { category: 'fiction', isbn: '0-395', price: 22.99 }], bicycle: { color: 'red', price: 399 } } };
+  const paths = (query: string) => queryJson(store, query).map(({ path }) => path.replaceAll("['store']['book']", '#').replace('$', ''));
+  assert.deepEqual(paths('$.store.book[-1]'), ['#[3]']);
+  assert.deepEqual(paths('$..book[0,1]'), ['#[0]', '#[1]']);
+  assert.deepEqual(paths('$..book[:2]'), ['#[0]', '#[1]']);
+  assert.deepEqual(paths('$..book[::-2]'), ['#[3]', '#[1]']);
+  assert.deepEqual(paths('$..book[?@.isbn]'), ['#[2]', '#[3]']);
+  assert.deepEqual(paths("$..book[?@.price<10 && @.category=='fiction']"), ['#[2]']);
+  assert.deepEqual(paths('$.store.book[?(@.price > 10 || !@.isbn)]'), ['#[0]', '#[1]', '#[3]']);
+  assert.equal(queryJson(store, '$..price').length, 5);
+  for (const query of ['store', '$.', '$[', '$.a[?]', '$ x']) assert.throws(() => queryJson(store, query), InputError, query);
+});
+
+test('scientific calculator, amounts and percentiles', async () => {
+  const { evaluate } = await import('../src/tools/statistics-calculator/expression.ts');
+  for (const [source, result] of [['-2^2', -4], ['2^3^2', 512], ['2(3+4)', 14], ['sin(30)', .5], ['cos(90)', 0], ['5!', 120], ['50%*8', 4], ['log(1000)', 3], ['log(8, 2)', 3], ['-7 mod 3', 2], ['2pi/tau', 1], ['sqrt 16 + 1', 5], ['1e3 + 1', 1001], ['max(1, 5, 3)', 5]] as const)
+    assert.ok(Math.abs(evaluate(source, true) - result) < 1e-12, source);
+  for (const source of ['2 +', '(1', 'foo(2)', 'sqrt(-1)', '1/0*0', '(-1)!', 'constructor(1)']) assert.throws(() => evaluate(source, true), InputError, source);
+  assert.equal(rows('amount-in-words', { amount: '1,000,001.01' }).English, 'One million one US dollars and one cent');
+  assert.equal(rows('amount-in-words', { amount: '1500000', currency: 'VND' }).Vietnamese, 'Một triệu năm trăm nghìn đồng chẵn');
+  assert.equal(first('percentile-calculator', { numbers: '1 2 3 4 5', percent: '90' }), '4.6');
+});
+
+test('timers and user agents', async () => {
+  const { formatClock, phaseKind } = await import('../src/tools/stopwatch/time.ts');
+  assert.equal(formatClock(3_909_429, true), '1:05:09.42');
+  assert.equal(formatClock(59_001), '01:00');
+  assert.deepEqual(Array.from({ length: 8 }, (_, phase) => phaseKind(phase)), ['work', 'short', 'work', 'short', 'work', 'short', 'work', 'long']);
+  const { parseUserAgent } = await import('../src/tools/browser-info/user-agent.ts');
+  const edge = parseUserAgent('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 Edg/131.0.2903.70');
+  assert.deepEqual([edge.browser, edge.system, edge.engine, edge.device], ['Edge', 'Windows', 'Blink', 'computer']);
+  assert.equal(parseUserAgent('Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)').device, 'bot');
+  assert.equal(parseUserAgent('Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36').device, 'phone');
 });
