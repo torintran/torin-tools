@@ -1,7 +1,7 @@
 import { Button, Checkbox, Paper, Select, Textarea, TextInput } from '@mantine/core';
-import { useState } from 'react';
+import { useContext, useState } from 'react';
 import { restoreOptions, useIdleHistory, useToolHistory } from '../../app/history/react.ts';
-import { useToolOptions } from '../../app/url-options.ts';
+import { ToolPresetContext, useToolOptions } from '../../app/url-options.ts';
 import { useLocale, useT } from '../../i18n/context.tsx';
 import { useToolInput } from '../../shared/use-tool-input.ts';
 import { ExampleButton } from '../../shared/example-button.tsx';
@@ -30,7 +30,9 @@ export default function CaseConverter() {
   const [max, setMax] = useState(options.max);
   const clipboard = useClipboard();
   const isSlug = options.mode === 'slug';
-  const multiline = /\n/.test(input);
+  const pageCase = useContext(ToolPresetContext).case;
+  // A page for one style (/snake-case-converter/) shows that style even for a single line.
+  const multiline = /\n/.test(input) || pageCase !== undefined;
   const maxField = useFieldError(!lengthValid(max));
   const slug = isSlug && input ? slugify(input, { separator: options.separator as '-' | '_', maxLength: lengthValid(max) ? Number(max) : 0, lowercase: options.lower === '1' }) : '';
   const selected = !isSlug && multiline && input ? convertCase(input, options.case as CaseName) : '';

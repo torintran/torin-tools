@@ -2,6 +2,8 @@
 
 Áp dụng khi thêm công cụ hoặc thay đổi thuật toán, quy tắc đọc và ghi dữ liệu, hợp đồng API hay luồng dữ liệu. Với sửa giao diện thuần túy, áp dụng phần giao diện và ghi lại các kiểm tra liên quan trong mô tả thay đổi.
 
+> Máy tính, bộ chuyển đổi văn bản hoặc bảng tra đơn giản nên viết dạng [công cụ nhanh](tools/quick-tools/spec.md): chỉ cần `tool.ts`, `modes.ts` và một dòng trong `entries.ts`.
+
 ## 1. Chọn nguồn và phạm vi
 
 | Loại chức năng | Nguồn chính | Điều phải ghi |

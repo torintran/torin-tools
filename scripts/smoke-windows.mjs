@@ -56,7 +56,7 @@ try {
   const expected = Buffer.from('Tiếng Việt 🐉').toString('base64');
   for (let attempt = 0; attempt < 50 && await page.getByLabel('Output').inputValue() !== expected; attempt++) await wait(100);
   assert.equal(await page.getByLabel('Output').inputValue(), expected);
-  await openFromNav('API tools', 'Postman Backup');
+  await openFromNav('Developer', 'Postman Backup');
   assert.equal(await page.getByLabel('Connection').count(), 0);
   await page.getByText('Backup requests go to Postman over HTTPS.', { exact: false }).waitFor();
   const result = await page.evaluate(async () => {

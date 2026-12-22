@@ -4,7 +4,7 @@ import type { ToolDefinition } from '../../app/tool.ts';
 export default {
   id: 'json-formatter',
   nameKey: 'jsonFormatter.name',
-  groupKey: 'groups.converters',
+  groupKey: 'groups.developer',
   descriptionKey: 'jsonFormatter.description',
   keywords: [
     'json', 'format', 'pretty', 'prettify', 'minify', 'beautify', 'indent',

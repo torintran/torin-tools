@@ -4,7 +4,7 @@ import type { ToolDefinition } from '../../app/tool.ts';
 export default {
   id: 'postman',
   nameKey: 'postman.name',
-  groupKey: 'groups.api',
+  groupKey: 'groups.developer',
   descriptionKey: 'postman.description',
   keywords: ['API', 'export', 'backup', 'collections', 'environments', 'ZIP', 'xuất', 'sao lưu'],
   icon: Archive,

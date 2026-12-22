@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite --host localhost",
     "build": "tsc --noEmit && vite build && tsx scripts/prerender.ts && node scripts/pwa.mjs",
-    "test": "node --import tsx --test tests/local.test.ts tests/backup.test.ts tests/privacy.test.ts tests/history.test.ts tests/i18n-support.test.ts tests/ux.test.ts tests/csr.test.ts tests/seo.test.ts tests/hash.test.ts tests/certificate.test.ts tests/password.test.ts tests/regex.test.ts tests/cron.test.ts tests/convert.test.ts tests/sql.test.ts tests/text-tools.test.ts tests/number-color-qr.test.ts",
+    "test": "node --import tsx --test tests/local.test.ts tests/backup.test.ts tests/privacy.test.ts tests/history.test.ts tests/i18n-support.test.ts tests/ux.test.ts tests/csr.test.ts tests/seo.test.ts tests/hash.test.ts tests/certificate.test.ts tests/password.test.ts tests/regex.test.ts tests/cron.test.ts tests/convert.test.ts tests/sql.test.ts tests/text-tools.test.ts tests/number-color-qr.test.ts tests/quick-tools.test.ts",
     "test:browser": "node scripts/test-browser.mjs",
     "serve": "tsx server/server.ts",
     "tauri": "tauri"

@@ -96,12 +96,12 @@ test('desktop sidebar keeps one group open and uses buttons for group toggles', 
   test.skip(isMobile, 'The desktop sidebar is hidden on phones.');
   await page.goto('/json-formatter/');
   const nav = page.getByRole('navigation', { name: 'Navigation' });
-  const converters = nav.getByRole('button', { name: 'Converters' });
+  const developer = nav.getByRole('button', { name: 'Developer' });
   const encoding = nav.getByRole('button', { name: 'Encoding' });
-  await expect(converters).toHaveAttribute('aria-expanded', 'true');
+  await expect(developer).toHaveAttribute('aria-expanded', 'true');
   await encoding.click();
   await expect(encoding).toHaveAttribute('aria-expanded', 'true');
-  await expect(converters).toHaveAttribute('aria-expanded', 'false');
+  await expect(developer).toHaveAttribute('aria-expanded', 'false');
 });
 
 test('on phones the input is in the first screen and search opens from the top bar', async ({ page, isMobile }) => {
@@ -205,6 +205,11 @@ for (const { path, setup } of [
   { path: '/json-yaml-csv-converter/' },
   { path: '/csr/' },
   { path: '/json-formatter/' },
+  { path: '/text-cleaner/' },
+  { path: '/text-encoder/' },
+  { path: '/find-and-replace/' },
+  { path: '/json-diff/' },
+  { path: '/csv-to-sql/' },
   // A precision warning sits in the Output column; it must not move either field.
   { path: '/json-formatter/', setup: (page: Page) => page.getByRole('textbox', { name: 'Input', exact: true }).fill('{"id": 12345678901234567890}') },
   { path: '/jwt/', setup: (page: Page) => page.getByRole('tab', { name: 'Sign' }).click() },

@@ -4,7 +4,7 @@ import type { ToolDefinition } from '../../app/tool.ts';
 export default {
   id: 'regex-tester',
   nameKey: 'regex.name',
-  groupKey: 'groups.text',
+  groupKey: 'groups.developer',
   descriptionKey: 'regex.description',
   keywords: [
     'regex', 'regexp', 'regular expression', 'tester', 'pattern', 'match', 'replace', 'capture group', 'javascript regex',

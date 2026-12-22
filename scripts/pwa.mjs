@@ -29,7 +29,8 @@ const files = [
   'Torin_Favicon.svg', 'Torin_Favicon_Round.svg', 'Torin_Logo_Ngang.svg', 'Torin_Logo_Ngang_Nen_Toi.svg',
   ...assets.map((file) => 'assets/' + file).filter((file) => !lookupAssets.includes(file)),
 ];
-// Prerendered pages (scripts/prerender.ts), cached by their directory URL: `jwt/`, `vi/cheat-sheets/docker/`.
+// Prerendered pages (scripts/prerender.ts) by directory URL: `jwt/`, `vi/cheat-sheets/docker/`. There are hundreds and they
+// differ only in what crawlers read, so they are not precached: the worker makes each one from the cached index.html.
 const pageFiles = (await readdir(root, { recursive: true }))
   .map((file) => file.split('\\').join('/'))
   .filter((file) => file.endsWith('/index.html'))
@@ -48,7 +49,7 @@ const home = new URL('.', self.registration.scope).href;
 const index = new URL('index.html', home).href;
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(version).then((cache) => cache.addAll([...files, ...pages].map((file) =>
+  event.waitUntil(caches.open(version).then((cache) => cache.addAll([...files].map((file) =>
     new Request(file, { credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer' })))));
 });
 // The page asks for this only when the user picks Reload on the "new version" notice (src/app/sw-update.ts).
@@ -82,8 +83,28 @@ self.addEventListener('fetch', (event) => {
     }));
     return;
   }
+  if (page && pageUrl !== home) {
+    event.respondWith(caches.open(version).then(async (cache) => {
+      const shell = await cache.match(index);
+      return shell ? pageFromShell(shell, pageUrl) : fetch(request);
+    }));
+    return;
+  }
   if (!page && !files.has(target.href)) return;
-  event.respondWith(caches.open(version).then(async (cache) =>
-    (await cache.match(page ? (pageUrl === home ? index : pageUrl) : request)) || fetch(request)));
+  event.respondWith(caches.open(version).then(async (cache) => (await cache.match(page ? index : request)) || fetch(request)));
 });
+// index.html with the paths, language and root of another page; the app sets the title and content when it starts.
+async function pageFromShell(shell, pageUrl) {
+  const path = pageUrl.slice(home.length);
+  const root = '../'.repeat(path.split('/').filter(Boolean).length);
+  const html = (await shell.text())
+    .replace(/(\\s(?:href|src)=")\\.\\//g, '$1' + root)
+    .replace('<meta name="torin-root" content="./">', '<meta name="torin-root" content="' + root + '">')
+    .replace(/<html lang="[^"]*">/, '<html lang="' + (path.startsWith('vi/') ? 'vi' : 'en') + '">')
+    .replace(/<div class="prerender">[\\s\\S]*?<\\/div>/, '');
+  const headers = new Headers(shell.headers);
+  headers.delete('content-length');
+  headers.delete('content-encoding');
+  return new Response(html, { headers });
+}
 `);

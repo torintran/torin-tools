@@ -4,7 +4,7 @@ import type { ToolDefinition } from '../../app/tool.ts';
 export default {
   id: 'jwt',
   nameKey: 'jwt.name',
-  groupKey: 'groups.tokens',
+  groupKey: 'groups.security',
   descriptionKey: 'jwt.description',
   keywords: ['JSON Web Token', 'decode', 'payload', 'header', 'debug', 'sign', 'verify', 'JWK', 'PEM', 'giải mã', 'ký', 'bearer', 'token', 'oauth', 'jws'],
   icon: KeyRound,

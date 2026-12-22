@@ -4,7 +4,7 @@ import type { ToolDefinition } from '../../app/tool.ts';
 export default {
   id: 'sql-formatter',
   nameKey: 'sql.name',
-  groupKey: 'groups.converters',
+  groupKey: 'groups.developer',
   descriptionKey: 'sql.description',
   keywords: [
     'sql', 'formatter', 'beautifier', 'pretty print', 'mysql', 'postgresql', 'postgres', 'sql server', 't-sql', 'sqlite',

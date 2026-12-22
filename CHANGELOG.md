@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- 26 new tools with 169 pages, each with its own URL in English and Vietnamese. **Text:** cleaner, sort and de-duplicate lines, extract emails and links, word counter, find and replace, fancy text, Unicode inspector. **Developer:** JSON validator, minifier, diff, flatten, TypeScript, Schema and SQL, CSV to SQL, URL and UTM tools, HTTP and ASCII references, chmod, SemVer, Git and SQL helpers. **Encoding:** hex, binary, octal, Base32, Unicode, Morse and more. **Calculators:** percentages, loans, savings, dates, age, statistics, BMI, business and everyday costs. Also unit converters, random generators, Lorem Ipsum and subnet tools.
+- New home page: a large search box, most used tools, and every category with its tools. Each category has its own page, such as `/text-tools/`.
+- Search now finds preset pages such as JSON to YAML, by their English or Vietnamese name.
+- Tool pages show related tools, and the sidebar stays in view with icons and counts for each group. JWT moved to Security & certificates; JSON, SQL, regex, cron and Postman tools are now under Developer.
+- Case Converter has a page for each style, such as `/snake-case-converter/`, and `/slug-generator/`.
+- The offline cache no longer downloads a copy of every page. All pages still open offline.
+
 ## 0.9.1
 
 - Fixed: in JSON Formatter (since 0.9.0) the Input box sat far below Output. Input and Output start level again, and the precision-loss warning now appears under Output.

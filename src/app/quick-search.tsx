@@ -2,9 +2,8 @@ import { TextInput, ThemeIcon } from '@mantine/core';
 import { BookOpen, Search } from 'lucide-react';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useT } from '../i18n/context.tsx';
-import type { MessageKey } from '../i18n/messages/en.ts';
 import { cheatSheetRoute, cheatSheets } from '../cheat-sheets/index.ts';
-import { matchTools, popularToolIds, toolsById } from './catalog.tsx';
+import { findEntries, matchTools, popularToolIds, type Entry } from './catalog.tsx';
 import { navigate } from './router.ts';
 import { rankMatches } from './search.ts';
 import { usePageHref } from './use-page-href.ts';
@@ -30,11 +29,10 @@ export function QuickSearch({ autoFocus, onNavigate }: { autoFocus?: boolean; on
       keywords,
       other: groups.flatMap(({ commands }) => commands.map(([, , example]) => example)),
     })).map(({ id, name }) => ({ id: cheatSheetRoute(id), name, group: t('app.nav.cheatSheets'), icon: BookOpen })) : [];
-    const toolRow = ({ id, nameKey, groupKey, icon }: { id: string; nameKey: MessageKey; groupKey: MessageKey; icon: typeof BookOpen }) =>
-      ({ id, name: t(nameKey), group: t(groupKey), icon });
-    const found = [...matchTools(query, t).map(toolRow), ...sheets].slice(0, 8);
+    const toolRow = ({ id, nameKey, tool }: Entry) => ({ id, name: t(nameKey), group: t(tool.groupKey), icon: tool.icon });
+    const found = term ? [...matchTools(query, t).map(toolRow), ...sheets].slice(0, 8) : findEntries(popularToolIds).map(toolRow);
     if (found.length || !term) return { results: found, suggested: false };
-    return { results: popularToolIds.flatMap((id) => toolsById.get(id) ?? []).map(toolRow), suggested: true };
+    return { results: findEntries(popularToolIds).map(toolRow), suggested: true };
   }, [query, t]);
   const showList = open && (query.trim().length > 0 || results.length > 0);
 
