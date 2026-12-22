@@ -1,9 +1,20 @@
 import { setting } from '../../shared/quick-tool/fields.ts';
-import { InputError, type Field, type Mode } from '../../shared/quick-tool/types.ts';
+import { escapeSvg, wrapText } from '../../shared/quick-tool/svg-text.ts';
+import { InputError, type Field, type L, type Mode } from '../../shared/quick-tool/types.ts';
 
 const round = (value: number, digits = 4) => Number(value.toFixed(digits));
 const ratios: NonNullable<Field['options']> = [['1.067', ['1.067 · Minor second', '1,067 · Quãng hai thứ']], ['1.125', ['1.125 · Major second', '1,125 · Quãng hai trưởng']], ['1.2', ['1.2 · Minor third', '1,2 · Quãng ba thứ']], ['1.25', ['1.25 · Major third', '1,25 · Quãng ba trưởng']], ['1.333', ['1.333 · Perfect fourth', '1,333 · Quãng bốn đúng']], ['1.5', ['1.5 · Perfect fifth', '1,5 · Quãng năm đúng']], ['1.618', ['1.618 · Golden ratio', '1,618 · Tỷ lệ vàng']]];
 const names = ['xs', 'sm', 'base', 'lg', 'xl', '2xl', '3xl', '4xl', '5xl'];
+/** Pairs of fonts that come with Windows, macOS or phones, each list ending in a safe fallback. */
+const stacks = {
+  georgia: "Georgia, 'Times New Roman', serif", palatino: "'Iowan Old Style', 'Palatino Linotype', Palatino, 'URW Palladio L', serif", charter: "Charter, 'Bitstream Charter', Cambria, serif", didot: "Didot, 'Bodoni MT', 'Playfair Display', 'Times New Roman', serif", rockwell: "Rockwell, 'Rockwell Nova', 'Roboto Slab', 'DejaVu Serif', serif",
+  system: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif", helvetica: "'Helvetica Neue', Helvetica, Arial, sans-serif", avenir: "Avenir, 'Avenir Next', Montserrat, Corbel, 'Trebuchet MS', sans-serif", optima: "Optima, Candara, 'Noto Sans', sans-serif", verdana: "Verdana, Geneva, 'DejaVu Sans', sans-serif", narrow: "Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif", mono: "ui-monospace, 'Cascadia Code', Menlo, Consolas, 'DejaVu Sans Mono', monospace",
+} as const;
+type Stack = keyof typeof stacks;
+const pairs: readonly (readonly [id: string, label: L, heading: Stack, body: Stack, weight: number])[] = [
+  ['news', ['Georgia + system · Calm and readable', 'Georgia + hệ thống · Điềm đạm, dễ đọc'], 'georgia', 'system', 700], ['classic', ['Palatino + Helvetica · Bookish', 'Palatino + Helvetica · Kiểu sách'], 'palatino', 'helvetica', 700], ['fashion', ['Didot + Avenir · Elegant', 'Didot + Avenir · Thanh lịch'], 'didot', 'avenir', 400], ['poster', ['Impact + Helvetica · Loud', 'Impact + Helvetica · Nổi bật'], 'narrow', 'helvetica', 400],
+  ['sturdy', ['Rockwell + system · Sturdy', 'Rockwell + hệ thống · Chắc chắn'], 'rockwell', 'system', 700], ['modern', ['Avenir + Charter · Modern title, long text', 'Avenir + Charter · Tiêu đề hiện đại, bài dài'], 'avenir', 'charter', 700], ['warm', ['Optima + Georgia · Warm', 'Optima + Georgia · Ấm áp'], 'optima', 'georgia', 700], ['tech', ['Monospace + system · Technical', 'Đơn cách + hệ thống · Kỹ thuật'], 'mono', 'system', 700], ['clear', ['System + Verdana · Clear at small sizes', 'Hệ thống + Verdana · Rõ ở cỡ nhỏ'], 'system', 'verdana', 700], ['plain', ['Helvetica + Georgia · Plain title, long text', 'Helvetica + Georgia · Tiêu đề gọn, bài dài'], 'helvetica', 'georgia', 700],
+];
 export const modes: readonly Mode[] = [
   { id: 'type-scale-generator', fields: [setting('base', ['Base size', 'Cỡ gốc'], '16', { min: 8, max: 64, unit: 'px' }), { id: 'ratio', kind: 'select', label: ['Ratio', 'Tỷ lệ'], options: ratios, initial: '1.25' }], run: (values) => {
     const sizes = names.map((_, index) => Number(values.base) * Number(values.ratio) ** (index - 2)), width = 640, lines = sizes.map((size) => Math.max(26, size * 1.25)), height = Math.ceil(lines.reduce((total, line) => total + line, 20));
@@ -30,5 +41,12 @@ export const modes: readonly Mode[] = [
   { id: 'golden-ratio-calculator', fields: [setting('value', ['Length', 'Độ dài'], '1000', { min: 0, max: 1e12 }), { id: 'part', kind: 'select', label: ['This is', 'Đây là'], options: [['whole', ['The whole', 'Toàn bộ']], ['long', ['The longer part', 'Phần dài']], ['short', ['The shorter part', 'Phần ngắn']]] }], run: (values, { num }) => {
     const phi = (1 + Math.sqrt(5)) / 2, value = Number(values.value), long = values.part === 'whole' ? value / phi : values.part === 'long' ? value : value * phi;
     return { rows: [[['Longer part', 'Phần dài'], num(long, 4)], [['Shorter part', 'Phần ngắn'], num(long / phi, 4)], [['Whole', 'Toàn bộ'], num(long * phi, 4)], [['Ratio', 'Tỷ lệ'], '1.618034']] };
+  } },
+  { id: 'font-pairing', fields: [{ id: 'pair', kind: 'select', label: ['Pair', 'Cặp phông'], options: pairs.map(([id, label]) => [id, label] as const) }, setting('base', ['Body size', 'Cỡ chữ nội dung'], '18', { min: 10, max: 40, unit: 'px' }), { id: 'title', kind: 'text', label: ['Heading', 'Tiêu đề'], initial: 'A quiet morning in Hội An' }, { id: 'body', kind: 'text', label: ['Text', 'Nội dung'], initial: 'The river is still and the first boats have not left yet. Phố cổ thức dậy chậm rãi, từng cánh cửa gỗ mở ra đón nắng.' }], run: (values) => {
+    const [, , heading, body, weight] = pairs.find(([id]) => id === values.pair) ?? pairs[0], base = Number(values.base), large = round(base * 2.4, 1), width = 680, pad = 32, inner = width - pad * 2;
+    const title = wrapText(values.title, inner, `${weight} ${large}px ${stacks[heading]}`, large, 6), lines = wrapText(values.body, inner, `${base}px ${stacks[body]}`, base, 40), bodyTop = pad + title.length * large * 1.2 + base, height = Math.ceil(bodyTop + lines.length * base * 1.6 + pad);
+    const write = (list: readonly string[], top: number, size: number, step: number, more: string) => list.map((line, index) => `<text x="${pad}" y="${round(top + size + step * index, 1)}" font-size="${size}" ${more}>${escapeSvg(line)}</text>`).join('');
+    const markup = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" fill="#14242b"><rect width="100%" height="100%" fill="#fff"/>${write(title, pad, large, large * 1.2, `font-family="${stacks[heading]}" font-weight="${weight}"`)}${write(lines, bodyTop, base, base * 1.6, `font-family="${stacks[body]}"`)}</svg>`;
+    return { svg: { markup, name: 'font-pairing', alt: ['Heading and text in the chosen fonts', 'Tiêu đề và nội dung bằng cặp phông đã chọn'] }, text: `:root {\n  --font-heading: ${stacks[heading]};\n  --font-body: ${stacks[body]};\n}\nh1, h2, h3 {\n  font-family: var(--font-heading);\n  font-weight: ${weight};\n  line-height: 1.2;\n}\nbody {\n  font-family: var(--font-body);\n  font-size: ${round(base / 16)}rem;\n  line-height: 1.6;\n}`, note: ['These fonts are already on most devices, so nothing is downloaded. Each device shows the first font of the list it has, so the look differs a little.', 'Các phông này có sẵn trên hầu hết thiết bị nên không cần tải. Mỗi máy hiện phông đầu tiên nó có trong danh sách, vì vậy giao diện hơi khác nhau.'] };
   } },
 ];

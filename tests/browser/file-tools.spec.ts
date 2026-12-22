@@ -137,3 +137,21 @@ test('file tools stay accessible with files, areas and results', async ({ page }
     expect(results.violations.map(({ id, nodes }) => id + ': ' + nodes.map((node) => node.target.join(' ')).join(', '))).toEqual([]);
   }
 });
+
+test('font tools read a WOFF2 file and draw text with it', async ({ page }) => {
+  const font = 'node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-600-normal.woff2';
+  await page.goto('/font-inspector/');
+  await page.locator('input[type=file]').setInputFiles(font);
+  await expect(page.getByRole('textbox', { name: 'Output' })).toHaveValue(/font-family: "Be Vietnam Pro SemiBold"/);
+  await expect(page.getByRole('row', { name: /^English 100%/ })).toBeVisible();
+  await page.goto('/font-previewer/');
+  await page.locator('input[type=file]').setInputFiles(font);
+  await expect(result(page)).toContainText('-preview.png');
+});
+
+test('folder inspector draws the tree of a chosen folder', async ({ page }) => {
+  await page.goto('/folder-inspector/');
+  await page.locator('input[type=file]').setInputFiles('tests/fixtures/x509');
+  await expect(page.getByRole('textbox', { name: 'Output' })).toHaveValue(/^x509\/ .*\n├── /);
+  await expect(page.getByRole('row', { name: /^x509 .* 100%$/ })).toBeVisible();
+});

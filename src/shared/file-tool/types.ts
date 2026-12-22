@@ -28,6 +28,8 @@ export type FileMode = {
   max?: number;
   /** Fewest files needed; 1 if not set. 0 for tools that can work without a file. */
   min?: number;
+  /** The user picks a whole folder; each file knows its place through `webkitRelativePath`. */
+  folder?: boolean;
   /** The order of the files matters, so they can be moved. */
   ordered?: boolean;
   /** The user draws one or many areas on the first picture. `aspect` names the field with a "w:h" ratio. */
